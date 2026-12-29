@@ -1,0 +1,42 @@
+// Pool fisso: nessuna allocazione durante il gioco
+P.fx={pool:Array.from({length:240},()=>({life:0})),next:0,
+  burst(x,y,color,n){if(!P.cfg.effects)return;while(n--){const p=this.pool[this.next++%240],a=Math.random()*7,s=40+Math.random()*180;
+    p.x=x;p.y=y;p.vx=Math.cos(a)*s;p.vy=Math.sin(a)*s;p.life=.6;p.color=color;p.text=''}},
+  text(x,y,t,life){if(!P.cfg.effects)return;const p=this.pool[this.next++%240];p.x=x;p.y=y;p.vx=0;p.vy=-40;p.life=life||.8;p.color='#fff';p.text=t},
+  confetti(){const p=this.pool[this.next++%240];p.x=Math.random()*P.cfg.W;p.y=40;p.vx=(Math.random()-.5)*60;p.vy=90+Math.random()*90;p.life=3.4;p.color=['#ffd23d','#ff5468','#5dff6e','#7cc8ff','#c58bff','#ffffff'][this.next%6];p.text=''},
+  rings:[],ring(x,y,color,R){if(P.cfg.effects)this.rings.push({x,y,color,R,t:0})},
+  update(dt){for(let i=this.rings.length;i--;)if((this.rings[i].t+=dt)>.3)this.rings.splice(i,1);
+    for(const p of this.pool)if(p.life>0){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt}},
+  draw(c){for(const r of this.rings){const k=r.t/.3;c.globalAlpha=1-k;c.strokeStyle=r.color;c.lineWidth=3;c.beginPath();c.arc(r.x,r.y,8+k*(r.R-8),0,7);c.stroke()}c.globalAlpha=1;
+    for(const p of this.pool)if(p.life>0){c.globalAlpha=Math.min(1,p.life*2);c.fillStyle=p.color;
+    if(p.text)P.theme.label(c,p.text,p.x,p.y);else c.fillRect(p.x-2,p.y-2,4,4)}c.globalAlpha=1}
+};
+P.on('hit',e=>P.fx.burst(e.x,e.y,e.color,4));
+P.on('clear',e=>P.fx.burst(e.x,e.y,e.color,12));
+P.on('explode',e=>P.fx.burst(e.x,e.y,'#ff9f43',50));
+P.on('counter',(x,y)=>P.fx.ring(x,y,'#7dff8a',P.cfg.counterRadius));
+P.on('revive',(x,y)=>{P.fx.ring(x,y,'#ff5468',80);P.fx.burst(x,y,'#ff8a97',10)});
+P.on('destroy',(e,v)=>P.fx.text(e.x,e.y,'+'+v));
+P.on('combo',n=>P.fx.text(P.cfg.W/2,130,'Combo '+n+'!'));
+P.on('catch',g=>P.fx.text(g.bx,495,'Cestino! +1 pallina'));
+P.on('power',g=>P.fx.text(P.cfg.W/2,150,P.characters.find(h=>h.skill===g.skillId).power+(g.skill.timed?' per 1 minuto, dal prossimo tiro!':' dal prossimo tiro!')));
+P.on('extra',(n,v)=>P.fx.text(P.cfg.W/2,185,'Tiro da '+v.toLocaleString('it-IT',{useGrouping:'always'})+': '+(n>1?n+' palline extra!':'pallina extra!'),1.8));
+P.on('heal',g=>{P.fx.text(P.cfg.W/2,170,'Pallina recuperata!');for(let i=0;i<3;i++)P.fx.ring(P.cfg.W/2,120,'#a8ff7a',60+i*50)});
+P.on('lance',g=>P.fx.ring(g.lance.x,40,'#7df5c4',60));
+P.on('sun',s=>{P.fx.ring(s.x,s.y,'#fff3b0',s.R);P.fx.ring(s.x,s.y,'#ff8a1f',s.R*1.15);P.fx.burst(s.x,s.y,'#ffc53d',70)});
+P.on('freeze',g=>P.fx.ring(g.ball.x,g.ball.y,'#c58bff',70));
+P.on('crush',b=>P.fx.ring(b.x,b.y,'#ffa23c',b.r+P.cfg.giantCrush));
+P.on('style',(e,t)=>{P.fx.text(Math.max(110,Math.min(P.cfg.W-110,e.x)),e.y-38,t,1.5);P.fx.ring(e.x,e.y,'#ffe45c',55)});
+P.on('detonate',b=>{P.fx.ring(b.x,b.y,'#fff3b0',P.cfg.detonateR);P.fx.ring(b.x,b.y,'#ff8f3a',P.cfg.detonateR*1.2);P.fx.burst(b.x,b.y,'#ff8f3a',40)});
+P.on('ice',b=>P.fx.ring(b.x,b.y,'#9fe8ff',45));
+P.on('shatter',b=>P.fx.burst(b.x,b.y,'#d8f7ff',30));
+P.on('finale',e=>{P.fx.ring(e.x,e.y,'#fff',160);P.fx.burst(e.x,e.y,'#ffd23d',60)});
+P.on('cup',(i,v)=>{const E=P.cfg.cupEdges,x=(E[i]+E[i+1])/2;P.fx.burst(x,505,'#ffd23d',50);P.fx.burst(x,505,'#fff3b0',20);P.fx.ring(x,510,'#ffe45c',v>=5000?170:90)});
+P.on('charge',e=>{P.fx.ring(e.x,e.y,'#8fd0ff',42);P.fx.burst(e.x,e.y,'#d8f0ff',10)});
+P.on('bolt',q=>q.forEach(p=>{P.fx.ring(p.x,p.y,'#fff',70);P.fx.burst(p.x,p.y,'#8fd0ff',22)}));
+P.on('cushion',b=>P.fx.ring(b.x,b.y,'#b6e85a',90));
+P.on('port',(a,b)=>{P.fx.ring(a.x,a.y,'#8ea2ff',50);P.fx.ring(b.x,b.y,'#fff',60);P.fx.burst(b.x,b.y,'#c9d2ff',14)});
+P.on('burn',b=>P.fx.burst(b.x,b.y,'#ff8a1f',7));
+P.on('barrier',e=>P.fx.ring(e.x,e.y,'#b58cff',40));
+P.on('grab',b=>P.fx.ring(b.x,b.y,'#c05bff',55));
+P.on('hurl',b=>P.fx.burst(b.x,b.y,'#c05bff',18));
