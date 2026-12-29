@@ -18,3 +18,11 @@ Test: `node test.js` (livelli, poteri e partite simulate) e `node smoke.js`. I v
 
 ## Telefono
 Si gioca in orizzontale: si trascina per mirare e si lancia con il pulsante. Per provarlo, dalla cartella del gioco: `python3 -m http.server 8000`, poi dal telefono sulla stessa rete Wi-Fi apri `http://INDIRIZZO-DEL-COMPUTER:8000`.
+
+## Fasi e livelli
+60 livelli in 5 fasi (`P.phase`, `P.tag`). Oltre alle forme fisse ci sono `s.track` (sfere che scorrono su una curva chiusa), `move` con `phase` (onde), `spin` e `blink` (fantasmi). Le sfere `solid` non si distruggono e non servono per vincere.
+
+## Boss
+Un livello con `boss` (vedi `levels/level-boss-1.js`) si vince solo con tutte le arancioni E la vita del boss a zero. La vita (`hp`) scende di un punto per ogni punto fatto, compresi festa del regno e palline avanzate (`judge` in `src/game.js`). Miniatura e barra della vita: `foe` in `src/render.js`.
+
+Altre meccaniche: `pulse` (figure che si allargano e si stringono, fase 4) e `wind:{force,period}` nel livello (vento laterale, fase 5). Ogni fase ha il suo cielo: `assets/ui/background*.`, elencati in `SKY` di `src/main.js`.
