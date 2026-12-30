@@ -1,6 +1,6 @@
 // Valori globali e bus eventi: i moduli futuri si agganciano con P.on(...)
 const P = {
-  cfg:{W:864,H:550,step:1/120,gravity:600,launchSpeed:520,maxSpeed:900,ballR:7,powerBalls:3,counterRadius:60,immortalTime:5,giantR:28,giantCrush:26,copyAngle:.16,lanceWidth:34,lanceSpeed:950,sunRadii:[125,170,210],sunDelay:.9,freezeTime:6,
+  cfg:{W:864,H:550,step:1/120,gravity:600,launchSpeed:520,maxSpeed:900,ballR:7,powerBalls:3,counterRadius:60,immortalTime:5,giantR:28,giantCrush:26,copyAngle:.16,lanceWidth:34,lanceSpeed:950,sunRadii:[110,145,180],sunDelay:.9,freezeTime:6,
     sniffR:115,sniffPull:1300,sniffMax:2,pierceReach:5,chainGap:120,chainWidth:24,chainTime:.8,cushionMax:2,spearSpeed:560,spearTime:2.6,spearMax:3,portalR:35,portalPull:112,portalMax:10,portalBlast:62,daylightTime:60,daylightR:18,daylightBurn:.6,handZone:255,handMax:2,handHold:.5,
     curlRate:2.5,curlTime:1.5,cycloneR:26,detonateHits:5,detonateR:72,detonateMax:3,throwSpeed:560,throwChain:2,guideBounces:6,iceCount:10,iceTime:.7,iceR:48,
     // Zero Sign: velocità, durata e colpi della pallina fulminea; Demon Mark: durata, velocità, punti; Purge: arancioni trasformate a ogni lancio; Mind Control: scambi per tiro
