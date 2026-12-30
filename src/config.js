@@ -19,7 +19,7 @@ const P = {
     // Regole: punti di un singolo tiro per le palline extra, premi dei tiri speciali, durata della moneta
     shotBalls:[2500,6000,12000],styleLong:300,styleBonus:{long:500,wall:400,last:600},coinTime:2.1,
     // Grande festa del regno: premi dei 7 calici, bordi delle 7 zone, premio per ogni pallina avanzata
-    cups:[1000,2500,5000,10000,5000,2500,1000],cupEdges:[0,150,278,384,480,586,714,864],ballPrize:1000,floorY:505,wallBounce:.82,friction:.995,comboStep:5,sound:true,effects:true,fast:false},
+    cups:[1000,2500,5000,10000,5000,2500,1000],cupEdges:[0,150,278,384,480,586,714,864],ballPrize:1000,floorY:505,wallBounce:.82,friction:.995,comboStep:5,sound:true,music:true,effects:true,fast:false},
   levels:[], handlers:{},
   // Fasi da 12 livelli: il 13 è il primo della fase 2, quindi 2-1
   phase:l=>l.event?l.event:l.boss?l.boss.phase:l.chaos?l.sky:Math.floor((l.number-1)/12)+1,stage:l=>l.boss?'Boss':l.event?l.stage:(l.number-1)%12+1,tag:l=>l.event?P.stage(l)+'':P.phase(l)+'-'+P.stage(l),

@@ -4,7 +4,10 @@
   let game=null,index=0,paused=true,prev=0,acc=0,down=false,ended=false,hero=P.characters[0];
   const body=document.body,fire=P.ui.$('fire');
   let touch=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches,hinted=false;
-  try{hinted=!!localStorage.getItem('sds-peg-hint');C.fast=localStorage.getItem('sds-peg-x2')==='1'}catch(e){}
+  try{hinted=!!localStorage.getItem('sds-peg-hint');C.fast=localStorage.getItem('sds-peg-x2')==='1';const o=JSON.parse(localStorage.getItem('sds-peg-opt'))||{};for(const k of['sound','music','effects'])if(k in o)C[k]=!!o[k]}catch(e){}
+  // La musica parte al primo tocco e tace quando la pagina non si vede
+  for(const k of['click','touchend','keydown'])document.addEventListener(k,()=>{if(!P.music.now&&C.music){P.audio.unlock();P.music.play(tune)}});
+  document.addEventListener('visibilitychange',()=>{const x=P.audio.ctx;if(x)document.hidden?x.suspend():x.resume()});
   const ask=P.ui.$('choice'),speed=P.ui.$('speed');let slide=false,asked='';
   const portrait=()=>innerHeight>innerWidth,turned=()=>body.classList.contains('turned')&&portrait();
   // In verticale su un telefono la partita aspetta che lo si giri
@@ -23,11 +26,14 @@
     if(game.level.event&&!game.boss)say(game.level.name+'<small>Stage '+game.level.stage+' · '+game.level.level+'</small>','mid',2);
     if(game.boss)say(game.boss.name+'<small>Prendi tutte le arancioni<br>e azzera la sua vita</small>','two',3.4);
     if(touch&&!hinted){hinted=true;try{localStorage.setItem('sds-peg-hint','1')}catch(e){}P.fx.text(C.W/2,330,'Trascina per mirare, poi tocca Lancia',5)}}
+  let tune='menu';
   function act(a){
     P.audio.unlock();const[n,v,k]=a.split(':');
+    if(n==='chars')tune=P.levels[+v]&&P.levels[+v].event?'eventi':'menu';else if(n==='events'||n==='event')tune='eventi';else if(/^(menu|levels|fav|setfav|skins)$/.test(n))tune='menu';
     if(n==='play')play(+v,k);else if(n==='chars')P.ui.chars(+v,k||P.favorite.get().id);else if(n==='pick')P.ui.pick(v==='fav'?v:+v,k);else if(n==='retry')play(index);
     else if(n==='levels')P.ui.select(v===undefined?P.phase(P.levels[Math.max(0,P.records.next())]):+v);
     else if(n==='events'){game=null;P.ui.events()}else if(n==='event'){game=null;P.ui.event(v)}else if(n==='page')P.ui.page(+v);
+    else if(n==='skins'||n==='skintab')P.ui.skins(v);else if(n==='skin')P.ui.skins(P.ui.tab,v);
     else if(n==='fav')P.ui.chars('fav',P.favorite.get().id);
     else if(n==='setfav'){P.favorite.set(v);P.ui.menu()}
     else if(n==='wipe')P.ui.wipe();
@@ -38,8 +44,8 @@
     else if(n==='yes'){if(game&&!paused)game.confirm()}
     else if(n==='no'){if(game&&!paused)game.choosing?game.skip():game.refuse()}
     else if(n==='fast'){C.fast=!C.fast;try{localStorage.setItem('sds-peg-x2',C.fast?'1':'0')}catch(e){}pace()}
-    else{C[n]=!C[n];P.ui.toggle(n)}
-    mode()}
+    else{C[n]=!C[n];P.ui.toggle(n);try{localStorage.setItem('sds-peg-opt',JSON.stringify({sound:C.sound,music:C.music,effects:C.effects}))}catch(e){}}
+    if(game)tune=game.chaos?'chaos':game.level.event?'eventi':'livelli';P.music.duck(!!game&&paused&&!ended);P.music.play(tune);mode()}
   // Velocità doppia: vale mentre la pallina vola, non mentre si mira
   function pace(){speed.textContent=C.fast?'x2':'x1';speed.setAttribute('aria-pressed',C.fast)}
   // Domanda in fondo al campo: scelta dei blocchetti da scambiare, oppure esito della visione
@@ -117,7 +123,7 @@
   function draw(){
     const g=game,dawn=g.skill.timed&&g.power&&!g.party;let k=(dawn?'sole':'')+g.rev;for(const e of g.elements)if(!moving(e))k+=e.gone?'-':e.dead?'x':e.type[0]+e.type[1]+(e.hp>1?e.hp:'')+(e.off?'o':'');
     if(P.dirty||k!==pegKey){pegKey=k;clear(pc);paint(pc,sky);pc.save();field(pc);if(dawn)P.theme.dawn(pc);for(const e of g.elements)if(!e.gone&&!moving(e))P.theme.element(pc,e);pc.restore()}
-    k=[g.score.total,g.score.multiplier(),g.balls,g.power,g.pending,g.shotScore(),g.progress(),g.level.number,hero.id,P.compact,Math.ceil(g.clock),Math.ceil(g.left||0),Math.ceil((g.flash||0)*12)].join();
+    k=[g.score.total,g.score.multiplier(),g.balls,g.power,g.pending,g.shotScore(),g.progress(),g.level.number,hero.id,P.compact,P.skins.pick.ball,Math.ceil(g.clock),Math.ceil(g.left||0),Math.ceil((g.flash||0)*12)].join();
     if(P.dirty||k!==hudKey){hudKey=k;clear(hc);paint(hc,'frame');P.theme.overlay(hc,g,hero)}
     P.dirty=false;
     clear(c);c.save();field(c);const f=acc/C.step;
@@ -127,7 +133,7 @@
     if(sink<1){c.save();c.translate(0,60*sink);P.theme.basket(c,pbx+(g.bx-pbx)*f);c.restore()}
     if(cup)P.theme.feast(c,g,cup);P.theme.skill(c,g);P.theme.extras(c,g);
     if(g.state==='aim'&&!g.choosing||g.frozen)trajectory();
-    for(const b of g.flying)if(!b.out&&!b.fast&&!b.blade){if(b.copy)c.globalAlpha=.75;P.theme.ball(c,b.px+(b.x-b.px)*f,b.py+(b.y-b.py)*f,b.r,g.power&&!g.party?hero.color:'',b.fire&&!g.party,g.time);c.globalAlpha=1}
+    for(const b of g.flying)if(!b.out&&!b.fast&&!b.blade){if(b.copy)c.globalAlpha=.75;const X=b.px+(b.x-b.px)*f,Y=b.py+(b.y-b.py)*f;if(!g.power&&!b.fire||g.party)P.theme.skin(c,b,X,Y,b.r);else P.theme.ball(c,X,Y,b.r,g.power?hero.color:'',b.fire,g.time);c.globalAlpha=1}
     c.restore();P.theme.cannon(c,g);c.save();field(c);P.theme.burns(c);P.fx.draw(c);if(g.state==='coin')P.theme.coin(c,g);c.restore();
   }
   // Zoom e rallentatore: quando la pallina sta per prendere l'ultima arancione, e poi nel finale

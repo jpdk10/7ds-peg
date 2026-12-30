@@ -2,8 +2,9 @@
 (()=>{
   const ICON={
     sound:'<path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16.5 9.5l5 5m0-5l-5 5"/>',
+    music:'<path class="note" d="M9 18V6l10-2v12"/><circle cx="6.6" cy="18" r="2.4"/><circle cx="16.6" cy="16" r="2.4"/><path class="off" d="M4 4l16 16"/>',
     effects:'<path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/><path class="off" d="M4 4l16 16"/>'},
-    NAME={sound:'Audio',effects:'Effetti'};
+    NAME={sound:'Suoni',music:'Musica',effects:'Effetti'};
   const num=v=>v.toLocaleString('it-IT',{useGrouping:'always'});
   const btn=(t,a,k='')=>`<button class="btn ${k}" data-act="${a}"><span>${t}</span></button>`;
   const tog=n=>`<button class="round" data-act="${n}" aria-pressed="${!!P.cfg[n]}" aria-label="${NAME[n]}" title="${NAME[n]}"><svg viewBox="0 0 24 24">${ICON[n]}</svg></button>`;
@@ -28,7 +29,28 @@
     menu(){const all=P.records.chaosTotal(),f=P.favorite.get();this.show('home scene',`${sparks}<img class="hero" src="assets/ui/menu-hero.webp" alt="">
       <div class="lead"><h1><img src="assets/ui/logo.webp" alt="Seven Deadly Sins" width="1440" height="644"><em>Peg</em></h1>
       <nav>${btn('Gioca','levels','main')}${btn('Infinity Chaos'+(all.n?`<small>Totale ${num(all.sum)}</small>`:''),'chars:-1','chaos')}${btn('Eventi speciali','events','event')}
-      <button class="fav" data-act="fav" style="--c:${f.color}">${medal(f)}<span><small>${HEART}Eroe preferito</small><b>${f.full}</b></span><i>Cambia</i></button><div class="row">${tog('sound')}${tog('effects')}</div></nav></div>`)},
+      <div class="duo"><button class="fav" data-act="fav" style="--c:${f.color}">${medal(f)}<span><small>${HEART}Eroe preferito</small><b>${f.full}</b></span></button><button class="skinbtn" data-act="skins">Skin</button></div><div class="row">${tog('music')}${tog('sound')}${tog('effects')}</div></nav></div>`)},
+    // Skin: a sinistra si sceglie (tutto insieme o un pezzo alla volta), a destra i tre pezzi si muovono
+    tab:'set',live:false,
+    skins(tab='set',id){const K=P.skins,T=[['set','Set completo'],['cannon','Cannone'],['ball','Pallina'],['basket','Cesto']],old=this.$('screen').querySelector('.sk-grid'),y=old&&this.tab===tab?old.scrollTop:0;this.tab=tab;if(id)K.set(tab,id);
+      const on=i=>tab==='set'?Object.values(K.pick).every(v=>v===i):K.pick[tab]===i;
+      this.show('skins scene',`<h2>Skin<small>Cambiano solo l'aspetto, mai la forza</small></h2><div class="sk-box"><div class="sk-left"><div class="sk-tabs">${T.map(([k,n])=>`<button class="sk-tab" data-act="skintab:${k}" aria-pressed="${k===tab}">${n}</button>`).join('')}</div>
+        <div class="sk-grid">${K.list.map(([i,n])=>`<button class="sk-card" data-act="skin:${i}" data-skin="${i}" aria-pressed="${on(i)}"><canvas></canvas><span class="sk-ok">${TICK}</span><b>${n}</b></button>`).join('')}${'<div class="sk-card sk-soon"><i>?</i><b>In arrivo</b></div>'.repeat(2)}</div></div>
+        <div class="sk-show">${T.slice(1).map(([k,n])=>`<button class="sk-pv" data-act="skintab:${k}" data-part="${k}" aria-pressed="${k===tab}"><canvas></canvas><span><small>${n}</small><b>${K.name(K.pick[k])}</b></span></button>`).join('')}</div></div><div class="row">${btn('Indietro','menu','small')}</div>`);
+      this.$('screen').querySelector('.sk-grid').scrollTop=y;if(!this.live){this.live=true;requestAnimationFrame(t=>this.preview(t))}},
+    preview(ms,n=0){const s=this.$('screen'),K=P.skins,t=ms/1000,tab=this.tab;if(s.hidden||!s.classList.contains('skins')){this.live=false;return}
+      const fit=v=>{const d=Math.min(2,window.devicePixelRatio||1),w=v.clientWidth,h=v.clientHeight,W=Math.round(w*d),H=Math.round(h*d);if(v.width!==W||v.height!==H){v.width=W;v.height=H}const x=v.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return[x,w,h]},at=(x,X,Y,k,f)=>{x.save();x.translate(X,Y);x.scale(k,k);f();x.restore()};
+      // Le tessere si ridisegnano una volta ogni tre fotogrammi, le anteprime sempre
+      for(const b of s.querySelectorAll('[data-skin]')){const v=b.querySelector('canvas');if(n%3&&v.dataset.ok===tab)continue;v.dataset.ok=tab;const[x,w,h]=fit(v),id=b.dataset.skin;
+        if(tab==='set'){const q=Math.min(w/172,h/90);at(x,w/2-52*q,h/2-36*q,q,()=>K.cannon(x,t,id));at(x,w/2+34*q,h/2+8*q,q*.86,()=>K.basket(x,t,id));K.ball(x,t,w/2+34*q,h/2-16*q,12*q,[],id)}
+        else if(tab==='cannon'){const q=Math.min(w/90,h/94);at(x,w/2,h/2-36*q,q,()=>K.cannon(x,t,id))}
+        else if(tab==='basket'){const q=Math.min(w/120,h/56);at(x,w/2,h/2-16*q,q,()=>K.basket(x,t,id))}
+        else K.ball(x,t,w/2,h/2,Math.min(w,h)*.27,[],id)}
+      for(const b of s.querySelectorAll('[data-part]')){const[x,w,h]=fit(b.querySelector('canvas')),k=b.dataset.part,tall=h>w;
+        if(k==='cannon'){const q=tall?w/150:h/106;x.save();x.translate(w/2,tall?h*.42:h*.17);x.scale(q,q);x.save();x.rotate(Math.sin(t*1.3)*.95);K.cannon(x,t);x.restore();x.beginPath();x.arc(0,0,15,0,7);const g=x.createLinearGradient(0,-15,0,15);g.addColorStop(0,'#fff0a8');g.addColorStop(.5,'#f2b93b');g.addColorStop(1,'#9a5b12');x.fillStyle=g;x.fill();x.lineWidth=3;x.strokeStyle='#2a1408';x.stroke();x.restore()}
+        else if(k==='basket'){const q=tall?w/118:h/78;at(x,w/2+Math.sin(t*1.1)*(w/2-54*q),h*.6-10*q,q,()=>K.basket(x,t))}
+        else{const r=tall?w*.13:h*.13,H=tall?h*.86:h,path=u=>{const a=u*.42%2,m=a<1?a:2-a;return[w*.16+w*.68*m,H-r*1.7-Math.abs(Math.sin(u*2.6))*H*.52]},l=[];for(let i=22;i>0;i--)l.push(path(Math.max(0,t-i*.016)));const[a,e]=path(t);K.ball(x,t,a,e,r,l)}}
+      requestAnimationFrame(q=>this.preview(q,n+1))},
     // i: livello scelto, -1 per Infinity Chaos, 'fav' per cambiare l'eroe preferito
     chars(i,id){
       const fav=P.favorite.get().id,all=P.records.chaosTotal(),head=i==='fav'?'Eroe preferito<small>Sarà già selezionato prima di ogni partita</small>':(i<0?'Infinity Chaos':title(P.levels[i]))+'<small>Scegli il tuo eroe</small>';
@@ -66,7 +88,7 @@
       this.$('screen').querySelectorAll('canvas').forEach((c,k)=>P.theme.thumb(c,list[k][0]))},
     // Il primo tocco chiede conferma, il secondo cancella
     wipe(){const b=this.$('screen').querySelector('.wipe');if(!b)return;if(b.dataset.sure){P.records.wipe();this.select(this.phase)}else{b.dataset.sure='1';b.querySelector('span').textContent='Sicuro? Tocca ancora'}},
-    pause(){this.show('over',`<div class="panel"><h2>Pausa</h2>${btn('Riprendi','resume','main')}${btn('Ricomincia','retry')}${btn('Menu','menu')}<div class="row">${tog('sound')}${tog('effects')}</div></div>`)},
+    pause(){this.show('over',`<div class="panel"><h2>Pausa</h2>${btn('Riprendi','resume','main')}${btn('Ricomincia','retry')}${btn('Menu','menu')}<div class="row">${tog('music')}${tog('sound')}${tog('effects')}</div></div>`)},
     end(g,i,h,rec){const s=g.score.stats,w=g.state==='won',inf=g.chaos,all=P.records.chaosTotal(),o=rec&&rec.old,who=o&&P.characters.find(x=>x.id===o.hero),l=g.level,nx=P.levels[i+1],up=nx&&nx.event===l.event?nx:null,home=l.event?btn('Evento','event:'+l.event,'small'):inf?'':btn('Livelli',back(l),'small');
       const rows=[['Tiri',s.shots],['Sfere distrutte',s.destroyed],['Combo massima',s.maxCombo],['Tiri speciali',s.styles],
         ...(w||g.verdict?[['Festa del regno','+'+num(s.party)],[s.left+(s.left===1?' pallina avanzata':' palline avanzate'),'+'+num(s.bonus)]]:[['Palline extra',s.extra],['Arancioni rimaste',g.remaining()]]),

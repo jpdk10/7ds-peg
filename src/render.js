@@ -29,17 +29,13 @@
 
   function cannon(g){
     const x=140+g.start.x*1.611,y=50+g.start.y*1.611;c.save();c.translate(x-Math.cos(g.normal)*12,y-Math.sin(g.normal)*12);c.rotate(g.angle-Math.PI/2);
-    round(-17,0,34,62,7);c.fillStyle=gold(-17,0,17,0);c.fill();c.lineWidth=4;c.strokeStyle='#2a1408';c.stroke();
-    round(-22,50,44,17,6);c.fillStyle=gold(-22,0,22,0);c.fill();c.stroke();c.restore()}
+    P.skins.cannon(c,performance.now()/1000);c.restore()}
 
   // Cestino (coordinate del campo): x al centro
-  function basket(x){
-    c.save();c.lineWidth=2;c.strokeStyle='#2a1408';
-    c.beginPath();c.moveTo(x-43,521);c.lineTo(x+43,521);c.lineTo(x+36,546);c.lineTo(x-36,546);c.closePath();
-    const g=c.createLinearGradient(0,520,0,546);g.addColorStop(0,'#c2283a');g.addColorStop(1,'#5e0d1c');c.fillStyle=g;c.fill();c.stroke();
-    for(const d of[-22,0,22]){c.beginPath();c.moveTo(x+d*1.05,524);c.lineTo(x+d*.9,545);c.strokeStyle='#ffd57a88';c.stroke()}
-    c.strokeStyle='#2a1408';round(x-48,514,96,10,5);c.fillStyle=gold(0,514,0,524);c.fill();c.stroke();
-    round(x-41,516.5,82,4.5,2);c.fillStyle='#1a0a08';c.fill();c.restore()}
+  function basket(x){c.save();c.translate(x,514);P.skins.basket(c,performance.now()/1000);c.restore()}
+  // Scia della pallina: le posizioni dell'ultimo quarto di secondo
+  const trail=new WeakMap();
+  function tail(b,x,y,t){let l=trail.get(b);if(!l)trail.set(b,l=[]);const q=l[l.length-1];if(q&&(Math.hypot(q[0]-x,q[1]-y)>60||t-q[2]>.2))l.length=0;while(l.length&&t-l[0][2]>.24)l.shift();const o=l.slice(-24);l.push([x,y,t]);return o}
 
   // Indicatore: barre in basso fino al 40%, poi una casella per ogni moltiplicatore
   const CELL=[[.4,520,78,'x2',560],[.6,434,82,'x3',479],[.72,353,77,'x5',394],[.88,282,67,'x10',317]];
@@ -85,7 +81,7 @@
     if(g.balls===Infinity){c.lineCap='round';for(const[w,col]of[[17,'#0a4a22'],[9,'#d2ff3c']]){c.beginPath();for(let i=0;i<=40;i++){const a=i/40*2*Math.PI,k=1+Math.sin(a)**2;c.lineTo(78+34*Math.cos(a)/k,195+46*Math.sin(a)*Math.cos(a)/k)}c.closePath();c.lineWidth=w;c.strokeStyle=col;c.stroke()}}
     else text(g.balls,78,195,g.balls>9?58:68,'#d2ff3c','#0a4a22');
     c.save();c.beginPath();c.rect(50,300,60,364);c.clip();
-    if(img.ball.width)for(let i=0;i<Math.min(g.balls,11);i++)c.drawImage(img.ball,62,642-i*33,33,33);c.restore();
+    for(let i=0;i<Math.min(g.balls,11);i++)P.skins.ball(c,0,78.5,658.5-i*33,P.skins.pick.ball==='classic'?16.5:14);c.restore();
     meter(g);
   }
   // Scritte volanti: ogni testo è disegnato una volta e poi copiato
@@ -323,5 +319,7 @@
     ball(x,bx,by,r,col,fire,t){
       if(fire){const R=r*1.75;x.drawImage(ember(),bx-R,by-R,R*2,R*2);x.lineCap='round';for(let i=0;i<7;i++){const a=i*.9+t*5,l=r*(1.15+.28*Math.sin(t*17+i*2));x.beginPath();x.moveTo(bx+Math.cos(a)*r*.7,by+Math.sin(a)*r*.7);x.lineTo(bx+Math.cos(a+.28)*l,by+Math.sin(a+.28)*l);x.lineWidth=r*.3;x.strokeStyle=i%2?'#ffd23d':'#ff7a12';x.stroke()}return}
       const h=(r+1.5)*48/25;x.drawImage(halo(col||'#ffffff90'),bx-h,by-h,h*2,h*2);if(img.ball.width)x.drawImage(img.ball,bx-r,by-r,r*2,r*2)},
+    // Pallina con la skin scelta. Quando un potere è attivo vale ball, che mostra i suoi effetti
+    skin(x,b,bx,by,r){const t=performance.now()/1000;P.skins.ball(x,t,bx,by,r+.5,P.cfg.effects?tail(b,bx,by,t):[])},
     basket(x,bx){c=x;basket(bx)},cannon(x,g){c=x;cannon(g)},overlay(x,g,h){c=x;hud(g,h)}};
 })();

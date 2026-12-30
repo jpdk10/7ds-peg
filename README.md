@@ -50,9 +50,19 @@ In fondo a `src/characters.js`: `P.info` ha stile (`P.kinds`: offensivo, strateg
 - Boss di Demon Slayer (2004): Akaza, 28.000 di vita, 14 palline.
 - Per ora Tanjiro è già giocabile: lo sblocco finendo l'evento è da fare insieme ai lucchetti. "Azzera record" non tocca eventi e Infinity Chaos.
 
+## Skin
+
+- `src/skins.js`: disegni di cannone, pallina e cesto (tutti originali), elenco `list` e scelta salvata (`P.skins.set(parte, id)`). Una skin nuova = una riga in `list` e una funzione con lo stesso id in `cannon`, `basket` e `ball`.
+- Sono solo estetiche: misure uguali per tutte. Con un potere attivo la pallina torna quella del potere.
+
+## Musica
+
+- `src/music.js`: quattro brani originali in `assets/musica` (menu, livelli, chaos, eventi). `vol` è il volume di ogni brano, `len` la durata esatta del ciclo in secondi.
+- Suonati con la libreria di strumenti FluidR3 GM (licenza in `assets/musica/LICENSE-fluidr3.txt`).
+
 ## Idee per il futuro
 - Medaglie bronzo, argento e oro in Infinity Chaos, con soglie diverse per ogni eroe (da ricavare con `rating.js`).
 - Classifica online: serve un servizio esterno, oggi i record restano sul dispositivo.
-- Livelli ed eroi da sbloccare, partendo da eroi da una stella; "Azzera record" non deve cancellare i progressi.
+- (Dopo aver completato il cast) Livelli, eroi e skin da sbloccare, partendo da eroi da una stella; "Azzera record" non deve cancellare i progressi.
 - Una versione alternativa e più forte di Diane; boss delle fasi 4 e 5.
 
