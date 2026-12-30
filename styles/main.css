@@ -199,3 +199,10 @@ h2 small{display:block;margin-top:.3em;font:800 .4em/1.15 var(--body);color:#fff
 @media(max-aspect-ratio:1/1){.strips{width:94vw;gap:1.4em}.strip{height:7em}.strip .txt{padding:0 .6em 0 .5em}.strip .txt b{font-size:1.95em}.strip .txt>span{display:block;font-size:1.02em;margin-top:.35em}.strip em{margin-top:.2em}.strip .go{display:none}.strip .rival{right:-1.7em;top:-.1em;height:12.2em}.strip.soon .txt{padding-left:1em}.strip.soon .txt b{font-size:1.5em}}
 #screen.events{gap:1em;padding-block:1em}@media(max-height:520px) and (min-aspect-ratio:1/1){#screen.events{gap:.45em;padding-block:.5em}}
 @media(max-aspect-ratio:1/1) and (max-width:375px){.strip .rival{right:-3em}}
+/* Scelta eroe: aria attorno a "Eroi 1/2" e fra la scheda e i pulsanti in basso */
+.pager{font-size:.86em;padding-right:.35em}
+@media(min-height:521px) and (min-aspect-ratio:1/1){.pager{margin-bottom:.95em}.pager button{width:1.9em;height:1.9em}#screen.choose{gap:.55em}.choose>.row{margin-top:.75em}.choose>.row .btn{min-width:0;padding:.22em}.choose>.row .btn span{font-size:1.08em;padding:.42em 1.35em .48em}.choose>.row .btn.main span{font-size:1.32em}.choose h2{font-size:3.3em}.choose .detail{padding-block:.9em}}
+@media(max-height:520px) and (min-aspect-ratio:1/1){.pager{font-size:.8em;margin-bottom:.55em}.choose>.row{margin-top:.35em}.choose>.row .btn{min-width:0;padding:.2em}.choose>.row .btn span{font-size:1.05em;padding:.34em 1.3em .4em}.choose>.row .btn.main span{font-size:1.2em}}
+@media(max-aspect-ratio:1/1){.pager{font-size:.84em;margin-bottom:.5em}.choose>.row{margin-top:.35em}}
+@media(max-height:520px) and (min-aspect-ratio:1/1){.choose .detail{margin-bottom:.45em}}@media(max-height:520px) and (min-aspect-ratio:1/1) and (max-width:780px){.choose .detail{margin:.55em 0 .7em}}
+@media(max-aspect-ratio:1/1){.choose>.row{margin-top:.8em}}
