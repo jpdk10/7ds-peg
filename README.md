@@ -34,10 +34,17 @@ Altre meccaniche: `pulse` (figure che si allargano e si stringono, fase 4) e `wi
 - `world` è il tempo dei blocchetti che si muovono, separato da `time`: con `calm` si ferma (Purge e Zero Sign) e poi riparte da dove era.
 
 ## Infinity Chaos
-Partita a tempo (`chaosTime`), palline infinite. `src/chaos.js` compone mappe a caso: `big` sono gli schemi interi, `small` le figure da riquadro; `clean` toglie ciò che si toccherebbe. In `src/game.js`: `stir` fa sparire e rinascere i blocchetti, `reshuffle` cambia mappa ogni `chaosMap` secondi quando non c'è un potere attivo, `warm` alza il moltiplicatore a ogni arancione (poi si raffredda), `timeUp` porta alla grande festa. Tutti i valori sono in `src/config.js` e iniziano per `chaos`. Il record ha il numero `P.chaos.number`.
+Partita a tempo (`chaosTime`), palline infinite. `src/chaos.js` compone mappe a caso: `big` sono gli schemi interi, `small` le figure da riquadro; `clean` toglie ciò che si toccherebbe. In `src/game.js`: `stir` fa sparire e rinascere i blocchetti, `reshuffle` cambia mappa ogni `chaosMap` secondi quando non c'è un potere attivo, `warm` alza il moltiplicatore a ogni arancione (poi si raffredda), `timeUp` porta alla grande festa. Tutti i valori sono in `src/config.js` e iniziano per `chaos`. Ogni eroe ha il suo record (`P.records.chaos`); il totale è la loro somma (`chaosTotal`).
 
 ## Stelle e stile degli eroi
 In fondo a `src/characters.js`: `P.info` ha stile (`P.kinds`: offensivo, strategico, difensivo, imprevedibile) e stelle `[forza, livelli, boss, Infinity Chaos]`. Vengono da `node rating.js giri [poteri] [file.json]`, che fa giocare lo stesso giocatore simulato con ogni eroe; vanno ricalcolate se si cambia un potere. Per ogni modalità 0 è giocare senza potere e 1 è il terzo eroe migliore; soglie .12 .28 .58 .86. Forza = metà livelli, un quarto boss, un quarto Infinity Chaos.
 
 ## Blocchetti sempre raggiungibili
 `node reach.js` prova, livello per livello e su mappe di Infinity Chaos, che ogni blocchetto si possa colpire anche se è rimasto da solo; dà errore se qualcuno è imprendibile. Va lanciato dopo ogni modifica a livelli, mappe, gravità o cannone.
+
+## Idee per il futuro
+- Medaglie bronzo, argento e oro in Infinity Chaos, con soglie diverse per ogni eroe (da ricavare con `rating.js`).
+- Classifica online: serve un servizio esterno, oggi i record restano sul dispositivo.
+- Livelli ed eroi da sbloccare, partendo da eroi da una stella; "Azzera record" non deve cancellare i progressi.
+- Una versione alternativa e più forte di Diane; boss delle fasi 4 e 5.
+

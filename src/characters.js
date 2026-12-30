@@ -50,7 +50,7 @@ P.characters=[
   {id:"meliodas-assalto",name:"Meliodas",form:"assalto",sin:"Peccato dell'Ira",skill:"wings",color:"#d2a6ff",img:"assets/personaggi/meliodas-assalto.webp",powerImg:"assets/personaggi/meliodas-assalto-darkness.webp",
     power:"Darkness Dominion",ready:"Pronto",desc:"Le ali oscure spostano il cannone: trascinalo dove vuoi lungo i bordi del campo. La pallina attraversa i primi 4 blocchetti."},
   {id:"hendrickson",name:"Hendrickson",form:"",sin:"Gran Maestro dei Cavalieri",skill:"purge",color:"#c9ffd8",img:"assets/personaggi/hendrickson.webp",powerImg:"assets/personaggi/hendrickson-purge.webp",
-    power:"Purge",ready:"Pronto",desc:"Un’onda purificatrice ferma i movimenti, il vento e i fantasmi, fa svanire il ferro e indebolisce le rosse. A ogni lancio 2 arancioni diventano blu e ti danno i loro punti."},
+    power:"Purge",ready:"Pronto",desc:"Un’onda ferma movimenti, vento e fantasmi, toglie il ferro e indebolisce le rosse. A ogni lancio 2 arancioni diventano blu e ti danno i loro punti."},
   {id:"arthur",name:"Arthur",form:"",sin:"Re di Camelot",skill:"blade",color:"#ffe06b",img:"assets/personaggi/arthur.webp",powerImg:"assets/personaggi/arthur-excalibur.webp",
     power:"Excalibur",ready:"Pronta",desc:"La pallina diventa una lama di luce: taglia in due i blocchetti e le metà restano in campo per nuovi rimbalzi."},
   {id:"bartra",name:"Bartra",form:"",sin:"Re di Liones",skill:"vision",color:"#ffe7a0",img:"assets/personaggi/bartra.webp",powerImg:"assets/personaggi/bartra-vision.webp",

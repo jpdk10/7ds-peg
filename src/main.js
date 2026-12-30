@@ -16,7 +16,7 @@
     try{const f=d.requestFullscreen&&!document.fullscreenElement?d.requestFullscreen():Promise.resolve();
       Promise.resolve(f).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}}
   function play(i,k){
-    if(k)hero=P.characters.find(h=>h.id===k);index=i;game=new P.Game(i<0?P.chaos.level():P.levels[i],hero.skill);game.manual=true;backdrop(game.level);game.record=P.records.get(game.level.number);
+    if(k)hero=P.characters.find(h=>h.id===k);index=i;game=new P.Game(i<0?P.chaos.level():P.levels[i],hero.skill);game.manual=true;backdrop(game.level);game.record=game.chaos?(v=>v?{score:v,hero:hero.id}:null)(P.records.chaos()[hero.id]):P.records.get(game.level.number);
     P.dirty=true;paused=ended=false;acc=0;fin=null;z=1;bannerT=0;look();P.fx.pool.forEach(p=>p.life=0);P.fx.rings.length=0;P.ui.hide();landscape();
     if(game.chaos){soon();say('Infinity Chaos<small>3 minuti per fare più punti che puoi<br>Il tempo parte al primo lancio</small>','two',3)}
     if(game.level.wind)P.fx.text(C.W/2,175,'Attento al vento!',2.6);
@@ -166,7 +166,7 @@
     if(!paused&&!waiting()){
       const v=camera(game,dt);acc+=dt*v*(C.fast&&v===1&&!/aim|seek|vision/.test(game.state)&&!game.frozen?2:1);if(game.state==='seek')game.think(11);while(acc>=C.step){pbx=game.bx;game.update(C.step);acc-=C.step}
       P.fx.update(dt);
-      if(!ended&&(game.state==='won'||game.state==='lost')){ended=paused=true;bannerT=0;banner.hidden=true;P.ui.end(game,index,hero,P.records.submit(game.level.number,game.score.total,hero.id,game.state==='won'));mode()}
+      if(!ended&&(game.state==='won'||game.state==='lost')){ended=paused=true;bannerT=0;banner.hidden=true;P.ui.end(game,index,hero,game.chaos?P.records.chaosSubmit(hero.id,game.score.total):P.records.submit(game.level.number,game.score.total,hero.id,game.state==='won'));mode()}
     }else if(!P.dirty)return;
     draw();fireLabel(game);choice(game);
   }
