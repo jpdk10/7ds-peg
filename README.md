@@ -35,3 +35,6 @@ Altre meccaniche: `pulse` (figure che si allargano e si stringono, fase 4) e `wi
 
 ## Infinity Chaos
 Partita a tempo (`chaosTime`), palline infinite. `src/chaos.js` compone mappe a caso: `big` sono gli schemi interi, `small` le figure da riquadro; `clean` toglie ciò che si toccherebbe. In `src/game.js`: `stir` fa sparire e rinascere i blocchetti, `reshuffle` cambia mappa ogni `chaosMap` secondi quando non c'è un potere attivo, `warm` alza il moltiplicatore a ogni arancione (poi si raffredda), `timeUp` porta alla grande festa. Tutti i valori sono in `src/config.js` e iniziano per `chaos`. Il record ha il numero `P.chaos.number`.
+
+## Stelle e stile degli eroi
+In fondo a `src/characters.js`: `P.info` ha stile (`P.kinds`: offensivo, strategico, difensivo, imprevedibile) e stelle `[forza, livelli, boss, Infinity Chaos]`. Vengono da `node rating.js giri [poteri] [file.json]`, che fa giocare lo stesso giocatore simulato con ogni eroe; vanno ricalcolate se si cambia un potere. Per ogni modalità 0 è giocare senza potere e 1 è il terzo eroe migliore; soglie .12 .28 .58 .86. Forza = metà livelli, un quarto boss, un quarto Infinity Chaos.

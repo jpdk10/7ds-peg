@@ -58,3 +58,12 @@ P.characters=[
   {id:"gowther-armor",name:"Gowther",form:"armatura",sin:"Peccato della Lussuria",skill:"swap",color:"#c49bff",img:"assets/personaggi/gowther-armor.webp",powerImg:"assets/personaggi/gowther-armor-control.webp",
     power:"Mind Control",ready:"Pronto",desc:"Prima di ogni tiro prendi il controllo dei blocchetti: puoi fare fino a 2 scambi di posto."}
 ].map(h=>{h.full=h.name+(h.form?' ('+h.form+')':'');for(const[k,f]of[['image',h.img],['powerImage',h.powerImg]]){h[k]=new Image();h[k].onload=()=>P.dirty=true;h[k].src=f}return h});
+// Stile di gioco di ogni potere e stelle da 1 a 5: [forza, livelli, boss, Infinity Chaos]. Le stelle vengono da rating.js
+P.kinds={
+  attack:{name:'Offensivo',color:'#ff8a78',icon:'<path d="M20 3l-9.5 9.5M20 3h-4.5M20 3v4.5M6 12l6 6M4 20l4.5-4.5"/>'},
+  tactic:{name:'Strategico',color:'#7cc6ff',icon:'<path d="M2 12s4-6.5 10-6.5S22 12 22 12s-4 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>'},
+  defense:{name:'Difensivo',color:'#7fe59a',icon:'<path d="M12 3l8 3v5.5c0 5-3.5 8-8 9.5-4.5-1.5-8-4.5-8-9.5V6z"/>'},
+  wild:{name:'Imprevedibile',color:'#d79bff',icon:'<path d="M3 7h3.5c5 0 6 10 11 10H21m-3-3l3 3-3 3M3 17h3.5c1.7 0 2.9-1.1 4-2.7M13.5 9.2C14.6 7.9 15.8 7 17.5 7H21m-3-3l3 3-3 3"/>'}
+};
+P.info={counter:['attack',4,3,4,5],giant:['attack',2,2,1,2],lance:['attack',3,3,3,4],sun:['attack',5,5,5,5],copies:['attack',4,3,5,5],chain:['attack',2,2,2,3],force:['attack',3,3,3,4],daylight:['attack',2,2,3,2],spear:['attack',5,5,5,4],blade:['attack',2,1,2,2],cyclone:['attack',3,2,3,4],freeze:['tactic',2,2,2,1],roots:['tactic',3,3,3,1],vision:['tactic',5,5,5,3],swap:['tactic',3,3,3,2],wings:['tactic',3,3,2,2],sniff:['tactic',2,2,2,1],purge:['tactic',1,1,1,1],immortal:['defense',4,5,5,2],heal:['defense',3,3,3,1],cushion:['defense',3,3,4,2],hands:['defense',2,3,3,1],fortress:['defense',1,2,2,1],rage:['wild',2,2,3,1],detonate:['wild',2,2,2,3],portals:['wild',2,2,2,3],snatch:['wild',3,3,3,3],ice:['wild',3,3,2,2]};
+for(const h of P.characters){const[k,...s]=P.info[h.skill];h.kind=k;h.stars=s}

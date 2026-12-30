@@ -54,6 +54,9 @@
   addEventListener('keydown',e=>{if(e.key==='Escape'&&game&&!ended)act(paused?'resume':'pause');
     if(e.key===' '&&game&&!paused){e.preventDefault();if(!e.repeat)shoot()}
     if((e.key==='x'||e.key==='X')&&game&&!paused&&!e.repeat)act('fast')});
+  // Il bordo bianco che segue la tastiera compare solo se la si usa davvero
+  document.addEventListener('keydown',e=>{if(e.key==='Tab'||e.key.startsWith('Arrow'))body.classList.add('keys')});
+  document.addEventListener('pointerdown',()=>body.classList.remove('keys'),true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)act('pause')});
   function point(e){const r=hud.getBoundingClientRect();
     if(turned())return[(e.clientY-r.top)*1672/r.height,(r.right-e.clientX)*941/r.width];

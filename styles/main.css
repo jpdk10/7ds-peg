@@ -41,7 +41,7 @@ main{overflow:hidden}main>*,#stage>*{position:absolute;inset:0;width:100%;height
 h1,h2{margin:0;font-family:var(--title);font-weight:800;line-height:.86;color:#ffd668;text-shadow:0 .035em 0 #a8661a,0 .07em 0 var(--ink),0 .12em .2em #000a}
 h2{font-size:3.6em}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-button:focus-visible{outline:.18em solid #fff;outline-offset:.2em}
+button:focus-visible{outline:none}.keys button:focus-visible{outline:.18em solid #fff;outline-offset:.2em}
 /* Pulsante: smalto blu in cornice d'oro */
 .btn{position:relative;min-width:12.5em;padding:.26em;border-radius:3em;background:var(--gold);box-shadow:0 0 0 .13em var(--ink),0 .35em .7em #0009;transition:transform .12s}
 .btn span{display:block;padding:.5em 1.5em .55em;border-radius:3em;font-size:1.25em;color:#fff;background:linear-gradient(#3566c9,#173a8c 50%,#0f2a6b);box-shadow:inset 0 0 0 .1em var(--ink),inset 0 .25em .3em #9cc4ff66;text-shadow:0 .1em 0 #071333}
@@ -83,10 +83,10 @@ nav{display:flex;flex-direction:column;gap:1.05em;align-items:center}
 .info strong{margin-top:.5em;font-size:1.3em;color:var(--c)}.info span{color:#fff}
 .foe{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:stretch;min-height:4em;background:linear-gradient(#ffd668,var(--foe,#c23a1c 45%,#6f1020));overflow:hidden}
 .foe img{position:absolute;right:28%;top:50%;height:var(--h);transform:translateY(var(--y))}.node.foe{background:linear-gradient(#ffd668,var(--foe,#c23a1c 45%,#6f1020))}.node.foe span{position:relative;grid-column:1/-1;border-radius:.7em;background:linear-gradient(90deg,var(--den,#3a0510 25%,#a01d3010 62%,#3a0510));font-size:1.35em;padding:.4em .9em}.foe b{font-size:1.9em}.node.foe .rec{position:absolute;right:1.2em;top:50%;transform:translateY(-50%);color:#ffe9b0;font-size:1.1em}
-.tabs{display:flex;gap:.95em;margin:-.4em 0}.tab{padding:.35em 1.4em;border-radius:2em;font-size:1.25em;color:#bcd6ff;background:#0d1d48;box-shadow:0 0 0 .1em var(--ink),0 0 0 .22em #8d6424}
+.tabs{display:flex;gap:.95em;margin:0 0 .15em}.tab{padding:.26em 1.3em;border-radius:2em;font-size:1.15em;color:#bcd6ff;background:#0d1d48;box-shadow:0 0 0 .1em var(--ink),0 0 0 .22em #8d6424}
 .tab[aria-pressed=true]{color:#fff;background:linear-gradient(#e2485a,#8a1c2b);box-shadow:0 0 0 .1em var(--ink),0 0 0 .26em #ffce56}
 /* Livelli: la miniatura mostra la disposizione vera */
-.map{display:grid;grid-template-columns:repeat(4,12.6em);gap:.6em 1em}
+.map{display:grid;grid-template-columns:repeat(4,12.6em);gap:.5em 1em}
 .node{padding:.24em;border-radius:.9em;background:var(--gold);box-shadow:0 0 0 .13em var(--ink),0 .3em .6em #0009;transition:transform .12s}
 .node canvas{display:block;width:100%;aspect-ratio:384/158;object-fit:cover;border-radius:.7em .7em 0 0;background:linear-gradient(var(--sky,#2c5fb0,#173a6e))}
 .sky2{--foe:#1f7fa8 45%,#0c3350;--den:#06203a 25%,#1f7fa810 62%,#06203a;--sky:#7a4a7c,#8a3f3c}.sky3{--foe:#6a5fa0 45%,#221c44;--den:#14102c 25%,#6a5fa010 62%,#14102c;--sky:#14224e,#1c386c}.sky4{--sky:#4a0d16,#7c2416}.sky5{--sky:#2c2650,#4c4478}
@@ -110,7 +110,7 @@ dl{display:grid;grid-template-columns:1fr auto 1fr auto;gap:.3em .9em;margin:0 0
   .pickbox{flex-direction:column;align-items:center}.roster{grid-template-columns:repeat(6,auto);gap:.55em .3em}.face b{font-size:.9em}.face .medal{width:min(10.6vw,5.2em);height:min(10.6vw,5.2em)}.detail{flex-direction:row;width:min(90vw,30em);text-align:left}.detail .info{align-items:flex-start;min-height:11em}.detail .medal{width:7.5em;height:7.5em}
   .map{grid-template-columns:repeat(2,min(43vw,15em))}.tabs{gap:.45em}.tab{padding:.35em .7em;font-size:1.1em}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.sparks{display:none}}
-.levels{gap:.7em!important;padding-block:.6em!important;justify-content:safe center!important}
+.levels{gap:.75em!important;padding-block:.6em!important;justify-content:safe center!important}
 /* Telefono in orizzontale: ritratto e testo del riquadro si affiancano, la descrizione scorre sotto */
 @media(max-height:520px) and (min-aspect-ratio:1/1){.choose .pickbox{gap:1em}.choose .detail{display:block;width:16.5em;padding:.8em .9em;text-align:left}.choose .detail .medal{float:left;width:4.4em;height:4.4em;padding:.25em;margin:0 .7em .3em 0}
   .choose .detail .info,.choose .detail .info>*{display:block}.choose .detail .info>b{font-size:1.45em;line-height:1.1}.choose .detail .info>strong{margin:.35em 0 .15em}}
@@ -120,11 +120,24 @@ dl{display:grid;grid-template-columns:1fr auto 1fr auto;gap:.3em .9em;margin:0 0
 .fav{display:flex;align-items:center;gap:.7em;padding:.35em 1em .35em .4em;border-radius:3em;text-align:left;background:#0d1d48d9;box-shadow:0 0 0 .1em var(--ink),0 0 0 .22em #c9963a,0 .3em .6em #0008;transition:transform .12s}.fav:hover{transform:translateY(-.12em)}
 .fav .medal{width:3.4em;height:3.4em;padding:.2em;box-shadow:0 0 0 .12em var(--ink)}.fav span{min-width:0}.fav small{display:block;font-size:.85em;line-height:1.2;color:#bcd6ff}.fav b{display:block;font-size:1.15em;line-height:1.15;color:#fff}.fav i{margin-left:.3em;font-style:normal;font-size:.95em;color:#ffd668;text-decoration:underline;text-underline-offset:.2em}
 h2 small{display:block;margin-top:.3em;font:800 .4em/1.15 var(--body);color:#fff;text-shadow:0 .1em .2em #000}
-.face{position:relative}.star{position:absolute;z-index:1;right:0;top:-.35em;width:1.7em;height:1.7em;fill:#ffd23d;stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round;paint-order:stroke}
-.head{display:flex;align-items:center;justify-content:center;gap:.7em 1.6em;flex-wrap:wrap}.head .btn.main span{font-size:1.35em}
+.face{position:relative}.heart{position:absolute;z-index:1;right:.1em;top:-.3em;width:1.75em;height:1.75em;fill:#ff4f6d;stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round;paint-order:stroke}.fav .heart{position:static;width:1.05em;height:1.05em;margin-right:.3em;vertical-align:-.15em}.star{fill:#ffd23d;stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round;paint-order:stroke}
+.head{display:flex;align-items:center;justify-content:center;gap:.5em 1.3em;flex-wrap:wrap}.head h2{font-size:3em}.head .btn{min-width:0;padding:.2em;box-shadow:0 0 0 .11em var(--ink),0 .25em .5em #0008}.head .btn.main span{font-size:1.05em;padding:.32em 1.15em .38em}
 .tick{width:1.1em;height:1.1em;margin-right:.3em;vertical-align:-.18em;fill:none;stroke:#157a3a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.foe .tick{stroke:#8dffa8}
 .node.next{box-shadow:0 0 0 .13em var(--ink),0 0 0 .38em #ffe45c,0 0 1.3em .35em #ffb52e}
 .panel .row{gap:.6em}.panel .btn.small span{padding-inline:1em}
-@media(max-height:520px) and (min-aspect-ratio:1/1){.choose h2 small{display:inline;margin:0 0 0 .6em;font-size:.5em}.home .fav .medal{width:2.7em;height:2.7em}.head .btn.main span{font-size:1.1em;padding:.3em 1.1em .35em}.panel .btn.small span{padding:.4em .8em .45em;font-size:1.1em}}
+@media(max-height:520px) and (min-aspect-ratio:1/1){.choose h2 small{display:inline;margin:0 0 0 .6em;font-size:.5em}.home .fav .medal{width:2.7em;height:2.7em}.head h2{font-size:2em}.panel .btn.small span{padding:.4em .8em .45em;font-size:1.1em}}
 /* Telefono piccolo in verticale: i pulsanti restano sempre in vista */
 @media(max-aspect-ratio:1/1) and (max-height:760px){.choose>.row{position:sticky;bottom:-1.5em;z-index:2;width:100vw;margin:0 -1.5em;padding:.6em 0 1em;flex-wrap:nowrap;background:linear-gradient(#0b163600,#0b1636f0 30%)}.choose>.row .btn span{font-size:1.15em;padding-inline:1em}}
+/* Scheda dell'eroe: forza in stelle, stile di gioco e resa nelle tre modalità */
+.star{flex:none}.info{width:100%}.detail .medal{width:11em;height:11em}.info .force{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.35em .8em;margin-top:.45em}
+.stars{display:flex;gap:.1em}.stars .star{width:1.45em;height:1.45em}.stars .dim{fill:#33467e;stroke:#12204f}
+.kind{display:inline-flex;align-items:center;gap:.35em;padding:.16em .7em .2em .5em;border-radius:2em;font-style:normal;color:var(--k);background:#0a1740;box-shadow:inset 0 0 0 .1em var(--k)}.kind svg{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.info .modes{display:flex;justify-content:center;gap:.5em;margin-top:.7em}.modes>span{display:flex;align-items:center;gap:.25em;padding:.22em .65em .28em;border-radius:.7em;background:#0a1740b0;white-space:nowrap}.modes small{font-size:.92em;color:#bcd6ff}.modes .star{width:1.05em;height:1.05em}
+@media(max-aspect-ratio:7/5) and (min-aspect-ratio:1/1){.detail{width:17em;padding:1.1em}.detail .medal{width:8.5em;height:8.5em}.info b{font-size:2.3em}.info .modes{gap:.25em}.modes>span{padding-inline:.4em}.pickbox{gap:1em}}
+/* Telefono: ritratto e nome affiancati, il resto sotto a tutta larghezza */
+@media(max-height:520px) and (min-aspect-ratio:1/1),(max-aspect-ratio:1/1){.choose .detail .info .force,.choose .detail .info .modes{display:flex;justify-content:flex-start}.choose .detail .info .force{gap:.25em .5em;margin-top:.3em}.stars .star{width:1.2em;height:1.2em}
+  .choose .detail .info .modes{gap:.3em;margin-top:.5em}.modes>span{padding:.15em .4em .2em}.modes small{font-size:.88em}.choose .detail .info>i{font-size:.92em;line-height:1.15}.choose .detail .medal{width:4.8em;height:4.8em}}
+@media(max-aspect-ratio:1/1){.choose .detail{display:block;padding:.9em 1.1em;text-align:left;min-height:16em}.choose .detail .medal{float:left;width:6.6em;height:6.6em;padding:.32em;margin:0 1em .4em 0}.choose .detail .info,.choose .detail .info>*{display:block;min-height:0}.choose .detail .info>b{font-size:2em}.choose .detail .info>strong{clear:left;margin:.2em 0 .1em}
+  .choose .roster{gap:.45em .25em}#screen.choose{gap:.9em;padding-inline:.8em}.choose h2{font-size:3em}.choose>.row{flex-wrap:nowrap}.choose>.row .btn.main span{font-size:1.25em;padding-inline:1.1em}}
+@media(max-aspect-ratio:1/1) and (max-height:760px){.choose>.row{width:calc(100% + 1.6em);margin:0 -.8em}}
+@media(min-height:521px) and (min-aspect-ratio:1/1){#screen.choose{gap:1em;padding-block:1em}}
