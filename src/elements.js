@@ -12,6 +12,7 @@ P.types = {
     for(const o of g.elements)if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<70)g.damage(o,3);
   }},
   barrier:{color:'#b58cff',hp:Infinity,score:0},
+  shard:{color:'#fff2b0',hp:1,score:25},
   solid:{color:'#8395a7',hp:Infinity,score:0}
 };
 P.createElement=(d,id)=>{

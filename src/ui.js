@@ -7,6 +7,8 @@
   const num=v=>v.toLocaleString('it-IT',{useGrouping:'always'});
   const btn=(t,a,k='')=>`<button class="btn ${k}" data-act="${a}"><span>${t}</span></button>`;
   const tog=n=>`<button class="round" data-act="${n}" aria-pressed="${!!P.cfg[n]}" aria-label="${NAME[n]}" title="${NAME[n]}"><svg viewBox="0 0 24 24">${ICON[n]}</svg></button>`;
+  // Ordine alfabetico; le versioni dello stesso eroe restano vicine, quella normale per prima
+  const roster=()=>[...P.characters].sort((a,b)=>a.name.localeCompare(b.name,'it')||P.characters.indexOf(a)-P.characters.indexOf(b));
   const medal=(h,k='')=>`<span class="medal ${k} ${h.id}"><span><img src="${h.img}" alt=""><img class="pw" src="${h.powerImg}" alt=""></span></span>`;
   const sparks='<div class="sparks" aria-hidden="true">'+Array.from({length:14},(_,i)=>`<i style="left:${(i*37+9)%100}%;animation-delay:-${(i*1.7)%9}s;animation-duration:${7+i%5}s"></i>`).join('')+'</div>';
   P.ui={
@@ -14,13 +16,13 @@
     show(kind,html){const s=this.$('screen');s.hidden=false;s.className=kind;s.innerHTML=html;const f=s.querySelector('.main')||s.querySelector('button');if(f)f.focus({preventScroll:true})},
     hide(){this.$('screen').hidden=true},
     toggle(n){const b=this.$('screen').querySelector(`[data-act="${n}"]`);if(b)b.setAttribute('aria-pressed',P.cfg[n])},
-    menu(){this.show('home scene',`${sparks}<img class="hero" src="assets/ui/menu-hero.webp" alt="">
+    menu(){const chaos=P.records.get(P.chaos.number);this.show('home scene',`${sparks}<img class="hero" src="assets/ui/menu-hero.webp" alt="">
       <div class="lead"><h1><img src="assets/ui/logo.webp" alt="Seven Deadly Sins" width="1440" height="644"><em>Peg</em></h1>
-      <nav>${btn('Gioca','chars:0','main')}${btn('Livelli','levels')}<div class="row">${tog('sound')}${tog('effects')}</div></nav></div>`)},
+      <nav>${btn('Gioca','chars:0','main')}${btn('Infinity Chaos'+(chaos?`<small>Record ${num(chaos.score)}</small>`:''),'chars:-1','chaos')}${btn('Livelli','levels')}<div class="row">${tog('sound')}${tog('effects')}</div></nav></div>`)},
     chars(i,id){
-      this.show('choose scene',`<h2>Scegli il tuo eroe</h2><div class="pickbox"><div class="roster">${P.characters.map(h=>
+      this.show('choose scene',`<h2>Scegli il tuo eroe</h2><div class="pickbox"><div class="roster">${roster().map(h=>
         `<button class="face" style="--c:${h.color}" data-act="pick:${i}:${h.id}">${medal(h)}<b>${h.name}</b>${h.form?`<small>${h.form}</small>`:''}</button>`).join('')}</div><div class="detail"></div></div>
-        <div class="row">${btn('Indietro',i?'levels:'+P.phase(P.levels[i]):'menu','small')}${btn('','','main go')}</div>`);
+        <div class="row">${btn('Indietro',i>0?'levels:'+P.phase(P.levels[i]):'menu','small')}${btn('','','main go')}</div>`);
       this.pick(i,id)},
     pick(i,id){const s=this.$('screen'),h=P.characters.find(x=>x.id===id),d=s.querySelector('.detail');
       for(const b of s.querySelectorAll('.face'))b.setAttribute('aria-pressed',b.dataset.act.endsWith(':'+id));
@@ -30,19 +32,20 @@
       this.show('levels scene sky'+phase,`<h2>Livelli</h2><div class="tabs">${[...new Set(P.levels.map(l=>P.phase(l)))].map(p=>`<button class="tab" data-act="levels:${p}" aria-pressed="${p===phase}">Fase ${p}</button>`).join('')}</div>
       <div class="map">${list.map(([l,i])=>{const r=P.records.get(l.number),h=r&&P.characters.find(x=>x.id===r.hero);
       return`<button class="node" data-act="chars:${i}"><canvas width="384" height="180"></canvas>${h?`<img class="who" src="${h.img}" alt="${h.full}">`:''}<span><b>${P.stage(l)}</b>${l.name}</span><i class="rec">${r?'Record '+num(r.score):'Nessun record'}</i></button>`}).join('')}
-      ${foe<0?'':`<button class="node foe" data-act="chars:${foe}"><img src="assets/ui/${P.levels[foe].boss.img}" alt=""><span><b>Boss</b>${P.levels[foe].boss.name}</span><i class="rec">${record(P.levels[foe])}</i></button>`}</div>
+      ${foe<0?'':`<button class="node foe" data-act="chars:${foe}"><img src="assets/ui/${P.levels[foe].boss.img}" alt="" style="--h:${P.levels[foe].boss.view[0]};--y:${P.levels[foe].boss.view[1]}"><span><b>Boss</b>${P.levels[foe].boss.name}</span><i class="rec">${record(P.levels[foe])}</i></button>`}</div>
       <div class="row">${btn('Indietro','menu','small')}${P.records.any()?btn('Azzera record','wipe','small wipe'):''}</div>`);
       this.$('screen').querySelectorAll('canvas').forEach((c,k)=>P.theme.thumb(c,list[k][0]))},
     // Il primo tocco chiede conferma, il secondo cancella
     wipe(){const b=this.$('screen').querySelector('.wipe');if(!b)return;if(b.dataset.sure){P.records.wipe();this.select(this.phase)}else{b.dataset.sure='1';b.querySelector('span').textContent='Sicuro? Tocca ancora'}},
     pause(){this.show('over',`<div class="panel"><h2>Pausa</h2>${btn('Riprendi','resume','main')}${btn('Ricomincia','retry')}${btn('Menu','menu')}<div class="row">${tog('sound')}${tog('effects')}</div></div>`)},
-    end(g,i,h,rec){const s=g.score.stats,w=g.state==='won',o=rec&&rec.old,who=o&&P.characters.find(x=>x.id===o.hero);
+    end(g,i,h,rec){const s=g.score.stats,w=g.state==='won',inf=g.chaos,o=rec&&rec.old,who=o&&P.characters.find(x=>x.id===o.hero);
       const rows=[['Tiri',s.shots],['Sfere distrutte',s.destroyed],['Combo massima',s.maxCombo],['Tiri speciali',s.styles],
         ...(w||g.verdict?[['Festa del regno','+'+num(s.party)],[s.left+(s.left===1?' pallina avanzata':' palline avanzate'),'+'+num(s.bonus)]]:[['Palline extra',s.extra],['Arancioni rimaste',g.remaining()]]),
         ...(g.boss&&!w?[['Vita del boss',num(g.bossHp())],...(g.verdict?[['Arancioni','tutte']]:[['Obiettivo',num(g.boss.hp)]])]:[])];
-      this.show('over '+(w?'won':'lost'),`<div class="panel">${medal(h,w?'lit':'')}<h2>${w?(g.boss?'Boss sconfitto!':'Vittoria!'):g.verdict?'Il boss resiste!':'Sconfitta'}</h2><p class="score">${num(g.score.total)}</p>
+      if(inf)rows.splice(0,rows.length,['Tiri',s.shots],['Sfere distrutte',s.destroyed],['Arancioni prese',g.oranges],['Combo massima',s.maxCombo],['Tiri speciali',s.styles],['Festa del regno','+'+num(s.party)]);
+      this.show('over '+(w?'won':'lost'),`<div class="panel">${medal(h,w?'lit':'')}<h2>${inf?'Infinity Chaos':w?(g.boss?'Boss sconfitto!':'Vittoria!'):g.verdict?'Il boss resiste!':'Sconfitta'}</h2><p class="score">${num(g.score.total)}</p>
         ${rec&&rec.isNew?`<p class="record new">Nuovo record!${o?' Prima: '+num(o.score):''}</p>`:o?`<p class="record">Record: ${num(o.score)}${who?' con '+who.full:''}</p>`:''}
         <dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
-        ${w&&P.levels[i+1]?btn(P.levels[i+1].boss?'Affronta il boss':P.stage(P.levels[i+1])===1?'Vai alla fase '+P.phase(P.levels[i+1]):'Livello successivo','play:'+(i+1),'main')+'<div class="row">'+btn('Rigioca','retry','small')+btn('Menu','menu','small')+'</div>':btn(w?'Rigioca':'Riprova','retry','main')+btn('Menu','menu')}</div>`)}
+        ${inf?btn('Rigioca','retry','main')+'<div class="row">'+btn('Cambia eroe','chars:-1','small')+btn('Menu','menu','small')+'</div>':w&&P.levels[i+1]?btn(P.levels[i+1].boss?'Affronta il boss':P.stage(P.levels[i+1])===1?'Vai alla fase '+P.phase(P.levels[i+1]):'Livello successivo','play:'+(i+1),'main')+'<div class="row">'+btn('Rigioca','retry','small')+btn('Menu','menu','small')+'</div>':btn(w?'Rigioca':'Riprova','retry','main')+btn('Menu','menu')}</div>`)}
   };
 })();

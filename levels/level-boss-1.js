@@ -1,6 +1,6 @@
 // Boss della fase 1. Per vincere servono tutte le arancioni E la sua vita a zero: ogni punto fatto è un danno
 P.levels.push({number:101,name:'Demone Rosso',arena:{start:{x:432,y:120}},balls:12,objective:{clear:['target']},random:{target:20,tough:3},
-  boss:{phase:1,name:'Demone Rosso',hp:25000,img:'boss-demone-rosso.webp',mini:'boss-demone-rosso-mini.webp'},
+  boss:{phase:1,name:'Demone Rosso',hp:25000,color:'#ff6a2a',view:['330%','-34%'],img:'boss-demone-rosso.webp',mini:'boss-demone-rosso-mini.webp'},
   elements:P.compose(s=>{
     // Il sigillo al centro, con quattro cariche intorno
     s.ring(432,272,32,6,{spin:-7});s.arcs(432,272,66,0,360,7,{spin:12});

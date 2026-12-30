@@ -1,16 +1,24 @@
 // Valori globali e bus eventi: i moduli futuri si agganciano con P.on(...)
 const P = {
   cfg:{W:864,H:550,step:1/120,gravity:600,launchSpeed:520,maxSpeed:900,ballR:7,powerBalls:3,counterRadius:60,immortalTime:5,giantR:28,giantCrush:26,copyAngle:.16,lanceWidth:34,lanceSpeed:950,sunRadii:[125,170,210],sunDelay:.9,freezeTime:6,
-    sniffR:115,sniffPull:1300,sniffMax:2,pierceReach:5,chainGap:120,chainWidth:24,chainTime:.8,cushionMax:2,spearSpeed:560,spearTime:2.6,spearMax:3,portalR:30,portalPull:105,portalMax:8,portalBlast:62,daylightTime:60,daylightR:18,daylightBurn:.6,handZone:255,handMax:2,handHold:.5,
+    sniffR:115,sniffPull:1300,sniffMax:2,pierceReach:5,chainGap:120,chainWidth:24,chainTime:.8,cushionMax:2,spearSpeed:560,spearTime:2.6,spearMax:3,portalR:35,portalPull:112,portalMax:10,portalBlast:62,daylightTime:60,daylightR:18,daylightBurn:.6,handZone:255,handMax:2,handHold:.5,
+    curlRate:2.5,curlTime:1.5,cycloneR:26,detonateHits:5,detonateR:72,detonateMax:3,throwSpeed:560,throwChain:2,guideBounces:6,iceCount:10,iceTime:.7,iceR:48,fortressCount:11,fortressKick:470,
+    // Zero Sign: velocità, durata e colpi della pallina fulminea; Demon Mark: durata, velocità, punti; Purge: blu cancellate dall'onda; Mind Control: scambi per tiro
+    snatchSpeed:2600,snatchTime:2,snatchMax:30,rageTime:3.2,rageSpeed:520,rageBoost:2,purgeBlue:6,railX:34,railLow:440,shardMax:60,swapCount:2,bladeCuts:5,wingSpeed:1.35,wingPierce:4,
+    // Vision: tiri provati al massimo, attesa minima e massima in secondi
+    visionTries:90,visionMin:1.3,visionMax:2.4,
+    // Infinity Chaos: durata, blocchetti in campo, arancioni, verdi e altri speciali; ogni quanto ne nasce uno; attesa per un nuovo verde; cambio di mappa;
+    // calore del moltiplicatore per ogni arancione e quanto ne perde al secondo; premio del cestino; secondi di Elizabeth e loro massimo; durata del sole di Escanor base
+    chaosTime:180,chaosPegs:66,chaosMix:{target:20,green:2,tough:3,explosive:2,special:1},chaosSpawn:.3,chaosGreen:12,chaosMap:45,chaosHeat:.04,chaosCool:.055,chaosCups:3,chaosBasket:500,chaosHeal:3,chaosHealMax:30,chaosSun:20,
     // Boss: secondi fra una pallina avanzata e l'altra nel colpo finale
     bossTick:.28,
     // Regole: punti di un singolo tiro per le palline extra, premi dei tiri speciali, durata della moneta
     shotBalls:[2500,6000,12000],styleLong:300,styleBonus:{long:500,wall:400,last:600},coinTime:2.1,
     // Grande festa del regno: premi dei 7 calici, bordi delle 7 zone, premio per ogni pallina avanzata
-    cups:[1000,2500,5000,10000,5000,2500,1000],cupEdges:[0,150,278,384,480,586,714,864],ballPrize:1000,floorY:505,wallBounce:.82,friction:.995,comboStep:5,sound:true,effects:true},
+    cups:[1000,2500,5000,10000,5000,2500,1000],cupEdges:[0,150,278,384,480,586,714,864],ballPrize:1000,floorY:505,wallBounce:.82,friction:.995,comboStep:5,sound:true,effects:true,fast:false},
   levels:[], handlers:{},
   // Fasi da 12 livelli: il 13 è il primo della fase 2, quindi 2-1
-  phase:l=>l.boss?l.boss.phase:Math.floor((l.number-1)/12)+1,stage:l=>l.boss?'Boss':(l.number-1)%12+1,tag:l=>P.phase(l)+'-'+P.stage(l),
+  phase:l=>l.boss?l.boss.phase:l.chaos?l.sky:Math.floor((l.number-1)/12)+1,stage:l=>l.boss?'Boss':(l.number-1)%12+1,tag:l=>P.phase(l)+'-'+P.stage(l),
   on(n,f){(this.handlers[n]||(this.handlers[n]=[])).push(f)},
-  emit(n,a,b){const l=this.handlers[n];if(l)for(let i=0;i<l.length;i++)l[i](a,b)}
+  emit(n,a,b){if(this.mute)return;const l=this.handlers[n];if(l)for(let i=0;i<l.length;i++)l[i](a,b)}
 };

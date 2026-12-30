@@ -28,7 +28,7 @@
     return cache[type]=s}
 
   function cannon(g){
-    const x=140+g.start.x*1.611,y=50+g.start.y*1.611;c.save();c.translate(x,y-12);c.rotate(g.angle-Math.PI/2);
+    const x=140+g.start.x*1.611,y=50+g.start.y*1.611;c.save();c.translate(x-Math.cos(g.normal)*12,y-Math.sin(g.normal)*12);c.rotate(g.angle-Math.PI/2);
     round(-17,0,34,62,7);c.fillStyle=gold(-17,0,17,0);c.fill();c.lineWidth=4;c.strokeStyle='#2a1408';c.stroke();
     round(-22,50,44,17,6);c.fillStyle=gold(-22,0,22,0);c.fill();c.stroke();c.restore()}
 
@@ -59,7 +59,7 @@
     const sx=hot?(Math.random()-.5)*9*g.flash:0,sy=hot?(Math.random()-.5)*7*g.flash:0;
     c.save();c.beginPath();c.arc(1593,195,60,0,7);c.clip();c.fillStyle='#220409';c.fillRect(1530,130,126,130);if(i.width)c.drawImage(i,1532+sx,134+sy,122,122);
     if(ko){c.fillStyle='#0b1636a8';c.fillRect(1530,130,126,130)}else if(hot){c.globalAlpha=.4*g.flash;c.fillStyle='#fff';c.fillRect(1530,130,126,130)}c.restore();
-    c.beginPath();c.arc(1593,195,59,0,7);c.lineWidth=4;c.strokeStyle=ko?'#5f7fc0':'#ff6a2a';c.stroke();
+    c.beginPath();c.arc(1593,195,59,0,7);c.lineWidth=4;c.strokeStyle=ko?'#5f7fc0':b.color;c.stroke();
     if(ko){c.lineCap='round';for(const[w,col]of[[17,'#2a0508'],[10,'#ff4a3a']]){c.lineWidth=w;c.strokeStyle=col;for(const d of[-1,1]){c.beginPath();c.moveTo(1593-d*31,164);c.lineTo(1593+d*31,226);c.stroke()}}}
     const X=1508,Y=13,W=158,H=34;round(X-4,Y-4,W+8,H+8,15);c.fillStyle='#2a1408';c.fill();round(X-2,Y-2,W+4,H+4,13);c.fillStyle=gold(0,Y,0,Y+H);c.fill();round(X+2,Y+2,W-4,H-4,11);c.fillStyle='#2b0508';c.fill();
     c.save();round(X+2,Y+2,W-4,H-4,11);c.clip();const f=c.createLinearGradient(0,Y,0,Y+H);f.addColorStop(0,'#ff6a5a');f.addColorStop(.5,'#e0263c');f.addColorStop(1,'#8a0f20');c.fillStyle=f;c.fillRect(X+2,Y+2,(W-4)*q,H-4);c.fillStyle='#ffffff38';c.fillRect(X+2,Y+3,(W-4)*q,9);c.restore();
@@ -70,18 +70,20 @@
     if(g.power){c.beginPath();c.arc(836,84,110,0,7);c.lineWidth=5;c.strokeStyle=h.color;c.stroke()}
     // Sugli schermi piccoli le etichette sono più grandi
     const N=v=>v.toLocaleString('it-IT',{useGrouping:'always'}),big=P.compact,L=big?25:18,B='#0a1c4a',top=big?30:32,low=big?62:60;
-    text('FASE',236,top,big?25:23,ICE,B);text(P.tag(g.level),236,low,big?31:27,'#fff',B,96);
+    if(g.chaos){const s=Math.max(0,Math.ceil(g.left)),hot=s<=20;text('TEMPO',236,top,big?25:23,hot?'#ff9a8a':ICE,B);text(Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),236,low,big?35:32,hot?'#ff5468':'#fff',B,110)}
+    else{text('FASE',236,top,big?25:23,ICE,B);text(P.tag(g.level),236,low,big?31:27,'#fff',B,96)}
     // Punteggio, con sotto il record del livello
     const rec=g.record,beat=rec&&g.score.total>rec.score;
     text(N(g.score.total),410,rec?35:46,rec?38:46,beat?'#ffe45c':ICE,B);if(rec)text(beat?'NUOVO RECORD!':'RECORD '+N(rec.score),410,big?68:66,big?22:17,beat?'#ffe45c':'#9fc0ff',B,230);
     // Punti del tiro in corso: verde quando valgono almeno una pallina extra
     const won=g.earned();text(won?'EXTRA +'+won:'TIRO',588,top,L,won?'#a8ff7a':ICE,B,100);text(N(g.shotScore()),588,low,big?29:25,won?'#a8ff7a':'#fff',B,100);
     text('MOLTIPLICATORE',1135,top,L,ICE,B,big?178:200);text('x'+g.score.multiplier(),1135,low,big?33:31,'#fff',B);
-    const timed=g.skill.timed,n=g.power+(g.pending||0),dots=Math.max(P.cfg.powerBalls,Math.min(n,9)),gap=dots>5?25:32;
+    const timed=g.skill.timed,n=g.power+(g.pending||0),dots=Math.max(g.skill.balls||P.cfg.powerBalls,Math.min(n,9)),gap=dots>5?25:32;
     text((h.power+(g.pending&&!big?' '+h.ready:'')).toUpperCase(),1360,top,L,n?h.color:ICE,B,235);
-    if(timed){const t=Math.ceil(g.clock+(g.pending?P.cfg.daylightTime*g.pending/P.cfg.powerBalls:0));text(Math.floor(t/60)+':'+String(t%60).padStart(2,'0'),1360,low,big?33:31,t?'#fff':'#5f7fc0',B)}
+    if(timed){const t=Math.ceil(g.clock+(g.pending?g.dayTime()*g.pending/P.cfg.powerBalls:0));text(Math.floor(t/60)+':'+String(t%60).padStart(2,'0'),1360,low,big?33:31,t?'#fff':'#5f7fc0',B)}
     else for(let i=0;i<dots;i++){const x=1360+(i-(dots-1)/2)*gap;c.beginPath();c.arc(x,59,10,0,7);c.fillStyle=i<n?h.color:'#0a1c4a';c.fill();c.lineWidth=2.5;c.strokeStyle=i<n?'#fff':'#5f7fc0';c.stroke()}
-    text(g.balls,78,195,g.balls>9?58:68,'#d2ff3c','#0a4a22');
+    if(g.balls===Infinity){c.lineCap='round';for(const[w,col]of[[17,'#0a4a22'],[9,'#d2ff3c']]){c.beginPath();for(let i=0;i<=40;i++){const a=i/40*2*Math.PI,k=1+Math.sin(a)**2;c.lineTo(78+34*Math.cos(a)/k,195+46*Math.sin(a)*Math.cos(a)/k)}c.closePath();c.lineWidth=w;c.strokeStyle=col;c.stroke()}}
+    else text(g.balls,78,195,g.balls>9?58:68,'#d2ff3c','#0a4a22');
     c.save();c.beginPath();c.rect(50,300,60,364);c.clip();
     if(img.ball.width)for(let i=0;i<Math.min(g.balls,11);i++)c.drawImage(img.ball,62,642-i*33,33,33);c.restore();
     meter(g);
@@ -108,7 +110,7 @@
     for(const[l,col]of[[12,'#ff2f4a55'],[5,'#ff5468'],[1.6,'#ffe3e6']]){x.beginPath();x.moveTo(m-w,y);x.lineTo(m+w,y);x.lineWidth=l;x.strokeStyle=col;x.stroke()}}
   // Barrette e blocchetti curvi: stessi colori delle sfere
   function brick(x,e){
-    const p=PEG[e.type]||PEG.normal,line=(w,col,off)=>{x.beginPath();
+    const p=PEG[e.src||e.type]||PEG.normal,line=(w,col,off)=>{x.beginPath();
       if(e.shape==='arc')x.arc(e.cx,e.cy,e.R+(off||0),e.rot-e.span,e.rot+e.span);
       else{const c=Math.cos(e.rot)*e.w/2,s=Math.sin(e.rot)*e.w/2,ox=Math.sin(e.rot)*(off||0),oy=-Math.cos(e.rot)*(off||0);x.moveTo(e.x-c+ox,e.y-s+oy);x.lineTo(e.x+c+ox,e.y+s+oy)}
       x.lineWidth=w;x.strokeStyle=col;x.stroke()};
@@ -120,6 +122,7 @@
     // Fantasma: resta appena visibile finché non torna solido
     if(e.off){x.globalAlpha=.22;element(x,{...e,off:false});x.globalAlpha=1;return}
     if(e.type==='barrier')return dome(x,e);
+    if(e.half!==undefined)return half(x,e);
     if(e.shape==='arc'||e.shape==='bar')return e.live?turning(x,e):brick(x,e);
     if(e.shape==='rect'){x.fillStyle=e.color;x.fillRect(e.x-e.w/2,e.y-e.h/2,e.w,e.h);return}
     if(e.dead){x.beginPath();x.arc(e.x,e.y,e.r+6,0,7);x.fillStyle=e.color+'88';x.fill()}
@@ -137,6 +140,12 @@
     const s=fit(key,R*2,(c2,n)=>{const k=n/(R*2);c2.setTransform(k,0,0,k,n/2,n/2);const q={...e,off:false,x:0,y:0,rot:e.shape==='arc'?-Math.PI/2:0,cx:0,cy:e.R};brick(c2,{...q,hp:1})});
     x.save();x.translate(e.x,e.y);x.rotate(a);x.drawImage(s,-R,-R,R*2,R*2);x.restore();
     if(!e.dead&&e.hp>1&&e.hp<Infinity){c=x;text(e.hp,e.x,e.y,14,'#fff')}}
+  // Metà di una sfera tagliata dalla lama: il lato del taglio è un bordo di luce
+  function half(x,e){const R=14.7,c=Math.cos(e.half),s=Math.sin(e.half),X=e.x-c*5,Y=e.y-s*5;
+    if(e.dead){x.beginPath();x.arc(e.x,e.y,e.r+6,0,7);x.fillStyle=e.color+'88';x.fill()}
+    x.save();x.beginPath();x.arc(X,Y,R,e.half-Math.PI/2,e.half+Math.PI/2);x.closePath();x.clip();x.drawImage(sprite(e.src||'normal'),X-R,Y-R,R*2,R*2);x.restore();
+    x.lineCap='round';for(const[w,col]of[[4.5,'#7a4a08'],[2.4,'#fff6c0']]){x.beginPath();x.moveTo(X-s*10.5,Y+c*10.5);x.lineTo(X+s*10.5,Y-c*10.5);x.lineWidth=w;x.strokeStyle=col;x.stroke()}
+    if(e.dead){x.beginPath();x.arc(e.x,e.y,4,0,7);x.fillStyle='#fff';x.fill()}}
   function dome(x,e){const g=x.createRadialGradient(e.x-5,e.y-6,2,e.x,e.y,e.r);g.addColorStop(0,'#fff');g.addColorStop(.35,'#d9c2ffcc');g.addColorStop(1,'#7a3cffaa');x.beginPath();x.arc(e.x,e.y,e.r,0,7);x.fillStyle=g;x.fill();
     x.lineWidth=3;x.strokeStyle='#2a0f55';x.stroke();x.beginPath();x.arc(e.x,e.y,e.r-2,0,7);x.lineWidth=2;x.strokeStyle='#f0e4ff';x.stroke()}
   // Effetti dei poteri, sopra le sfere
@@ -160,13 +169,24 @@
     if(id==='sniff')for(const e of g.elements)if(P.skills.sniff.special(e)){const r=17+2.5*Math.sin(t*5+e.id);x.beginPath();x.arc(e.x,e.y,r,0,7);x.lineWidth=2.5;x.strokeStyle='#ffd0da';x.stroke()}
     if(id==='ice')for(const e of g.elements)if(e.ice&&!e.gone){x.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3+.3;x.lineTo(e.x+Math.cos(a)*19,e.y+Math.sin(a)*19)}x.closePath();x.fillStyle='#bdf1ff70';x.fill();x.lineWidth=2.5;x.strokeStyle='#e9fbff';x.stroke()}
     if(id==='chain')storm(x,g);
-    if(id==='portals'&&g.gates)g.gates.forEach((q,i)=>gate(x,q,t,i));
+    if(id==='wings')rail(x,g);
+    if(id==='purge')calm(x,g);
+    if(id==='vision'&&g.seek)search(x,g);
+    if(id==='vision'&&g.seen&&!g.seen.no)future(x,g);
+    if(id==='swap')control(x,g);
+    if(id==='portals'&&g.gates){
+      // Un filo di luce unisce i portali gemelli mentre si mira
+      if(g.state==='aim')for(const i of[0,2]){const a=g.gates[i],b=g.gates[i+1];x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.setLineDash([3,11]);x.lineDashOffset=-t*30;x.lineCap='round';x.lineWidth=3;x.strokeStyle=i?'#7ce0ffb0':'#c58bffb0';x.stroke();x.setLineDash([])}
+      g.gates.forEach((q,i)=>gate(x,q,t,i>1))}
     for(const o of g.thrown){x.save();x.translate(o.x-o.e.x,o.y-o.e.y);element(x,{...o.e,dead:false,hp:1});x.restore()}
     if(id==='hands')claws(x,g);
     for(const b of g.flying){if(b.out)continue;
       if(id==='sniff'&&b.prey&&!b.prey.dead){x.beginPath();x.moveTo(b.x,b.y);x.lineTo(b.prey.x,b.prey.y);x.setLineDash([4,6]);x.lineWidth=2;x.strokeStyle='#ffd0da';x.stroke();x.setLineDash([])}
       if(id==='cyclone')swirl(x,b.x,b.y,b.r+P.cfg.cycloneR,t*14);
       if(id==='spear')dart(x,b);
+      if(id==='blade')sword(x,b);
+      if(id==='snatch'&&b.trail)streak(x,b);
+      if(id==='rage')shade(x,b,t);
       if(id==='daylight')for(let i=6;i;i--){const q=.013*i,w=b.r*(1.25-i*.14);x.beginPath();x.arc(b.x-b.vx*q+Math.sin(t*31+i*2)*3,b.y-b.vy*q-i*1.5+Math.cos(t*27+i)*3,w,0,7);x.fillStyle=['#ffe27acc','#ffb02eb0','#ff8a1f99','#ff5a1f80','#e8391f60','#a01d1040'][i-1];x.fill()}
       if(id==='detonate'&&b.booms<P.cfg.detonateMax)label(x,''+b.fuse,b.x,b.y-20);
       if(id==='ice'&&b.hold>0){x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,r=i%2?21:27;x.lineTo(b.x+Math.cos(a)*r,b.y+Math.sin(a)*r)}x.closePath();x.fillStyle='#c9f4ff99';x.fill();x.lineWidth=3;x.strokeStyle='#fff';x.stroke()}}}
@@ -182,6 +202,42 @@
     for(let i=0;i<16;i++){const px=(((i*151+g.drift*(1+i%3*.35))%(W+120))+W+120)%(W+120)-60,py=165+(i*73)%325;x.moveTo(px,py);x.quadraticCurveTo(px-d*38*a,py+5,px-d*(50+i%4*16)*a,py)}x.stroke();x.globalAlpha=1;
     const cx=650,cy=148,l=44*w;label(x,'VENTO',cx,cy-17);x.lineWidth=9;x.strokeStyle='#0a1230';x.beginPath();x.moveTo(cx-44,cy+3);x.lineTo(cx+44,cy+3);x.stroke();x.lineWidth=5.5;x.strokeStyle='#42507f';x.stroke();
     x.strokeStyle='#9fe0ff';x.beginPath();x.moveTo(cx,cy+3);x.lineTo(cx+l,cy+3);x.stroke();if(a>.12){x.beginPath();x.moveTo(cx+l+d*15,cy+3);x.lineTo(cx+l,cy-7);x.lineTo(cx+l,cy+13);x.closePath();x.fillStyle='#fff';x.fill();x.lineWidth=2;x.strokeStyle='#0a1230';x.stroke()}x.restore()}
+  const poly=(x,p,w,col)=>{x.beginPath();for(let i=0;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);x.lineWidth=w;x.strokeStyle=col;x.stroke()};
+  // Lama luminosa: punta in avanti e scia dorata
+  function sword(x,b){x.save();x.translate(b.x,b.y);x.rotate(Math.atan2(b.vy,b.vx));x.lineCap='round';
+    for(const[w,col,l]of[[20,'#ffd23d2e',120],[10,'#ffe98a70',95]]){x.beginPath();x.moveTo(-l,0);x.lineTo(-6,0);x.lineWidth=w;x.strokeStyle=col;x.stroke()}
+    x.beginPath();x.moveTo(44,0);x.lineTo(30,-7);x.lineTo(-26,-5);x.lineTo(-26,5);x.lineTo(30,7);x.closePath();x.fillStyle='#fffdf0';x.fill();x.lineWidth=2.5;x.strokeStyle='#c98a1a';x.stroke();
+    x.beginPath();x.moveTo(-22,0);x.lineTo(34,0);x.lineWidth=1.6;x.strokeStyle='#ffd23d';x.stroke();
+    x.beginPath();x.moveTo(-26,-14);x.lineTo(-26,14);x.lineWidth=7;x.strokeStyle='#7a4a08';x.stroke();x.lineWidth=4;x.strokeStyle='#ffd23d';x.stroke();x.beginPath();x.moveTo(-28,0);x.lineTo(-41,0);x.lineWidth=6;x.strokeStyle='#7a4a08';x.stroke();x.lineWidth=3;x.strokeStyle='#3f7bd9';x.stroke();x.restore()}
+  // Pallina fulminea: si vede soltanto la scia
+  function streak(x,b){const p=b.trail,n=p.length;if(n<4||!b.fast)return;x.lineCap='round';x.lineJoin='round';
+    for(let i=n;i>4;i-=16){const s=p.slice(Math.max(0,i-18),i),a=i/n;x.globalAlpha=a*.55;poly(x,s,9*a+2,'#ff2f4a');x.globalAlpha=a;poly(x,s,2.6*a+.6,'#ffe9ec')}x.globalAlpha=1}
+  // Alone di oscurità attorno alla pallina
+  function shade(x,b,t){if(b.mad<=0)return;const p=b.trail;x.lineCap='round';x.lineJoin='round';
+    for(let i=0;i<p.length;i+=8){const k=i/p.length,r=(5+14*k);x.beginPath();x.arc(p[i]+Math.sin(t*20+i)*3,p[i+1]+Math.cos(t*17+i)*3,r,0,7);x.fillStyle=i%16?'#0b0214aa':'#4b108066';x.fill()}
+    x.beginPath();for(let i=0;i<20;i++){const a=i*Math.PI/10+t*5,r=i%2?15:23+5*Math.sin(t*26+i*2.3);x.lineTo(b.x+Math.cos(a)*r,b.y+Math.sin(a)*r)}x.closePath();x.fillStyle='#0a0213e6';x.fill();x.lineWidth=2.5;x.strokeStyle='#a23cff';x.stroke()}
+  // Bordo su cui scorre il cannone e ali d'ombra dietro di lui
+  function rail(x,g){const C=P.cfg,L=C.railX,R=C.W-L,T=g.level.arena.start.y,B=C.railLow,s=g.start,aim=g.state==='aim';
+    if(aim){x.save();x.lineCap='round';x.lineJoin='round';const path=()=>{x.beginPath();x.moveTo(L,B);x.lineTo(L,T);x.lineTo(R,T);x.lineTo(R,B)};path();x.lineWidth=12;x.strokeStyle='#0b021499';x.stroke();path();x.lineWidth=3;x.strokeStyle='#c06bff';x.setLineDash([12,12]);x.lineDashOffset=-g.time*26;x.stroke();x.restore()}
+    const f=1+.1*Math.sin(g.time*5);x.save();x.translate(s.x,s.y);x.rotate(g.normal-Math.PI/2);x.lineJoin='round';
+    for(const d of[-1,1]){x.save();x.scale(d,1);x.rotate(-.12*f);x.beginPath();x.moveTo(8,8);x.quadraticCurveTo(34,-34*f,86,-22*f);x.quadraticCurveTo(76,-8,80,8);x.quadraticCurveTo(64,0,58,18);x.quadraticCurveTo(46,8,38,24);x.quadraticCurveTo(28,14,10,20);x.closePath();x.fillStyle='#0c0316';x.fill();x.lineWidth=2.5;x.strokeStyle='#8a3cff';x.stroke();x.restore()}
+    if(aim){x.beginPath();x.arc(0,4,30+3*Math.sin(g.time*6),0,7);x.lineWidth=2.5;x.strokeStyle='#e2c4ff';x.stroke()}x.restore()}
+  // Onda purificatrice: un cerchio chiaro che si allarga dal cannone
+  function calm(x,g){const w=g.wave;if(!w)return;x.globalAlpha=Math.max(0,1-w.R/720);for(const[l,col,o]of[[34,'#eafff044',0],[12,'#c9ffd8aa',4],[4,'#fff',10]]){x.beginPath();x.arc(w.x,w.y,Math.max(1,w.R-o),0,7);x.lineWidth=l;x.strokeStyle=col;x.stroke()}x.globalAlpha=1}
+  // Ricerca del tiro migliore: i futuri possibili balenano uno dopo l'altro, il migliore resta acceso
+  function search(x,g){const k=g.seek;x.lineCap='round';x.lineJoin='round';if(k.last){x.globalAlpha=.4;poly(x,k.last.pts,2,'#fff3c4')}if(k.best){x.globalAlpha=.75;poly(x,k.best.pts,3,'#ffc53d')}x.globalAlpha=1;
+    const s=g.start;for(let i=0;i<3;i++){const q=(k.t*.9+i/3)%1;x.globalAlpha=(1-q)*.7;x.beginPath();x.arc(s.x,s.y,20+q*420,0,7);x.lineWidth=3;x.strokeStyle='#ffe7a0';x.stroke()}x.globalAlpha=1}
+  // Visione: il percorso intero, con una pallina fantasma che lo ripercorre e un anello su ciò che verrà colpito
+  function future(x,g){if(g.state!=='vision'&&g.state!=='flying')return;const s=g.seen,p=s.pts,n=p.length/2,m=g.state==='vision'?Math.min(n,Math.max(2,s.t*300|0)):n;x.lineCap='round';x.lineJoin='round';
+    if(g.state==='flying')x.globalAlpha=.35;poly(x,p.slice(0,m*2),7,'#2a1d00aa');poly(x,p.slice(0,m*2),2.8,'#ffe7a0');
+    // Chi si muove è mostrato dove sarà al momento del colpo
+    for(const h of s.hits)if(h.i<=m){if(h.live){const a=x.globalAlpha;x.globalAlpha=a*.6;x.drawImage(sprite(h.type),h.x-14,h.y-14,28,28);x.globalAlpha=a}x.beginPath();x.arc(h.x,h.y,18,0,7);x.lineWidth=3;x.strokeStyle=h.type==='target'?'#ff9a3d':'#fff3c4';x.stroke()}
+    if(g.state==='vision'){x.globalAlpha=.85;x.drawImage(halo('#ffe7a0'),p[m*2-2]-14,p[m*2-1]-14,28,28)}x.globalAlpha=1}
+  // Controllo mentale: il blocchetto scelto, quello sotto il puntatore e lo scambio in corso
+  function control(x,g){const mark=(e,col,r)=>{const R=(e.shape==='circle'?e.r:20)+r;x.beginPath();x.arc(e.x,e.y,R,0,7);x.lineWidth=3.5;x.strokeStyle=col;x.stroke();for(let i=0;i<4;i++){const a=g.time*3+i*1.57;x.beginPath();x.arc(e.x,e.y,R+5,a,a+.6);x.lineWidth=2.5;x.strokeStyle='#fff';x.stroke()}};
+    if(g.choosing){const h=g.under(g.target.x,g.target.y);if(g.picked){mark(g.picked,'#d38cff',7);x.beginPath();x.moveTo(g.picked.x,g.picked.y);x.lineTo(h&&h!==g.picked?h.x:g.target.x,h&&h!==g.picked?h.y:g.target.y);x.setLineDash([5,7]);x.lineWidth=2.5;x.strokeStyle='#e8c4ff';x.stroke();x.setLineDash([])}if(h&&h!==g.picked)mark(h,'#e8c4ff',5)}
+    const t=g.trade;if(t){const k=Math.min(1,t.t/.45),q=k*k*(3-2*k),A=t.a,B=t.b,dx=B.x-A.x,dy=B.y-A.y,l=Math.hypot(dx,dy)||1,o=Math.sin(Math.PI*k)*46;
+      for(const[s,d,e]of[[A,1,B],[B,-1,A]]){const px=s.x+dx*d*q-dy/l*o*d,py=s.y+dy*d*q+dx/l*o*d;x.beginPath();x.arc(px,py,22,0,7);x.fillStyle='#a23cff66';x.fill();x.drawImage(sprite(e.type),px-15,py-15,30,30)}}}
   // Freccia di luce orientata nel verso del moto
   function dart(x,b){x.save();x.translate(b.x,b.y);x.rotate(Math.atan2(b.vy,b.vx));x.lineCap='round';
     for(const[w,col,l]of[[16,'#ffd98a33',95],[8,'#ffd98a88',80],[3,'#fffbe8',70]]){x.beginPath();x.moveTo(-l,0);x.lineTo(0,0);x.lineWidth=w;x.strokeStyle=col;x.stroke()}
@@ -194,12 +250,16 @@
     for(let i=0;i<(n>2?3:n-1);i++){const a=q[i],b=q[(i+1)%n];if(g.bolt){zap(x,a,b,10,'#8fd0ff88',34);zap(x,a,b,4,'#fff',26)}else zap(x,a,b,1.6,'#8fd0ff88',12)}
     x.globalAlpha=1;if(!g.bolt)for(const p of q){const a=g.time*9;for(let i=0;i<3;i++){x.beginPath();x.arc(p.x,p.y,20,a+i*2.1,a+i*2.1+1.1);x.lineWidth=3;x.strokeStyle='#d8f0ff';x.stroke()}}}
   function gate(x,q,t,i){const R=P.cfg.portalR,col=i?'#7ce0ff':'#c58bff';x.save();x.translate(q.x,q.y);const gr=x.createRadialGradient(0,0,2,0,0,R*1.5);gr.addColorStop(0,'#0a0626');gr.addColorStop(.55,col+'cc');gr.addColorStop(1,col+'00');
-    x.beginPath();x.arc(0,0,R*1.5,0,7);x.fillStyle=gr;x.fill();x.lineCap='round';for(let k=0;k<4;k++){const a=(i?-1:1)*t*3+k*1.57;x.beginPath();x.arc(0,0,R-k*5,a,a+1.9);x.lineWidth=3.4-k*.5;x.strokeStyle=k%2?'#fff':col;x.stroke()}x.restore()}
+    x.beginPath();x.arc(0,0,R*1.5,0,7);x.fillStyle=gr;x.fill();x.lineCap='round';for(let k=0;k<4;k++){const a=(i?-1:1)*t*3+k*1.57;x.beginPath();x.arc(0,0,R-k*5,a,a+1.9);x.lineWidth=3.4-k*.5;x.strokeStyle=k%2?'#fff':col;x.stroke()}
+    // Punto pieno o anello al centro: la coppia si riconosce anche senza guardare il colore
+    x.beginPath();x.arc(0,0,i?7:5,0,7);if(i){x.lineWidth=3.5;x.strokeStyle='#fff';x.stroke()}else{x.fillStyle='#fff';x.fill()}x.restore()}
   function swirl(x,cx,cy,R,a){x.lineCap='round';for(let i=0;i<3;i++){const b=a+i*2.1;x.beginPath();x.arc(cx,cy,R*(1-i*.22),b,b+1.7);x.lineWidth=3.2-i*.6;x.strokeStyle=i%2?'#ffffffcc':'#9df0b0cc';x.stroke()}}
   // Mira speciale: vortice, fulmine o radici lungo il percorso previsto
   function guide(x,g,w){
     const p=w.pts,id=g.skillId,n=p.length/2;
     if(id==='cyclone'){for(let i=1;i<n;i+=2)swirl(x,p[i*2],p[i*2+1],7+9*i/n,g.time*9+i);return}
+    if(id!=='roots'){for(let i=1;i<n;i+=(id==='snatch'?1:3)){x.beginPath();x.arc(p[i*2],p[i*2+1],3.6,0,7);x.fillStyle='#0a1230';x.fill();x.beginPath();x.arc(p[i*2],p[i*2+1],2.4,0,7);x.fillStyle='#fff';x.fill()}
+      if(w.hits.length){x.beginPath();x.arc(w.hits[0],w.hits[1],10,0,7);x.lineWidth=3;x.strokeStyle=id==='snatch'?'#ff8a97':'#e2c4ff';x.stroke()}return}
     const line=(col,lw)=>{x.beginPath();for(let i=0;i<n;i++)x.lineTo(p[i*2],p[i*2+1]);x.lineWidth=lw;x.strokeStyle=col;x.stroke()};
     x.lineJoin='round';x.lineCap='round';
     line('#2c4a12',6);line('#8fce3f',3);
@@ -233,7 +293,10 @@
   function thumb(cv,level){
     const x=cv.getContext('2d'),k=cv.width/P.cfg.W;x.setTransform(k,0,0,k,0,-140*k);const n=Math.round(level.elements.length/((level.random||{}).target||1));
     level.elements.forEach((d,i)=>{const e=P.createElement(d,i);if(level.random&&i%n===1&&e.type==='normal')e.type='target';e.r*=1.25;element(x,{...e,hp:1})})}
-  P.theme={text(x,...a){c=x;text(...a)},label,element,skill,wind,dawn(x){x.globalAlpha=.8;x.drawImage(sunrise(),P.cfg.W/2-360,-120,720,720);x.globalAlpha=1},extras,guide,coin,feast,thumb,
+  // Scia di luce lungo il simbolo dell'infinito, su cui scorrono le sfere
+  function loop(x,g){const l=g.level.elements;if(!l.loop){const d=l.find(e=>e.track);l.loop=d?Array.from({length:121},(_,i)=>d.track.at(i/120%1)).flat():[]}
+    if(!l.loop.length)return;x.lineJoin='round';poly(x,l.loop,16,'#a45bff3d');poly(x,l.loop,3,'#d9b8ffb0')}
+  P.theme={loop,text(x,...a){c=x;text(...a)},label,element,skill,wind,dawn(x){x.globalAlpha=.8;x.drawImage(sunrise(),P.cfg.W/2-360,-120,720,720);x.globalAlpha=1},extras,guide,coin,feast,thumb,
     ball(x,bx,by,r,col,fire,t){
       if(fire){const R=r*1.75;x.drawImage(ember(),bx-R,by-R,R*2,R*2);x.lineCap='round';for(let i=0;i<7;i++){const a=i*.9+t*5,l=r*(1.15+.28*Math.sin(t*17+i*2));x.beginPath();x.moveTo(bx+Math.cos(a)*r*.7,by+Math.sin(a)*r*.7);x.lineTo(bx+Math.cos(a+.28)*l,by+Math.sin(a+.28)*l);x.lineWidth=r*.3;x.strokeStyle=i%2?'#ffd23d':'#ff7a12';x.stroke()}return}
       const h=(r+1.5)*48/25;x.drawImage(halo(col||'#ffffff90'),bx-h,by-h,h*2,h*2);if(img.ball.width)x.drawImage(img.ball,bx-r,by-r,r*2,r*2)},

@@ -10,19 +10,27 @@ Test: `node test.js` (livelli, poteri e partite simulate) e `node smoke.js`. I v
   Esempio: `P.on('launch', game => { game.score.boost = 2; });`
 
 ## Regole
-- 3 tiri di potere per ogni verde, sommabili. Il potere parte dal tiro successivo.
+- 3 tiri di potere per ogni verde, sommabili (Zero Sign ne dura 1: `balls` nella voce del potere). Il potere parte dal tiro successivo.
 - Palline extra in base ai punti di un singolo tiro (`shotBalls`), dal cestino e con testa o croce dopo un tiro a vuoto.
 - Tiri speciali sulle arancioni (`styleBonus`): lungo, di sponda, sul filo.
 - Ultima arancione: rallentatore, zoom e scritta (`camera` in `src/main.js`), poi la grande festa del regno: 7 calici (`cups`), tutti al massimo se l'arena è vuota.
 - Ogni pallina avanzata vale `ballPrize` punti. Il record di ogni livello è salvato nel browser (`src/records.js`).
 
 ## Telefono
-Si gioca in orizzontale: si trascina per mirare e si lancia con il pulsante. Per provarlo, dalla cartella del gioco: `python3 -m http.server 8000`, poi dal telefono sulla stessa rete Wi-Fi apri `http://INDIRIZZO-DEL-COMPUTER:8000`.
+Si gioca in orizzontale: si trascina per mirare e si lancia con il pulsante; le ali di Meliodas si spostano trascinando il cannone lungo il bordo. Per provarlo, dalla cartella del gioco: `python3 -m http.server 8000`, poi dal telefono sulla stessa rete Wi-Fi apri `http://INDIRIZZO-DEL-COMPUTER:8000`.
 
 ## Fasi e livelli
 60 livelli in 5 fasi (`P.phase`, `P.tag`). Oltre alle forme fisse ci sono `s.track` (sfere che scorrono su una curva chiusa), `move` con `phase` (onde), `spin` e `blink` (fantasmi). Le sfere `solid` non si distruggono e non servono per vincere.
 
 ## Boss
-Un livello con `boss` (vedi `levels/level-boss-1.js`) si vince solo con tutte le arancioni E la vita del boss a zero. La vita (`hp`) scende di un punto per ogni punto fatto, compresi festa del regno e palline avanzate (`judge` in `src/game.js`). Miniatura e barra della vita: `foe` in `src/render.js`.
+Un livello con `boss` (vedi `levels/level-boss-1.js`, `-2`, `-3`) si vince solo con tutte le arancioni E la vita del boss a zero. La vita (`hp`) scende di un punto per ogni punto fatto, compresi festa del regno e palline avanzate (`judge` in `src/game.js`). `view` è altezza e posizione della figura nella mappa, `color` il bordo della miniatura. Miniatura e barra della vita: `foe` in `src/render.js`.
 
 Altre meccaniche: `pulse` (figure che si allargano e si stringono, fase 4) e `wind:{force,period}` nel livello (vento laterale, fase 5). Ogni fase ha il suo cielo: `assets/ui/background*.`, elencati in `SKY` di `src/main.js`.
+
+## Velocità e poteri con scelta
+- `x1`/`x2` in basso a destra (tasto X): raddoppia il tempo mentre la pallina vola, mai mentre si mira. La scelta resta salvata nel browser.
+- Vision (`think`, `foretell`, `worth`, `confirm`, `refuse` in `src/game.js`): Bartra prova fino a `visionTries` lanci su copie della partita e propone il migliore (prima le arancioni, poi i punti). Mind Control (`choose`): scambia i tipi di due blocchetti. Le domande in fondo al campo sono in `choice` di `src/main.js`.
+- `world` è il tempo dei blocchetti che si muovono, separato da `time`: con `calm` si ferma (Purge e Zero Sign) e poi riparte da dove era.
+
+## Infinity Chaos
+Partita a tempo (`chaosTime`), palline infinite. `src/chaos.js` compone mappe a caso: `big` sono gli schemi interi, `small` le figure da riquadro; `clean` toglie ciò che si toccherebbe. In `src/game.js`: `stir` fa sparire e rinascere i blocchetti, `reshuffle` cambia mappa ogni `chaosMap` secondi quando non c'è un potere attivo, `warm` alza il moltiplicatore a ogni arancione (poi si raffredda), `timeUp` porta alla grande festa. Tutti i valori sono in `src/config.js` e iniziano per `chaos`. Il record ha il numero `P.chaos.number`.

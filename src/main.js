@@ -4,57 +4,72 @@
   let game=null,index=0,paused=true,prev=0,acc=0,down=false,ended=false,hero=P.characters[0];
   const body=document.body,fire=P.ui.$('fire');
   let touch=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches,hinted=false;
-  try{hinted=!!localStorage.getItem('sds-peg-hint')}catch(e){}
+  try{hinted=!!localStorage.getItem('sds-peg-hint');C.fast=localStorage.getItem('sds-peg-x2')==='1'}catch(e){}
+  const ask=P.ui.$('choice'),speed=P.ui.$('speed');let slide=false,asked='';
   const portrait=()=>innerHeight>innerWidth,turned=()=>body.classList.contains('turned')&&portrait();
   // In verticale su un telefono la partita aspetta che lo si giri
   const waiting=()=>touch&&portrait()&&!turned();
-  function mode(){body.classList.toggle('playing',!!game&&!paused);body.classList.toggle('touch',touch)}
+  function mode(){asked='-';ask.hidden=true;body.classList.toggle('playing',!!game&&!paused);body.classList.toggle('touch',touch)}
   // Dove il browser lo permette (Android) passa a schermo intero e blocca l'orizzontale
   function landscape(){
     if(!touch)return;const d=document.documentElement;
     try{const f=d.requestFullscreen&&!document.fullscreenElement?d.requestFullscreen():Promise.resolve();
       Promise.resolve(f).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}}
   function play(i,k){
-    if(k)hero=P.characters.find(h=>h.id===k);index=i;game=new P.Game(P.levels[i],hero.skill);game.manual=true;backdrop(game.level);game.record=P.records.get(game.level.number);
+    if(k)hero=P.characters.find(h=>h.id===k);index=i;game=new P.Game(i<0?P.chaos.level():P.levels[i],hero.skill);game.manual=true;backdrop(game.level);game.record=P.records.get(game.level.number);
     P.dirty=true;paused=ended=false;acc=0;fin=null;z=1;bannerT=0;look();P.fx.pool.forEach(p=>p.life=0);P.fx.rings.length=0;P.ui.hide();landscape();
+    if(game.chaos){soon();say('Infinity Chaos<small>3 minuti per fare più punti che puoi<br>Il tempo parte al primo lancio</small>','two',3)}
     if(game.level.wind)P.fx.text(C.W/2,175,'Attento al vento!',2.6);
     if(game.boss)say(game.boss.name+'<small>Prendi tutte le arancioni<br>e azzera la sua vita</small>','two',3.4);
     if(touch&&!hinted){hinted=true;try{localStorage.setItem('sds-peg-hint','1')}catch(e){}P.fx.text(C.W/2,330,'Trascina per mirare, poi tocca Lancia',5)}}
   function act(a){
     P.audio.unlock();const[n,v,k]=a.split(':');
     if(n==='play')play(+v,k);else if(n==='chars')P.ui.chars(+v,hero.id);else if(n==='pick')P.ui.pick(+v,k);else if(n==='retry')play(index);
-    else if(n==='levels')P.ui.select(v===undefined?P.phase(P.levels[index]):+v);
+    else if(n==='levels')P.ui.select(v===undefined?index<0?1:P.phase(P.levels[index]):+v);
     else if(n==='wipe')P.ui.wipe();
     else if(n==='turn'){body.classList.add('turned');resize()}
     else if(n==='menu'){game=null;paused=true;P.ui.menu()}
     else if(n==='pause'){if(game&&!ended){paused=true;P.ui.pause(game)}}
     else if(n==='resume'){paused=false;P.ui.hide()}
+    else if(n==='yes'){if(game&&!paused)game.confirm()}
+    else if(n==='no'){if(game&&!paused)game.choosing?game.skip():game.refuse()}
+    else if(n==='fast'){C.fast=!C.fast;try{localStorage.setItem('sds-peg-x2',C.fast?'1':'0')}catch(e){}pace()}
     else{C[n]=!C[n];P.ui.toggle(n)}
     mode()}
+  // Velocità doppia: vale mentre la pallina vola, non mentre si mira
+  function pace(){speed.textContent=C.fast?'x2':'x1';speed.setAttribute('aria-pressed',C.fast)}
+  // Domanda in fondo al campo: scelta dei blocchetti da scambiare, oppure esito della visione
+  function choice(g){
+    const s=g.seen,v=g.state==='vision',w=g.state==='seek',done=v&&s.t*300>=s.pts.length/2,k=paused?'':w?'w':v?'v'+done:g.choosing&&g.state==='aim'?'c'+!!g.picked+g.choosing:'';if(k===asked)return;asked=k;ask.hidden=!k;if(!k)return;
+    const b=(t,a,c='')=>`<button class="btn small ${c}" data-act="${a}"><span>${t}</span></button>`;
+    ask.innerHTML=w?'<p class="wait"><b>Bartra guarda il futuro…</b></p>':v?`<p>${done?(s.win&&!g.boss?'<b>Prende l’ultima arancione!</b>':`<b>${s.hits.length} ${s.hits.length===1?'blocchetto':'blocchetti'}, ${s.orange} ${s.orange===1?'arancione':'arancioni'}</b> +${pts(s.score)} punti, ${s.saved?'finisce nel cestino':g.chaos?'niente cestino':'pallina persa'}`):'<b>Ecco il tiro migliore</b>'}</p>${b('Conferma','yes','main')}${b('Miro io','no')}`
+      :`<p><b>Scambio ${C.swapCount-g.choosing+1} di ${C.swapCount}</b> ${g.picked?'Ora scegli con chi scambiarlo':'Scegli un blocchetto'}</p>${b('Salta','no')}`}
   // Lancio, oppure tocco in volo per i poteri che lo usano. Durante il finale lo accorcia
   function shoot(){
     if(!game||paused||waiting())return;P.audio.unlock();
-    if(fin)fin.t=Math.max(fin.t,4.6);else if(game.state==='flying')game.tap();else game.launch()}
+    if(fin)fin.t=Math.max(fin.t,4.6);else if(game.state==='vision')game.confirm();else if(game.choosing)game.skip();else if(game.state==='flying')game.tap();else game.launch()}
   document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){b.blur();act(b.dataset.act)}});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&game&&!ended)act(paused?'resume':'pause');
-    if(e.key===' '&&game&&!paused){e.preventDefault();if(!e.repeat)shoot()}});
+    if(e.key===' '&&game&&!paused){e.preventDefault();if(!e.repeat)shoot()}
+    if((e.key==='x'||e.key==='X')&&game&&!paused&&!e.repeat)act('fast')});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)act('pause')});
   function point(e){const r=hud.getBoundingClientRect();
     if(turned())return[(e.clientY-r.top)*1672/r.height,(r.right-e.clientX)*941/r.width];
     return[(e.clientX-r.left)*1672/r.width,(e.clientY-r.top)*941/r.height]}
-  function aim(e){if(!game||paused)return;const[x,y]=point(e);game.aim((x-OX)/K,(y-OY)/K)}
-  const finger=e=>e.pointerType==='touch';
+  const finger=e=>e.pointerType==='touch',wings=()=>game.power&&game.skill.slide?game.skill:null;
+  function aim(e){if(!game||paused)return;const[px,py]=point(e),x=(px-OX)/K,y=(py-OY)/K;if(slide)wings()&&game.state==='aim'?wings().slide(game,x,y):slide=false;else game.aim(x,y)}
   cv.addEventListener('pointerdown',e=>{if(finger(e)!==touch){touch=finger(e);mode()}if(!game||paused)return;const[x,y]=point(e);
     if(Math.hypot(x-73,y-864)<(touch?85:66))return act('pause');
-    down=true;cv.setPointerCapture(e.pointerId);aim(e)});
+    slide=!!wings()&&wings().grabs(game,(x-OX)/K,(y-OY)/K,touch?46:32);down=true;cv.setPointerCapture(e.pointerId);aim(e)});
   cv.addEventListener('pointermove',e=>{if(!finger(e)||down)aim(e)});
   // Con il mouse si lancia al clic; con il dito si mira soltanto e si lancia con il pulsante
-  cv.addEventListener('pointerup',e=>{if(down&&game&&!paused){aim(e);if(!finger(e))shoot()}down=false});
-  cv.addEventListener('pointercancel',()=>down=false);
+  cv.addEventListener('pointerup',e=>{if(down&&game&&!paused){aim(e);
+    if(slide);else if(game.choosing&&game.state==='aim')game.choose(game.target.x,game.target.y);else if(!finger(e)&&game.state!=='vision'&&game.state!=='seek')shoot()}down=slide=false});
+  cv.addEventListener('pointercancel',()=>down=slide=false);
   fire.addEventListener('pointerdown',e=>{e.preventDefault();shoot()});
   function fireLabel(g){
-    const live=g.state==='flying'&&g.power&&g.skill.tap&&!g.finale&&(!g.used||g.frozen>0),t=g.state==='aim'?'Lancia':live?(g.frozen>0?'Riparti':'Ferma'):'Lancia',off=g.state!=='aim'&&!live;
-    if(fire.textContent!==t)fire.textContent=t;if(fire.disabled!==off)fire.disabled=off}
+    const live=g.state==='flying'&&g.power&&g.skill.tap&&!g.finale&&(!g.used||g.frozen>0),t=g.state==='vision'?'Conferma':g.state==='aim'?(g.choosing?'Salta':'Lancia'):live?(g.frozen>0?'Riparti':'Ferma'):'Lancia',off=g.state!=='aim'&&g.state!=='vision'&&!live;
+    if(fire.textContent!==t){fire.textContent=t;fire.style.fontSize=t.length>7?'14px':''}if(fire.disabled!==off)fire.disabled=off}
 
   // Tre livelli: sfondo con le sfere, parti in movimento, cornice con le scritte. Il primo e il terzo si ridisegnano solo
   // quando cambiano, a ogni fotogramma si ridisegna soltanto ciò che si muove
@@ -88,19 +103,19 @@
   }
   const moving=e=>e.live;
   function draw(){
-    const g=game,dawn=g.skill.timed&&g.power&&!g.party;let k=dawn?'sole':'';for(const e of g.elements)if(!moving(e))k+=e.gone?'-':e.dead?'x':e.type[0]+e.type[1]+(e.hp>1?e.hp:'');
+    const g=game,dawn=g.skill.timed&&g.power&&!g.party;let k=(dawn?'sole':'')+g.rev;for(const e of g.elements)if(!moving(e))k+=e.gone?'-':e.dead?'x':e.type[0]+e.type[1]+(e.hp>1?e.hp:'')+(e.off?'o':'');
     if(P.dirty||k!==pegKey){pegKey=k;clear(pc);paint(pc,sky);pc.save();field(pc);if(dawn)P.theme.dawn(pc);for(const e of g.elements)if(!e.gone&&!moving(e))P.theme.element(pc,e);pc.restore()}
-    k=[g.score.total,g.score.multiplier(),g.balls,g.power,g.pending,g.shotScore(),g.progress(),g.level.number,hero.id,P.compact,Math.ceil(g.clock),Math.ceil((g.flash||0)*12)].join();
+    k=[g.score.total,g.score.multiplier(),g.balls,g.power,g.pending,g.shotScore(),g.progress(),g.level.number,hero.id,P.compact,Math.ceil(g.clock),Math.ceil(g.left||0),Math.ceil((g.flash||0)*12)].join();
     if(P.dirty||k!==hudKey){hudKey=k;clear(hc);paint(hc,'frame');P.theme.overlay(hc,g,hero)}
     P.dirty=false;
     clear(c);c.save();field(c);const f=acc/C.step;
-    if(g.level.wind&&!g.party)P.theme.wind(c,g);
+    if(g.level.wind&&!g.party)P.theme.wind(c,g);if(g.chaos)P.theme.loop(c,g);
     for(const e of g.elements)if(!e.gone&&moving(e))P.theme.element(c,e);
     const cup=g.party?1:fin?Math.max(0,Math.min(1,(fin.t-2.7)/.8)):0,sink=g.party?1:fin?Math.min(1,fin.t/2):0;
     if(sink<1){c.save();c.translate(0,60*sink);P.theme.basket(c,pbx+(g.bx-pbx)*f);c.restore()}
     if(cup)P.theme.feast(c,g,cup);P.theme.skill(c,g);P.theme.extras(c,g);
-    if(g.state==='aim'||g.frozen)trajectory();
-    for(const b of g.flying)if(!b.out){if(b.copy)c.globalAlpha=.75;P.theme.ball(c,b.px+(b.x-b.px)*f,b.py+(b.y-b.py)*f,b.r,g.power&&!g.party?hero.color:'',b.fire&&!g.party,g.time);c.globalAlpha=1}
+    if(g.state==='aim'&&!g.choosing||g.frozen)trajectory();
+    for(const b of g.flying)if(!b.out&&!b.fast&&!b.blade){if(b.copy)c.globalAlpha=.75;P.theme.ball(c,b.px+(b.x-b.px)*f,b.py+(b.y-b.py)*f,b.r,g.power&&!g.party?hero.color:'',b.fire&&!g.party,g.time);c.globalAlpha=1}
     c.restore();P.theme.cannon(c,g);c.save();field(c);P.fx.draw(c);if(g.state==='coin')P.theme.coin(c,g);c.restore();
   }
   // Zoom e rallentatore: quando la pallina sta per prendere l'ultima arancione, e poi nel finale
@@ -114,8 +129,13 @@
   P.on('volley',g=>{g.flash=1;say('-'+pts(C.ballPrize),'mid',.5)});
   P.on('verdict',g=>{const w=g.verdict.won;g.flash=1;say(w?g.boss.name+'<br>sconfitto!':g.boss.name+'<br>resiste!<small>Gli restano '+pts(g.bossHp())+' punti vita</small>','two',2.4)});
   P.on('cup',()=>{if(game&&game.boss)game.flash=1});
+  // Infinity Chaos: nuova mappa con un altro cielo (quello dopo si carica in anticipo), fine del tempo e festa
+  function soon(){const l=game.level,n='bg'+l.skies[(game.maps+1)%5];if(!still[n])load(n,SKY[+n.slice(2)])}
+  P.on('shuffle',g=>{if(g!==game)return;backdrop(g.level);P.dirty=true;soon();say('Caos!<small>La mappa cambia</small>','two',1.3)});
+  P.on('timeup',last=>last?say('Ultima pallina!<small>Falla valere: cadrà nella grande festa del regno</small>','two',2.2):say('Tempo scaduto!<small>Grande festa del regno!</small>','two',1.8));
+  P.on('party',g=>{if(g.lastBall)say('Grande festa<br>del regno!','two',1.4)});
   function near(g){
-    if(g.state!=='flying'||g.finale||g.remaining()!==1)return null;const e=g.elements.find(o=>!o.dead&&g.isGoal(o));
+    if(g.state!=='flying'||g.chaos||g.finale||g.remaining()!==1)return null;const e=g.elements.find(o=>!o.dead&&g.isGoal(o));
     for(const b of g.flying)if(!b.out&&!b.hold&&Math.hypot(e.x-b.x,e.y-b.y)<115&&(e.x-b.x)*b.vx+(e.y-b.y)*b.vy>0)return e;return null}
   // Restituisce la velocità del tempo di gioco
   function camera(g,dt){
@@ -139,13 +159,13 @@
     const dt=Math.min(.1,(t-prev)/1000||0);prev=t;
     if(!game)return;
     if(!paused&&!waiting()){
-      acc+=dt*camera(game,dt);while(acc>=C.step){pbx=game.bx;game.update(C.step);acc-=C.step}
+      const v=camera(game,dt);acc+=dt*v*(C.fast&&v===1&&!/aim|seek|vision/.test(game.state)&&!game.frozen?2:1);if(game.state==='seek')game.think(11);while(acc>=C.step){pbx=game.bx;game.update(C.step);acc-=C.step}
       P.fx.update(dt);
       if(!ended&&(game.state==='won'||game.state==='lost')){ended=paused=true;bannerT=0;banner.hidden=true;P.ui.end(game,index,hero,P.records.submit(game.level.number,game.score.total,hero.id,game.state==='won'));mode()}
     }else if(!P.dirty)return;
-    draw();fireLabel(game);
+    draw();fireLabel(game);choice(game);
   }
   // Installabile come app quando è pubblicato su un sito
   if(typeof location!=='undefined'&&/^http/.test(location.protocol)){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l)}
-  mode();resize();P.ui.menu();requestAnimationFrame(frame);
+  pace();mode();resize();P.ui.menu();requestAnimationFrame(frame);
 })();

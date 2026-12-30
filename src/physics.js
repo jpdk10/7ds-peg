@@ -2,7 +2,7 @@
 P.physics = {
   move(b,dt){
     const c=P.cfg; b.vy+=c.gravity*dt;
-    const s=Math.hypot(b.vx,b.vy); if(s>c.maxSpeed){b.vx*=c.maxSpeed/s;b.vy*=c.maxSpeed/s}
+    const s=Math.hypot(b.vx,b.vy),m=b.top||c.maxSpeed; if(s>m){b.vx*=m/s;b.vy*=m/s}
     b.x+=b.vx*dt; b.y+=b.vy*dt;
     if(b.x<b.r){b.x=b.r;b.wall=true;b.vx=Math.abs(b.vx)*c.wallBounce}
     if(b.x>c.W-b.r){b.x=c.W-b.r;b.wall=true;b.vx=-Math.abs(b.vx)*c.wallBounce}

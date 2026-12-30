@@ -16,7 +16,7 @@ P.skills={
   // Diane: pallina gigante; ogni urto schiaccia anche i blocchetti attaccati a lei
   giant:{launch(g){g.ball.r=P.cfg.giantR;g.ball.heavy=.8},hit(g,b,e){P.emit('crush',b);g.blast(b.x,b.y,b.r+P.cfg.giantCrush,2,e)}},
   // Elizabeth: la pallina lanciata torna indietro a fine tiro
-  heal:{end(g){g.saved=true;g.balls++;P.emit('heal',g)}},
+  heal:{end(g){g.saved=true;if(g.chaos)g.gift=g.heal();else g.balls++;P.emit('heal',g)}},
   // Gowther: due copie che partono con angoli diversi. Le copie colpiscono, ma il cestino premia solo l'originale
   copies:{launch(g){
     const s=P.cfg.launchSpeed;for(const k of[-1,1]){const a=g.angle+k*P.cfg.copyAngle;
@@ -64,7 +64,7 @@ P.skills={
   cyclone:{guide:[190,1],
     start(g,b){b.curl=b.vx>=0?1:-1},
     fly(g,b,dt){if(b.free||b.t>P.cfg.curlTime)return;const a=b.curl*P.cfg.curlRate*dt,c=Math.cos(a),s=Math.sin(a),x=b.vx;b.vx=x*c-b.vy*s;b.vy=x*s+b.vy*c},
-    step(g){const b=g.ball;if(!b.out)for(const e of g.elements)if(!e.dead&&g.time-e.last>.15&&P.physics.distance(e,b.x,b.y)<b.r+P.cfg.cycloneR){e.last=g.time;P.emit('hit',e);g.damage(e,1)}}},
+    step(g){const b=g.ball;if(!b.out)for(const e of g.elements)if(!e.dead&&!e.off&&!(g.time-e.swirl<.15)&&P.physics.distance(e,b.x,b.y)<b.r+P.cfg.cycloneR){e.swirl=g.time;P.emit('hit',e);if(e.hp===Infinity)continue;g.style(b,e);g.score.hit();g.damage(e,1)}}},
   // Guila: ogni 5 colpi la pallina esplode e riparte in una direzione a caso, fino a 3 volte per tiro
   detonate:{
     start(g,b){b.fuse=P.cfg.detonateHits;b.booms=0},
@@ -103,14 +103,15 @@ P.skills={
       for(const e of g.elements)if(!e.dead&&g.isGoal(e)){const d=Math.hypot(e.x-b.x,e.y-b.y),w=d*(1.7-Math.cos(Math.atan2(e.y-b.y,e.x-b.x)-a));if(w<best){best=w;m=e}}
       if(m){let d=Math.atan2(m.y-b.y,m.x-b.x)-a;d-=Math.round(d/(2*Math.PI))*2*Math.PI;a+=Math.max(-6*dt,Math.min(6*dt,d))}
       b.vx=Math.cos(a)*S;b.vy=Math.sin(a)*S}},
-  // Merlin (baby): due portali in punti casuali, nuovi a ogni tiro. Uno sta sempre in basso, così può salvare la pallina;
-  // chi esce da quello basso viene sparato verso l'alto
+  // Merlin (baby): 4 portali in punti casuali, nuovi a ogni tiro, collegati a coppie (0-1 e 2-3). Ogni coppia ne ha uno in alto e uno in basso,
+  // e i due bassi stanno uno per lato, così possono salvare la pallina; chi esce da quelli bassi viene sparato verso l'alto
   portals:{
-    ready(g){const R=P.cfg.portalR,a=g.spot(R,90,774,410,470);g.gates=[g.spot(R,120,744,180,300,[{...a,r:R}]),a];g.jumps=0},
+    ready(g){const R=P.cfg.portalR,l=[],put=(x0,x1,y0,y1)=>{const p=g.spot(R,x0,x1,y0,y1,l);p.r=R+14;l.push(p);return p},f=Math.random()<.5;
+      const a=f?put(85,400,410,468):put(464,779,410,468),b=f?put(464,779,410,468):put(85,400,410,468),c=put(100,764,180,310),d=put(100,764,180,310);g.gates=[c,a,d,b];g.jumps=0;P.emit('gates',g)},
     step(g,dt){const R=P.cfg.portalR;for(const b of g.flying){if(b.out)continue;b.port=Math.max(0,(b.port||0)-dt);if(b.port||g.jumps>=P.cfg.portalMax)continue;
-      for(let i=0;i<2;i++){const q=g.gates[i],o=g.gates[1-i],d=Math.hypot(q.x-b.x,q.y-b.y);
-        if(d<R){b.x=b.px=o.x;b.y=b.py=o.y;b.hx=b.x;b.hy=b.y;b.port=.7;if(!i)b.vy=-Math.max(560,Math.abs(b.vy));g.jumps++;g.idle=0;P.emit('port',q,o);g.blast(q.x,q.y,P.cfg.portalBlast,1);g.blast(o.x,o.y,P.cfg.portalBlast,1);break}
-        if(d<(i?P.cfg.portalPull:50)){const k=1500*dt/d;b.vx+=(q.x-b.x)*k;b.vy+=(q.y-b.y)*k}}}}},
+      for(let i=0;i<4;i++){const q=g.gates[i],o=g.gates[i^1],low=i&1,d=Math.hypot(q.x-b.x,q.y-b.y);
+        if(d<R){b.x=b.px=o.x;b.y=b.py=o.y;b.hx=b.x;b.hy=b.y;b.port=.7;if(!low)b.vy=-Math.max(560,Math.abs(b.vy));g.jumps++;g.idle=0;P.emit('port',q,o);g.blast(q.x,q.y,P.cfg.portalBlast,1);g.blast(o.x,o.y,P.cfg.portalBlast,1);break}
+        if(d<(low?P.cfg.portalPull:60)){const k=1500*dt/d;b.vx+=(q.x-b.x)*k;b.vy+=(q.y-b.y)*k}}}}},
   // Escanor (base): non conta i tiri ma il tempo. Per un minuto le palline sono grandi e infuocate
   daylight:{timed:true,
     start(g,b){b.r=P.cfg.daylightR;b.fire=true},
@@ -130,5 +131,63 @@ P.skills={
       const hx=h.side<0?105:P.cfg.W-105,inZone=h.side<0?b.x<P.cfg.handZone:b.x>P.cfg.W-P.cfg.handZone,free=h.uses<P.cfg.handMax,hunt=!b.out&&free&&inZone&&b.vy>0&&b.y>320;
       h.grip=Math.max(0,h.grip-dt);const tx=b.hold>0&&b.hand===h?b.x:hunt?b.x:hx,ty=b.hold>0&&b.hand===h?b.y:hunt?Math.max(470,b.y+6):free?505:545,q=Math.min(1,dt*(hunt?16:7));h.x+=(tx-h.x)*q;h.y+=(ty-h.y)*q;
       if(hunt&&!b.hold&&b.y>462){h.uses++;h.grip=P.cfg.handHold+.25;b.hand=h;h.x=b.x;h.y=b.y;b.hold=P.cfg.handHold;g.idle=0;P.emit('grab',b)}}},
-    free(g,b){const l=g.elements.filter(e=>!e.dead&&g.isGoal(e)),m=l[Math.random()*l.length|0];b.vy=-(715+Math.random()*90);b.vx=m?Math.max(-320,Math.min(320,(m.x-b.x)*.95)):(P.cfg.W/2-b.x)*.6;b.y-=6;P.emit('hurl',b)}}
+    free(g,b){const l=g.elements.filter(e=>!e.dead&&g.isGoal(e)),m=l[Math.random()*l.length|0];b.vy=-(715+Math.random()*90);b.vx=m?Math.max(-320,Math.min(320,(m.x-b.x)*.95)):(P.cfg.W/2-b.x)*.6;b.y-=6;P.emit('hurl',b)}},
+  // Ban (snatch): un solo tiro. Tutti i blocchetti speciali si radunano al centro e la pallina è così veloce da non vedersi
+  snatch:{balls:1,guide:[60,1],
+    ready(g){
+      if(g.calm)return;g.calm=true;const X=P.cfg.W/2,Y=300,D=31,cell=[],l=g.elements.filter(e=>!e.gone&&P.skills.sniff.special(e)).sort((a,b)=>Math.hypot(a.x-X,a.y-Y)-Math.hypot(b.x-X,b.y-Y));
+      for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++){const x=(i+(j&1)/2)*D,y=j*D*.87;cell.push({x:X+x,y:Y+y,d:Math.hypot(x,y)})}cell.sort((a,b)=>a.d-b.d);
+      const R=(l.length?cell[l.length-1].d:0)+26;
+      for(const e of g.elements)if(!e.dead&&!l.includes(e)&&!e.off&&P.physics.distance(e,X,Y)<R){e.off=true;g.ghosts.push(e)}
+      l.forEach((e,i)=>{const{shape,r,bound,live,rot}=e;e.pull={x0:e.x,y0:e.y,x:cell[i].x,y:cell[i].y,t:0,dur:.6,keep:{shape,r,bound,live,rot}};e.shape='circle';e.r=e.bound=11.5;e.live=true;e.off=false});P.dirty=true;P.emit('snatch',g)},
+    start(g,b){const k=P.cfg.snatchSpeed/P.cfg.launchSpeed;b.top=P.cfg.snatchSpeed;b.fast=P.cfg.snatchTime;b.strikes=0;b.vx*=k;b.vy*=k;b.trail=[]},
+    hit(g,b){if(b.fast>0&&++b.strikes>=P.cfg.snatchMax)b.fast=1e-9},
+    fly(g,b,dt){if(!b.fast)return;const H=P.cfg.H-18;if(b.y>H){b.y=H;b.vy=-Math.abs(b.vy)}b.trail.push(b.x,b.y);if(b.trail.length>90)b.trail.splice(0,2);
+      const v=Math.hypot(b.vx,b.vy)||1;b.fast-=dt;let S=P.cfg.snatchSpeed;if(b.fast<=0){b.fast=b.top=0;S=430}b.vx*=S/v;b.vy*=S/v},
+    end(g){this.over(g)},
+    // Chi è sopravvissuto torna al suo posto
+    over(g){if(!g.calm)return;g.calm=false;for(const e of g.ghosts)e.off=false;g.ghosts=[];
+      for(const e of g.elements)if(e.pull){Object.assign(e,e.pull.keep);e.pull=null;e.x=e.base.x;e.y=e.base.y;if(!e.dead&&!e.gone)P.emit('back',e)}
+      for(const e of g.elements)if(e.live&&!e.gone)P.place(e,g.world);P.dirty=true}},
+  // Meliodas (rage): per qualche secondo la pallina ignora la gravità e cambia direzione a caso. Tutti i punti del tiro raddoppiano
+  rage:{
+    start(g,b){b.mad=P.cfg.rageTime;b.turn=.2;b.trail=[]},
+    launch(g){g.score.boost*=P.cfg.rageBoost},
+    fly(g,b,dt){b.trail.push(b.x,b.y);if(b.trail.length>70)b.trail.splice(0,2);if(b.mad<=0)return;b.mad-=dt;let a=Math.atan2(b.vy-P.cfg.gravity*dt,b.vx);
+      if((b.turn-=dt)<=0){b.turn=.14+Math.random()*.3;a+=(Math.random()<.5?-1:1)*(.6+Math.random()*1.7);if(b.y>430)a=-.4-Math.random()*2.3;P.emit('rage',b)}
+      b.vx=Math.cos(a)*P.cfg.rageSpeed;b.vy=Math.sin(a)*P.cfg.rageSpeed;if(b.mad<=0){b.vx*=.6;b.vy*=.6}}},
+  // Meliodas (assalto): il cannone scorre lungo i bordi alto, sinistro e destro del campo. La pallina parte più forte e attraversa i primi 4 blocchetti
+  wings:{guide:[420,1],start(g,b){b.vx*=P.cfg.wingSpeed;b.vy*=P.cfg.wingSpeed;b.pierce=true;b.cuts=P.cfg.wingPierce},
+    hit(g,b){if(b.pierce&&--b.cuts<1)b.pierce=false},
+    rail(g,x,y){const C=P.cfg,L=C.railX,R=C.W-L,T=g.level.arena.start.y,cx=Math.max(L,Math.min(R,x)),cy=Math.max(T,Math.min(C.railLow,y));
+      return[{x:cx,y:T,n:Math.PI/2},{x:L,y:cy,n:0},{x:R,y:cy,n:Math.PI}].map(p=>({...p,d:Math.hypot(p.x-x,p.y-y)})).sort((a,b)=>a.d-b.d)[0]},
+    grabs(g,x,y,reach){return g.state==='aim'&&(this.rail(g,x,y).d<reach||Math.hypot(x-g.start.x,y-g.start.y)<reach*1.4)},
+    slide(g,x,y){const p=this.rail(g,x,y);g.start.x=p.x;g.start.y=p.y;g.normal=p.n;g.aim(P.cfg.W/2,330)},
+    ready(g){if(!g.streak)P.emit('hint','Trascina il cannone lungo i bordi del campo')},
+    over(g){g.start={...g.level.arena.start};g.normal=Math.PI/2;g.angle=Math.max(.15,Math.min(Math.PI-.15,g.angle));if(!g.party)g.aim(g.target.x,g.target.y)}},
+  // Hendrickson: finché dura il potere niente si muove, il vento cade, il ferro svanisce e le rosse cedono al primo colpo.
+  // A ogni lancio l'onda cancella anche qualche blu, così serve pure nei livelli già fermi
+  purge:{
+    ready(g){if(g.calm)return;g.calm=true;g.ghosts=[];
+      for(const e of g.elements)if(!e.dead){if(e.type==='solid'){e.off=true;g.ghosts.push(e)}else if(e.blink)e.off=false;if(e.type==='tough'){e.hard=e.hp;e.hp=1}}P.dirty=true;P.emit('purge',g)},
+    launch(g){const l=g.elements.filter(e=>!e.dead&&!e.off&&e.type==='normal'),hit=[];for(let i=0;i<P.cfg.purgeBlue&&l.length;i++)hit.push(l.splice(Math.random()*l.length|0,1)[0]);g.wave={x:g.start.x,y:g.start.y,R:0,hit}},
+    busy:g=>!!g.wave,
+    step(g,dt){const w=g.wave;if(!w)return;w.R+=760*dt;for(const e of w.hit)if(!e.dead&&Math.hypot(e.x-w.x,e.y-w.y)<w.R){P.emit('cleanse',e);g.damage(e,1);if(!e.gone)g.remove(e)}if(w.R>720)g.wave=null},
+    over(g){if(!g.calm)return;g.calm=false;for(const e of g.ghosts)e.off=false;g.ghosts=[];for(const e of g.elements)if(e.hard){if(!e.dead)e.hp=e.hard;e.hard=0}for(const e of g.elements)if(e.live&&!e.gone)P.place(e,g.world);P.dirty=true}},
+  // Arthur: la lama attraversa i primi 5 blocchetti, poi torna pallina e rimbalza. Tutto ciò che tocca si divide in due metà,
+  // che restano come nuovi bersagli fino alla fine del potere
+  blade:{
+    start(g,b){b.pierce=b.blade=true;b.cuts=P.cfg.bladeCuts},
+    hit(g,b,e,alive){
+      if(!alive||e.type==='shard'||e.type==='barrier'||e.hp===Infinity)return;if(!e.dead)g.damage(e,9);const s=this.halves(g,b,e);g.remove(e);P.emit('cut',e,b);if(b.blade&&--b.cuts<1)b.pierce=b.blade=false;
+      if(g.elements.filter(o=>o.type==='shard'&&!o.gone).length<P.cfg.shardMax)for(const d of s){const n=P.createElement({type:'shard',bounce:1,...d},2000+g.elements.length);n.src=e.type;n.half=d.half;n.color=e.color;n.born=g.time;
+        if(d.from){n.pull={x0:d.from.x,y0:d.from.y,x:d.x,y:d.y,t:0,dur:.25,once:true};n.x=d.from.x;n.y=d.from.y;n.live=true}g.elements.push(n)}},
+    halves(g,b,e){
+      if(e.shape==='bar'){const w=e.w*.3,k=e.w*.31+2,c=Math.cos(e.rot),s=Math.sin(e.rot);return[-1,1].map(i=>({shape:'bar',x:e.x+c*k*i,y:e.y+s*k*i,w,h:e.h,rot:e.rot}))}
+      if(e.shape==='arc')return[-1,1].map(i=>({shape:'arc',cx:e.cx,cy:e.cy,R:e.R,h:e.h,rot:e.rot+i*e.span*.62,span:e.span*.26}));
+      const a=Math.atan2(b.vy,b.vx)+Math.PI/2,k=e.r+9;return[-1,1].map(i=>({x:Math.max(12,Math.min(P.cfg.W-12,e.x+Math.cos(a)*k*i)),y:Math.min(498,e.y+Math.sin(a)*k*i),r:9,half:a+(i<0?Math.PI:0),from:{x:e.x,y:e.y}})).filter(p=>!g.elements.some(o=>o!==e&&!o.gone&&!o.off&&P.physics.distance(o,p.x,p.y)<9))}},
+  // Bartra: prima di ogni tiro cerca il lancio migliore e lo propone. La logica è in think, foretell, worth, confirm e refuse di game.js
+  vision:{ready(g){if(g.manual&&g.state==='aim'){g.seek={t:0,i:0,best:null,last:null,v:0};g.state='seek';P.emit('seek',g)}}},
+  // Gowther (armatura): prima di ogni tiro si possono fare 2 scambi di posto (swapCount). La logica è in choose di game.js
+  swap:{ready(g){if(g.manual)g.choosing=P.cfg.swapCount}}
 };
