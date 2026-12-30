@@ -6,12 +6,14 @@ const P = {
     // Zero Sign: velocità, durata e colpi della pallina fulminea; Demon Mark: durata, velocità, punti; Purge: arancioni trasformate a ogni lancio; Mind Control: scambi per tiro
     snatchSpeed:2600,snatchTime:2,snatchMax:30,rageTime:3.2,rageSpeed:520,rageBoost:2,purgeTargets:2,railX:34,railLow:440,shardMax:60,swapCount:2,bladeCuts:5,wingSpeed:1.35,wingPierce:4,
     // Vision: tiri provati al massimo, attesa minima e massima in secondi
-    visionTries:90,visionMin:1.3,visionMax:2.4,
+    visionTries:110,visionMin:1.3,visionMax:2.4,
     // Infinity Chaos: durata, blocchetti in campo, arancioni, verdi e altri speciali; ogni quanto ne nasce uno; attesa per un nuovo verde; cambio di mappa;
     // calore del moltiplicatore per ogni arancione e quanto ne perde al secondo; premio del cestino; secondi di Elizabeth e loro massimo; durata del sole di Escanor base
     chaosTime:180,chaosPegs:66,chaosMix:{target:20,green:2,tough:3,explosive:2,special:1},chaosSpawn:.3,chaosGreen:12,chaosMap:45,chaosHeat:.04,chaosCool:.055,chaosCups:3,chaosBasket:500,chaosHeal:3,chaosHealMax:30,chaosSun:20,
     // Fortress: raggio della prigione, secondi, velocità minima dopo ogni rimbalzo sulla parete
     prisonR:120,prisonTime:4,prisonSpeed:520,
+    // Quanto il cannone può puntare sopra l'orizzontale (25°): sotto i 20° le sfere in alto ai lati diventano imprendibili, si controlla con reach.js
+    aimUp:.44,
     // Boss: secondi fra una pallina avanzata e l'altra nel colpo finale
     bossTick:.28,
     // Regole: punti di un singolo tiro per le palline extra, premi dei tiri speciali, durata della moneta

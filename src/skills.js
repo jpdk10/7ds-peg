@@ -176,7 +176,7 @@ P.skills={
     grabs(g,x,y,reach){return g.state==='aim'&&(this.rail(g,x,y).d<reach||Math.hypot(x-g.start.x,y-g.start.y)<reach*1.4)},
     slide(g,x,y){const p=this.rail(g,x,y);g.start.x=p.x;g.start.y=p.y;g.normal=p.n;g.aim(P.cfg.W/2,330)},
     ready(g){if(!g.streak)P.emit('hint','Trascina il cannone lungo i bordi del campo')},
-    over(g){g.start={...g.level.arena.start};g.normal=Math.PI/2;g.angle=Math.max(.15,Math.min(Math.PI-.15,g.angle));if(!g.party)g.aim(g.target.x,g.target.y)}},
+    over(g){g.start={...g.level.arena.start};g.normal=Math.PI/2;g.angle=Math.PI/2;if(!g.party)g.aim(g.target.x,g.target.y)}},
   // Hendrickson: finché dura il potere niente si muove, il vento cade, il ferro svanisce e le rosse cedono al primo colpo.
   // A ogni lancio l'onda trasforma 2 arancioni in blu e ne dà subito i punti: le blu restano per altri punti e rimbalzi
   purge:{

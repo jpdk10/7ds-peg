@@ -36,7 +36,9 @@ P.Game=class{
   aim(x,y){this.target.x=x;this.target.y=y;if(this.state!=='aim')return;
     const a=Math.atan2(y-this.start.y,x-this.start.x);
     // Il cannone punta sempre verso l'interno del campo: normal è la direzione perpendicolare al suo bordo
-    let d=a-this.normal;d-=Math.round(d/(2*Math.PI))*2*Math.PI;const m=Math.PI/2-.15;this.angle=this.normal+Math.max(-m,Math.min(m,d))}
+    let d=a-this.normal;d-=Math.round(d/(2*Math.PI))*2*Math.PI;this.angle=this.normal+Math.max(-this.swing(),Math.min(this.swing(),d))}
+  // Ampiezza della mira per lato: dal bordo alto si può puntare anche un po' verso l'alto, dai fianchi (ali) no
+  swing(){return Math.PI/2+(this.normal===Math.PI/2?P.cfg.aimUp:-.15)}
   // Direzione scelta mentre la pallina è bloccata in aria
   turn(){return Math.atan2(this.target.y-this.ball.y,this.target.x-this.ball.x)}
   reset(b){const s=P.cfg.launchSpeed;b.x=this.start.x;b.y=this.start.y;b.vx=Math.cos(this.angle)*s;b.vy=Math.sin(this.angle)*s}
@@ -233,7 +235,7 @@ P.Game=class{
   // Bartra: prova molti tiri, pochi per fotogramma, finché ne ha abbastanza o il tempo scade
   think(ms){
     const k=this.seek,C=P.cfg;if(this.state!=='seek')return;const end=Date.now()+ms;
-    while(k.i<C.visionTries&&(k.t<C.visionMax||k.i<8)){const s=this.foretell(.18+2.78*((k.i++*.618034+.31)%1)),v=this.worth(s);k.last=s;if(!k.best||v>k.v){k.best=s;k.v=v}if(Date.now()>=end)return}
+    while(k.i<C.visionTries&&(k.t<C.visionMax||k.i<8)){const s=this.foretell(Math.PI/2+(this.swing()-.03)*(2*((k.i++*.618034+.31)%1)-1)),v=this.worth(s);k.last=s;if(!k.best||v>k.v){k.best=s;k.v=v}if(Date.now()>=end)return}
     if(k.t>=C.visionMin){this.seen=k.best;this.angle=k.best.angle;this.seek=null;this.state='vision';P.emit('vision',this)}}
   confirm(){if(this.state==='vision'){this.state='aim';this.launch()}}
   refuse(){if(this.state==='vision'){this.state='aim';this.seen.no=true;this.aim(this.target.x,this.target.y);P.emit('refuse',this)}}

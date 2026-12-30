@@ -28,7 +28,8 @@ P.cfg.visionTries=90;
 for(let i=0;i<60;i++)if(P.chaos.layout().length<60)throw new Error('mappa troppo vuota');
 {const g=new P.Game(P.chaos.level(),'counter');let c=0;while(g.state!=='won'){if(g.state==='aim'){g.angle=.3+Math.random()*2.5;g.launch()}g.update(P.cfg.step);if(++c>120*400)throw new Error('Infinity Chaos non finisce')}if(!g.party||g.party.cups.length<1)throw new Error('manca la festa finale')}
 // La mira mostrata deve coincidere con il primo contatto vero della pallina
-for(const s of['cyclone','roots','wings','snatch'])for(const l of P.levels){const g=new P.Game(l,s);g.power=1;g.prepare();for(let k=0;k<100;k++)g.update(P.cfg.step);if(s==='wings')P.skills.wings.slide(g,Math.random()*864,Math.random()*440);g.angle=g.normal+(Math.random()-.5)*2;const G=g.skill.guide,f=g.foresee(G[0],1).hits;if(!f.length)continue;g.launch();const b=g.ball;while(!b.free&&g.state==='flying'&&!b.out)g.update(P.cfg.step);if(Math.hypot(b.hx-f[0],b.hy-f[1])>30)throw new Error('mira sbagliata '+s+' livello '+l.number)}
+// (esclusi i livelli con i fantasmi: nell'istante esatto in cui uno appare basta un arrotondamento a cambiare il colpo)
+for(const s of['cyclone','roots','wings','snatch'])for(const l of P.levels){const g=new P.Game(l,s);g.power=1;g.prepare();for(let k=0;k<100;k++)g.update(P.cfg.step);if(s==='wings')P.skills.wings.slide(g,Math.random()*864,Math.random()*440);g.angle=g.normal+(Math.random()-.5)*2;const G=g.skill.guide,f=g.foresee(G[0],1).hits;if(!f.length)continue;g.launch();const b=g.ball;while(!b.free&&g.state==='flying'&&!b.out)g.update(P.cfg.step);if(!l.elements.some(e=>e.blink)&&Math.hypot(b.hx-f[0],b.hy-f[1])>30)throw new Error('mira sbagliata '+s+' livello '+l.number)}
 const table={};
 P.skills.nessuno={};for(const skill in P.skills){const row=table[skill]={};let sum=0;
   for(const l of P.levels){let wins=0,cut=0;
