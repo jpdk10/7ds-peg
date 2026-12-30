@@ -37,6 +37,15 @@ for(const s of['thunder','fangs','jajan','zip','ribbon'])for(const l of[...P.lev
 // Ichigo: la pallina torna sempre, prima di cadere o dopo clothTime secondi, e non si perde
 for(const l of P.levels)for(let k=0;k<3;k++){const g=new P.Game(l,'ribbon');g.power=3;g.angle=.3+Math.random()*2.5;const n=g.balls;g.launch();let c=0,t=0;while(g.state==='flying'&&!g.finale){g.update(P.cfg.step);if(g.reel&&!t)t=g.flight;if(++c>1200)throw new Error('benda: tiro troppo lungo')}
   if(!g.finale&&(g.balls<n||t>P.cfg.clothTime+.1))throw new Error('benda: pallina persa, livello '+l.number)}
+// Percival: 5 fantasmini per 3 tiri, chi prende la pallina sparisce. Melascula: il corpo ha un limite. Derieri: al massimo 5 esplosioni.
+// Lancelot: la pallina percorre tutto il disegno, che non supera la lunghezza massima. Meliodas (assalto): un solo salto dal fondo
+for(const s of['spirits','snake','swarm','path','wings'])for(const l of[...P.levels,P.chaos.level()])for(let k=0;k<2;k++){const g=new P.Game(l,s),S=P.skills.path;g.power=3;g.prepare();if(s==='spirits'&&g.spirits.length!==5)throw new Error('fantasmini: '+g.spirits.length);
+  if(s==='path'){g.path=[];for(let q=0;q<30;q++)S.slide(g,120+q*22,300+90*Math.sin(q*.7+k));if(S.long(g.path)>P.cfg.pathMax+.5)throw new Error('percorso troppo lungo')}
+  g.angle=.3+Math.random()*2.5;const end=g.path&&g.path[g.path.length-1],n=g.spirits&&g.spirits.length;g.launch();let c=0,done=!end,took=0,up=0;
+  while(g.state==='flying'&&!g.finale&&!g.party){const h=g.ball.held,w=g.ball.winged;g.update(P.cfg.step);if(h&&!g.ball.held)took++;if(!w&&g.ball.winged)up++;if(++c>4800)throw new Error(s+': tiro infinito');
+    if(end&&g.route&&g.route.done&&!done){done=true;if(Math.hypot(g.ball.x-end.x,g.ball.y-end.y)>12)throw new Error('percorso non completato')}
+    if(g.tail.length>P.cfg.snakeMax||g.bursts>P.cfg.swarmMax||up>1)throw new Error(s+': limite superato');for(const b of[...g.flying,...g.tail,...g.motes])if(!Number.isFinite(b.x+b.y))throw new Error(s+': NaN')}
+  if(!done&&!g.finale)throw new Error('percorso non completato');if(s==='spirits'&&g.state==='aim'&&!g.finale&&!g.party){const w=g.power>2?Math.min(10,n-took+5):n-took;if(!g.spirits||g.spirits.length!==w)throw new Error('fantasmini: '+(g.spirits&&g.spirits.length)+' invece di '+w+', tiri '+g.power)}}
 // Infinity Chaos: mappe con abbastanza posti e partita che finisce da sola
 for(let i=0;i<60;i++)if(P.chaos.layout().length<60)throw new Error('mappa troppo vuota');
 {const g=new P.Game(P.chaos.level(),'counter');let c=0;while(g.state!=='won'){if(g.state==='aim'){g.angle=.3+Math.random()*2.5;g.launch()}g.update(P.cfg.step);if(++c>120*400)throw new Error('Infinity Chaos non finisce')}if(!g.party||g.party.cups.length<1)throw new Error('manca la festa finale')}

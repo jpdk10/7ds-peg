@@ -5,7 +5,10 @@ const files=[...fs.readFileSync('index.html','utf8').matchAll(/script src="([^"]
 // Dentro una funzione i nomi sono locali: le simulazioni vanno molto più veloci
 vm.runInNewContext('((Math,Set,Map,Number,Array,Object,Error,Date)=>{'+files.map(f=>fs.readFileSync(f,'utf8')).join('\n')+`
 P.cfg.visionTries=40;Object.assign(P.cfg,CFG);P.skills.nessuno={};
-const rnd=Math.random,PIERCE={wings:4,blade:5,spear:3};
+const rnd=Math.random,PIERCE={wings:14,blade:5,spear:3};
+// Lancelot: un percorso ragionevole, da un'arancione alla più vicina finché c'è strada
+function draw(g){const G=g.elements.filter(e=>!e.dead&&!e.off&&(g.isGoal(e)||e.type==='green'));let best=null;for(let k=0;k<6&&G.length;k++){const l=[G[rnd()*G.length|0]],left=new Set(G);left.delete(l[0]);let d=0;for(;;){const p=l[l.length-1];let m=null,q=1e9;for(const e of left){const w=Math.hypot(e.x-p.x,e.y-p.y);if(w<q){q=w;m=e}}if(!m||d+q>P.cfg.pathMax)break;d+=q;l.push(m);left.delete(m)}if(!best||l.length>best.length)best=l}
+  if(!best)return;g.path=[];const p=best.map(e=>({x:e.x+(rnd()-.5)*8,y:e.y+(rnd()-.5)*8}));if(p.length<2)p.push({x:p[0].x+20,y:p[0].y+40});for(const q of p)P.skills.path.slide(g,q.x,q.y)}
 // Quanto promette un punto: arancioni vicine, un verde se il potere è spento, un po' tutto il resto
 function near(g,x,y,R){let v=0;for(const e of g.elements)if(!e.dead&&!e.gone&&!e.off){const d=Math.hypot(e.x-x,e.y-y);if(d<R)v+=(1-d/R*.6)*(g.isGoal(e)?2:e.type==='green'?(g.power?1:3):e.type==='purple'||e.type==='special'?1:.3)}return v}
 function aim(g){
@@ -16,7 +19,7 @@ function aim(g){
     for(let k=0;k<h.length;k+=2)v+=near(g,h[k],h[k+1],see||PIERCE[id]?26:75)*(k&&!see&&!PIERCE[id]?.5:1);
     if(!best||v>best.v)best={v,a,h,x:g.start.x,y:g.start.y,n:g.normal}}
   if(id==='wings'){g.start.x=best.x;g.start.y=best.y;g.normal=best.n}
-  g.angle=best.a+(see?0:(rnd()+rnd()-1)*.035);
+  g.angle=best.a+(see?0:(rnd()+rnd()-1)*.035);if(id==='path')draw(g);
   // Mind Control: due arancioni scomode finiscono vicino al primo colpo previsto
   if(id==='swap'&&best.h.length){g.choosing=P.cfg.swapCount;for(let k=0;k<2;k++){const l=g.elements.filter(e=>!e.dead&&!e.gone),far=l.filter(e=>g.isGoal(e)&&Math.hypot(e.x-best.h[0],e.y-best.h[1])>90).sort((a,b)=>near(g,a.x,a.y,60)-near(g,b.x,b.y,60))[0],
     to=l.filter(e=>e.type==='normal').sort((a,b)=>Math.hypot(a.x-best.h[0],a.y-best.h[1])-Math.hypot(b.x-best.h[0],b.y-best.h[1]))[0];if(far&&to){g.picked=far;g.choose(to.x,to.y)}}g.skip()}}

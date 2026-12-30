@@ -84,7 +84,7 @@
   cv.addEventListener('pointermove',e=>{if(!finger(e)||down)aim(e)});
   // Con il mouse si lancia al clic; con il dito si mira soltanto e si lancia con il pulsante
   cv.addEventListener('pointerup',e=>{if(down&&game&&!paused){aim(e);
-    if(slide);else if(game.choosing&&game.state==='aim')game.choose(game.target.x,game.target.y);else if(!finger(e)&&game.state!=='vision'&&game.state!=='seek')shoot()}down=slide=false});
+    if(slide){const w=wings();if(w&&w.release&&w.release(game)&&!finger(e))shoot()}else if(game.choosing&&game.state==='aim')game.choose(game.target.x,game.target.y);else if(!finger(e)&&game.state!=='vision'&&game.state!=='seek')shoot()}down=slide=false});
   cv.addEventListener('pointercancel',()=>down=slide=false);
   fire.addEventListener('pointerdown',e=>{e.preventDefault();shoot()});
   function fireLabel(g){

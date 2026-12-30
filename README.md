@@ -39,6 +39,13 @@ Partita a tempo (`chaosTime`), palline infinite. `src/chaos.js` compone mappe a 
 ## Stelle e stile degli eroi
 In fondo a `src/characters.js`: `P.info` ha stile (`P.kinds`: offensivo, strategico, difensivo, imprevedibile) e stelle `[forza, livelli, boss, Infinity Chaos]`. Vengono da `node rating.js giri [poteri] [file.json]`, che fa giocare lo stesso giocatore simulato con ogni eroe; vanno ricalcolate se si cambia un potere. Per ogni modalità 0 è giocare senza potere e 1 è il terzo eroe migliore; soglie .12 .28 .58 .86. Forza = metà livelli, un quarto boss, un quarto Infinity Chaos.
 
+## Poteri con regole particolari
+- Percival (`spirits`): 5 fantasmini su tutto il campo, restano per 3 tiri; chi prende la pallina sparisce. Una sfera verde ne aggiunge 5 (massimo 10).
+- Lancelot (`path`): percorso disegnato prima del lancio, lungo al massimo `pathMax`.
+- Melascula (`snake`): il corpo parte da `snakeStart` pezzi e arriva a `snakeMax`; la coda colpisce, ogni tiro riparte corto.
+- Derieri (`swarm`): 3 palline oscure a colpo, per i primi `swarmMax` colpi del tiro.
+- Meliodas assalto (`wings`): attraversa tutto e taglia anche di lato (`wingCut`); una sola risalita dal fondo con le ali.
+
 ## Blocchetti sempre raggiungibili
 `node reach.js` prova, livello per livello e su mappe di Infinity Chaos, che ogni blocchetto si possa colpire anche se è rimasto da solo; dà errore se qualcuno è imprendibile. Va lanciato dopo ogni modifica a livelli, mappe, gravità o cannone.
 

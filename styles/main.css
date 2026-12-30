@@ -72,7 +72,7 @@ nav{display:flex;flex-direction:column;gap:1.05em;align-items:center}
 .lit .pw{opacity:1}
 /* Scelta del personaggio: ritratti a sinistra, scheda del potere a destra */
 .pickbox{display:flex;gap:1.8em;align-items:stretch;justify-content:center}
-.roster{display:grid;grid-template-columns:repeat(7,auto);gap:.55em .9em;align-content:center;align-items:start}
+.roster{display:grid;grid-template-columns:repeat(8,auto);gap:.55em .9em;align-content:center;align-items:start}
 .face{display:flex;flex-direction:column;align-items:center;gap:.35em;transition:transform .15s}
 .face .medal{width:4.8em;height:4.8em;padding:.28em}.face small{margin-top:-.45em;font-size:.82em;color:#bcd6ff}.face b{font-size:1.15em;color:#fff;text-shadow:0 .1em .2em #000}
 .face:hover{transform:translateY(-.2em)}.face[aria-pressed=true]{transform:scale(1.07)}
@@ -101,20 +101,20 @@ nav{display:flex;flex-direction:column;gap:1.05em;align-items:center}
 dl{display:grid;grid-template-columns:1fr auto 1fr auto;gap:.3em .9em;margin:0 0 .3em;width:100%;text-align:left}dt{color:#bcd6ff}dd{margin:0;text-align:right;color:#fff}
 @keyframes pop{from{transform:scale(.9);opacity:0}}
 /* Schermi quasi quadrati */
-@media(max-aspect-ratio:7/5) and (min-aspect-ratio:1/1){.roster{grid-template-columns:repeat(6,auto);gap:.6em .5em}.face .medal{width:3.55em;height:3.55em}.face b{font-size:.92em}.pickbox{gap:1.2em}.detail{width:16em}}
+@media(max-aspect-ratio:7/5) and (min-aspect-ratio:1/1){.roster{grid-template-columns:repeat(7,auto);gap:.6em .5em}.face .medal{width:3.55em;height:3.55em}.face b{font-size:.92em}.pickbox{gap:1.2em}.detail{width:16em}}
 /* Telefono in orizzontale */
 @media(max-height:520px){.tabs{gap:.6em}.lead{gap:.9em}h1 img{width:min(40vw,66vh)}h1 em{font-size:.36em}#screen{gap:.6em;padding:.5em .8em;justify-content:safe center}h2{font-size:2.2em}.face .medal{width:3.6em;height:3.6em}.face{gap:.15em}.face b{font-size:.9em}.face small{font-size:.72em;margin-top:-.2em}.roster{grid-template-columns:repeat(10,auto);gap:.7em .35em}.tab{padding:.2em 1em}.detail{flex-direction:row;width:17em;padding:.8em 1em;text-align:left}.detail .info{align-items:flex-start;min-height:0}.detail .medal{width:7em;height:7em}
   .map{grid-template-columns:repeat(4,11.5em);gap:.7em}.over .panel{padding:1em 2em;gap:.55em}.panel .medal{display:none}.score{font-size:2em}.btn.main span{font-size:1.35em}}
 /* Telefono in verticale */
 @media(max-aspect-ratio:1/1){.foe img{height:calc(var(--h)*.62);right:30%}#screen{justify-content:safe center}.hero{height:auto;width:135vw;left:-8vw;top:auto;bottom:0;-webkit-mask:linear-gradient(#0000,#000 9%);mask:linear-gradient(#0000,#000 9%)}.lead{top:4vh;left:0;right:0;transform:none}h1{font-size:min(17vw,7em)}h1 img{width:82vw}h1 em{font-size:.42em}
-  .pickbox{flex-direction:column;align-items:center}.roster{grid-template-columns:repeat(6,auto);gap:.55em .3em}.face b{font-size:.9em}.face .medal{width:min(10.6vw,5.2em);height:min(10.6vw,5.2em)}.detail{flex-direction:row;width:min(90vw,30em);text-align:left}.detail .info{align-items:flex-start;min-height:11em}.detail .medal{width:7.5em;height:7.5em}
+  .pickbox{flex-direction:column;align-items:center}.roster{grid-template-columns:repeat(7,auto);gap:.55em .3em}.face b{font-size:.9em}.face .medal{width:min(10.6vw,5.2em);height:min(10.6vw,5.2em)}.detail{flex-direction:row;width:min(90vw,30em);text-align:left}.detail .info{align-items:flex-start;min-height:11em}.detail .medal{width:7.5em;height:7.5em}
   .map{grid-template-columns:repeat(2,min(43vw,15em))}.tabs{gap:.45em}.tab{padding:.35em .7em;font-size:1.1em}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.sparks{display:none}}
 .levels{gap:.75em!important;padding-block:.6em!important;justify-content:safe center!important}
 /* Telefono in orizzontale: ritratto e testo del riquadro si affiancano, la descrizione scorre sotto */
 @media(max-height:520px) and (min-aspect-ratio:1/1){.choose .pickbox{gap:1em}.choose .detail{display:block;width:16.5em;padding:.8em .9em;text-align:left}.choose .detail .medal{float:left;width:4.4em;height:4.4em;padding:.25em;margin:0 .7em .3em 0}
   .choose .detail .info,.choose .detail .info>*{display:block}.choose .detail .info>b{font-size:1.45em;line-height:1.1}.choose .detail .info>strong{margin:.35em 0 .15em}}
-@media(max-height:520px) and (min-aspect-ratio:1/1) and (max-width:780px){.choose .roster{grid-template-columns:repeat(7,auto);gap:.25em .5em}.choose .face .medal{width:3.1em;height:3.1em}.choose .face{gap:.05em}#screen.choose{gap:.4em;padding:.3em .6em}.choose h2{font-size:1.7em}}
+@media(max-height:520px) and (min-aspect-ratio:1/1) and (max-width:780px){.choose .roster{grid-template-columns:repeat(8,auto);gap:.25em .5em}.choose .face .medal{width:3.1em;height:3.1em}.choose .face{gap:.05em}#screen.choose{gap:.4em;padding:.3em .6em}.choose h2{font-size:1.7em}}
 @media(max-height:520px) and (min-aspect-ratio:1/1){.home .lead{gap:.45em}.home h1 img{width:min(36vw,54vh)}.home nav{gap:.6em}.home .btn span{padding:.32em 1.4em .36em}.home .btn.main span{font-size:1.25em}.home .btn small{display:inline;margin-left:.5em}.home .round{width:2.9em;height:2.9em}}
 /* Eroe preferito nel menu, stella nei ritratti, titoli con sottotitolo */
 .fav{display:flex;align-items:center;gap:.7em;padding:.35em 1em .35em .4em;border-radius:3em;text-align:left;background:#0d1d48d9;box-shadow:0 0 0 .1em var(--ink),0 0 0 .22em #c9963a,0 .3em .6em #0008;transition:transform .12s}.fav:hover{transform:translateY(-.12em)}
@@ -234,3 +234,5 @@ h2 small{display:block;margin-top:.3em;font:800 .4em/1.15 var(--body);color:#fff
 @media(max-height:520px) and (min-aspect-ratio:1/1){.sk-ev{grid-auto-rows:minmax(8em,1fr)!important}.home .row{gap:.6em}}
 @media(max-aspect-ratio:1/1){.sk-top{flex-direction:column;gap:.35em}.sk-top .pager{align-self:flex-end}.sk-ev{grid-auto-rows:10em!important}}
 @media(max-aspect-ratio:1/1){.pages .roster,.pages .sk-grid{transform:none!important}}
+/* Telefono in orizzontale: 32 eroi in 3 file da 11 */
+@media(max-height:520px) and (min-aspect-ratio:1/1) and (min-width:781px){.choose .roster:not(.guests){grid-template-columns:repeat(11,auto);gap:.6em .28em}.choose .roster:not(.guests) .face .medal{width:3.3em;height:3.3em}.choose .roster:not(.guests) .face b{font-size:.8em}.choose .pickbox{gap:.8em}.choose .detail{width:16.7em}}

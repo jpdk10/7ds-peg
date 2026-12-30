@@ -168,9 +168,12 @@ P.skills={
     fly(g,b,dt){b.trail.push(b.x,b.y);if(b.trail.length>70)b.trail.splice(0,2);if(b.mad<=0)return;b.mad-=dt;let a=Math.atan2(b.vy-P.cfg.gravity*dt,b.vx);
       if((b.turn-=dt)<=0){b.turn=.14+Math.random()*.3;a+=(Math.random()<.5?-1:1)*(.6+Math.random()*1.7);if(b.y>430)a=-.4-Math.random()*2.3;P.emit('rage',b)}
       b.vx=Math.cos(a)*P.cfg.rageSpeed;b.vy=Math.sin(a)*P.cfg.rageSpeed;if(b.mad<=0){b.vx*=.6;b.vy*=.6}}},
-  // Meliodas (assalto): il cannone scorre lungo i bordi alto, sinistro e destro del campo. La pallina parte più forte e attraversa i primi 4 blocchetti
-  wings:{guide:[420,1],start(g,b){b.vx*=P.cfg.wingSpeed;b.vy*=P.cfg.wingSpeed;b.pierce=true;b.cuts=P.cfg.wingPierce},
-    hit(g,b){if(b.pierce&&--b.cuts<1)b.pierce=false},
+  // Meliodas (assalto): il cannone scorre lungo i bordi alto, sinistro e destro del campo. La pallina parte più forte e attraversa tutto,
+  // tagliando anche ai lati. In fondo le spuntano due ali nere e risale una volta; se cade di nuovo è persa
+  wings:{guide:[420,14],start(g,b){b.vx*=P.cfg.wingSpeed;b.vy*=P.cfg.wingSpeed;b.pierce=true},
+    step(g){const b=g.ball,C=P.cfg;if(b.out)return;
+      for(const e of g.elements)if(!e.dead&&!e.gone&&!e.off&&!(g.time-e.swirl<.15)&&P.physics.distance(e,b.x,b.y)<b.r+C.wingCut){e.swirl=g.time;P.emit('hit',e);if(e.hp===Infinity)continue;g.score.hit();g.damage(e,1)}
+      if(!b.back&&!g.finale&&b.vy>0&&b.y>C.floorY){b.back=b.winged=true;b.y=C.floorY;b.vy=-(C.wingLift+Math.random()*40);const l=g.elements.filter(e=>!e.dead&&g.isGoal(e)),m=l[Math.random()*l.length|0];b.vx=m?Math.max(-300,Math.min(300,m.x-b.x)):-b.vx*.5;g.idle=0;P.emit('sprout',b)}},
     rail(g,x,y){const C=P.cfg,L=C.railX,R=C.W-L,T=g.level.arena.start.y,cx=Math.max(L,Math.min(R,x)),cy=Math.max(T,Math.min(C.railLow,y));
       return[{x:cx,y:T,n:Math.PI/2},{x:L,y:cy,n:0},{x:R,y:cy,n:Math.PI}].map(p=>({...p,d:Math.hypot(p.x-x,p.y-y)})).sort((a,b)=>a.d-b.d)[0]},
     grabs(g,x,y,reach){return g.state==='aim'&&(this.rail(g,x,y).d<reach||Math.hypot(x-g.start.x,y-g.start.y)<reach*1.4)},
@@ -264,6 +267,49 @@ P.skills={
       for(const e of g.elements)if(!e.dead&&!e.gone&&!e.off){const k=Math.max(0,Math.min(l,(e.x-x)*c+(e.y-y)*n));if(P.physics.distance(e,x+c*k,y+n*k)<C.clothWidth){P.emit('hit',e);if(e.hp!==Infinity){g.score.hit();g.damage(e,2);P.emit('slice',e,r.a)}}}
       b.x+=c*l;b.y+=n*l;
       if(r.left<=0&&!g.finale){b.out=true;g.saved=true;if(!g.chaos)g.balls++;P.emit('home',b)}else if(r.left<=0){b.hold=0;b.vy=60}}},
+  // Percival: 5 fantasmini girano per tutto il campo e valgono per i 3 tiri. Chi incontra la pallina, o il più vicino quando sta per cadere,
+  // la prende, la rilancia verso un'arancione della zona centrale e sparisce. Un verde preso durante il potere ne fa arrivare altri
+  spirits:{
+    more(g,n){for(let i=0;i<n;i++){const k=g.spirits.length;g.spirits.push({bx:[130,734,432,281,583][k%5],by:[230,410,340,440,215][k%5],ax:60+Math.random()*50,ay:38+Math.random()*26,w:.55+Math.random()*.35,p:Math.random()*6.3,q:Math.random()*6.3,x:0,y:0,born:g.time})}this.roam(g)},
+    roam(g){const t=g.time;for(const s of g.spirits){if(s.grab)continue;const x=s.bx+Math.sin(t*s.w+s.p)*s.ax,y=s.by+Math.sin(t*s.w*1.37+s.q)*s.ay;s.dir=x<s.x?-1:1;s.x=Math.max(30,Math.min(P.cfg.W-30,x));s.y=y}},
+    ready(g){if(!g.spirits){g.spirits=[];this.more(g,P.cfg.spirits)}else if(g.power>g.spiritAt)this.more(g,Math.min(P.cfg.spirits,10-g.spirits.length));g.spiritAt=g.power},
+    take(g,b,s){s.grab=true;s.x0=s.x;s.y0=s.y;b.held=s;b.hold=P.cfg.spiritHold;b.vx=b.vy=0;b.y=Math.min(b.y,P.cfg.floorY);P.emit('grab',b)},
+    free(g,b){const s=b.held;if(!s)return;b.held=null;g.spirits=g.spirits.filter(o=>o!==s);g.rest=.5;const M=P.cfg.W/2,c=g.elements.filter(e=>!e.dead&&g.isGoal(e)&&Math.abs(e.x-M)<230),m=c[Math.random()*c.length|0],x=m?m.x:M+(Math.random()-.5)*260;b.vy=-(330+Math.max(0,b.y-150)*1.12);b.vx=Math.max(-330,Math.min(330,(x-b.x)*1.05));P.emit('toss',b)},
+    step(g,dt){const b=g.ball,l=g.spirits;if(!l)return;this.roam(g);g.rest=Math.max(0,g.rest-dt);
+      if(b.held){const s=b.held,k=Math.min(1,(P.cfg.spiritHold-b.hold)/.12);s.x=s.x0+(b.x-s.x0)*k;s.y=s.y0+(b.y-s.y0)*k;return}if(b.out||g.finale||!l.length)return;
+      const d=s=>Math.hypot(s.x-b.x,s.y-b.y),m=l.reduce((a,s)=>d(s)<d(a)?s:a);
+      if(d(m)<P.cfg.spiritR&&!g.rest&&b.t>.25||b.vy>0&&b.y>P.cfg.floorY-6&&Math.abs(b.x-g.bx)>52)this.take(g,b,m)},
+    over(g){g.spirits=null}},
+  // Lancelot: prima del tiro si disegna un percorso nel campo. La pallina lo raggiunge, lo segue tagliando tutto e alla fine torna libera
+  path:{
+    ready(g){if(!g.path)P.emit('hint',g.streak?'Disegna un nuovo percorso':'Disegna un percorso nel campo, poi lancia')},
+    long(l){let d=0;for(let i=1;i<l.length;i++)d+=Math.hypot(l[i].x-l[i-1].x,l[i].y-l[i-1].y);return d},
+    grabs(g,x,y){if(g.state!=='aim'||y<128||y>P.cfg.H)return false;g.draft=g.path;g.path=[];return true},
+    slide(g,x,y){const C=P.cfg,l=g.path||(g.path=[]),q={x:Math.max(14,Math.min(C.W-14,x)),y:Math.max(132,Math.min(496,y))},p=l[l.length-1];
+      if(!p){l.push(q);return}let d=Math.hypot(q.x-p.x,q.y-p.y);if(d<6)return;const left=C.pathMax-this.long(l);if(left<1)return;const k=Math.min(1,left/d);l.push({x:p.x+(q.x-p.x)*k,y:p.y+(q.y-p.y)*k});g.aim(l[0].x,l[0].y)},
+    // Un tocco senza trascinare non cambia il percorso: vale come lancio
+    release(g){if(!g.path||this.long(g.path)>=14){g.draft=null;return false}g.path=g.draft;g.draft=null;return true},
+    launch(g){const l=g.path;g.path=null;if(!l||l.length<2)return;const b=g.ball;g.route={l:[{x:b.x,y:b.y},...l],i:1,t:0};g.angle=Math.atan2(l[0].y-b.y,l[0].x-b.x);b.vx=b.vy=0;b.hold=9;P.emit('trace',b)},
+    step(g,dt){const r=g.route,b=g.ball,C=P.cfg;if(!r||r.done)return;r.t+=dt;g.idle=0;b.hold=9;let go=(r.i===1?1500:C.pathSpeed)*dt;
+      while(go>0&&r.i<r.l.length){const p=r.l[r.i],dx=p.x-b.x,dy=p.y-b.y,d=Math.hypot(dx,dy),l=Math.min(go,d);
+        if(d>.01){const c=dx/d,n=dy/d;if(r.i>1){r.a=Math.atan2(dy,dx);for(const e of g.elements)if(!e.dead&&!e.gone&&!e.off){const k=Math.max(0,Math.min(l,(e.x-b.x)*c+(e.y-b.y)*n));if(P.physics.distance(e,b.x+c*k,b.y+n*k)<C.pathWidth){P.emit('hit',e);if(e.hp!==Infinity){g.score.hit();g.damage(e,2);P.emit('slice',e,0)}}}}b.x+=c*l;b.y+=n*l}
+        go-=l;if(l>=d-.01)r.i++;else break}
+      if(r.i>=r.l.length){r.done=true;b.hold=0;b.vx=Math.cos(r.a)*430;b.vy=Math.sin(r.a)*430;b.hx=b.x;b.hy=b.y;b.t=0;P.emit('land2',b)}},
+    over(g){g.path=g.route=null}},
+  // Melascula: ogni blocchetto colpito dalla testa allunga il corpo di un pezzo. La coda segue a frusta e colpisce ciò che sfiora
+  snake:{
+    launch(g){const b=g.ball;for(let i=0;i<P.cfg.snakeStart;i++)g.tail.push({x:b.x,y:b.y,px:b.x,py:b.y,t:g.time})},
+    hit(g,b,e,alive){const T=g.tail;if(!alive||T.length>=P.cfg.snakeMax)return;const l=T[T.length-1]||b;T.push({x:l.x,y:l.y,px:l.x,py:l.y,t:g.time});P.emit('swallow',b)},
+    step(g,dt){const T=g.tail,b=g.ball,C=P.cfg;if(b.out)return;
+      for(const s of T){const vx=(s.x-s.px)*.992,vy=(s.y-s.py)*.992;s.px=s.x;s.py=s.y;s.x+=vx;s.y+=vy+C.gravity*.55*dt*dt}
+      // Ogni pezzo resta attaccato a quello davanti
+      for(let i=0;i<T.length;i++){const a=i?T[i-1]:b,s=T[i],dx=s.x-a.x,dy=s.y-a.y,d=Math.hypot(dx,dy);if(d>C.snakeGap){s.x=a.x+dx/d*C.snakeGap;s.y=a.y+dy/d*C.snakeGap}s.x=Math.max(8,Math.min(C.W-8,s.x));
+        for(const e of g.elements)if(!e.dead&&!e.gone&&!e.off&&!(g.time-e.swirl<.25)&&P.physics.distance(e,s.x,s.y)<C.snakeR){e.swirl=g.time;P.emit('hit',e);if(e.hp===Infinity)continue;g.score.hit();g.damage(e,1);P.emit('lash',s)}}}},
+  // Derieri: i primi 5 colpi di ogni tiro liberano 3 sfere scure in direzioni diverse. Ognuna sparisce al primo blocchetto che colpisce
+  swarm:{busy:g=>g.motes.length>0,
+    hit(g,b,e,alive){if(!alive||g.bursts>=P.cfg.swarmMax)return;g.bursts++;const a=Math.random()*6.3;for(let i=0;i<3;i++){const k=a+(i+Math.random()*.5)*2*Math.PI/3,v=P.cfg.swarmSpeed*(.85+Math.random()*.3);g.motes.push({x:b.x,y:b.y,vx:Math.cos(k)*v,vy:Math.sin(k)*v-60,t:0,src:e})}P.emit('swarm',b)},
+    step(g,dt){const C=P.cfg;if(!g.motes.length)return;g.idle=0;g.motes=g.motes.filter(m=>{m.t+=dt;m.vy+=C.gravity*dt;m.x+=m.vx*dt;m.y+=m.vy*dt;if(m.x<6&&m.vx<0||m.x>C.W-6&&m.vx>0)m.vx*=-1;if(m.y>C.H+10||m.t>6)return false;
+      for(const e of g.elements)if(!e.dead&&!e.gone&&!e.off&&(e!==m.src||m.t>.3)&&P.physics.distance(e,m.x,m.y)<6){P.emit('hit',e);if(e.hp!==Infinity){g.score.hit();g.damage(e,1)}P.emit('splat',m);return false}return true})}},
   // Gowther (armatura): prima di ogni tiro si possono fare 2 scambi di posto (swapCount). La logica è in choose di game.js
   swap:{ready(g){if(g.manual)g.choosing=P.cfg.swapCount}}
 };

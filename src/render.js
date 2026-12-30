@@ -1,7 +1,7 @@
 // Aspetto del tema su uno schermo 1672x941. Sfondo e cornice li mette main.js
 (()=>{
   const FONT='"Fira Sans Condensed","Arial Narrow",sans-serif',CREAM='#ffe9b0',ICE='#d3f1ff',img={};
-  for(const[n,f]of[['lit','meter-lit.png'],['cushion','cushion.webp'],['hand','dark-hand.webp'],['ball','ball.png']]){img[n]=new Image();img[n].onload=()=>P.dirty=true;img[n].src='assets/ui/'+f}
+  for(const[n,f]of[['lit','meter-lit.png'],['cushion','cushion.webp'],['hand','dark-hand.webp'],['ball','ball.png'],['spirit','fantasmino.webp']]){img[n]=new Image();img[n].onload=()=>P.dirty=true;img[n].src='assets/ui/'+f}
   // [chiaro, base, scuro]
   const PEG={normal:['#a9dcff','#2f8dff','#0a3fa8'],target:['#ffe0a8','#ff7a1a','#b83200'],purple:['#f0c8ff','#b63cff','#5a0fa0'],green:['#d2ffc0','#2fd648','#0b7a24'],
     tough:['#ffc4c4','#ec2f45','#860c22'],bonus:['#d2ffc0','#2fd648','#0b7a24'],special:['#fff6c0','#ffc928','#a86a00'],explosive:['#fff6c0','#ffc928','#a86a00'],solid:['#fff','#9fb0c0','#44525f']};
@@ -178,6 +178,7 @@
     if(id==='vision'&&g.seen&&!g.seen.no)future(x,g);
     if(id==='swap')control(x,g);
     if(id==='thunder')slumber(x,g);if(id==='jajan')hands3(x,g);if(id==='zip')edges(x,g);if(id==='ribbon'&&g.state==='flying'&&!g.ball.out)cloth(x,g);
+    if(id==='spirits')helpers(x,g);if(id==='path')lightway(x,g);if(id==='snake')serpent(x,g);if(id==='swarm')for(const m of g.motes)mote(x,m);
     if(id==='portals'&&g.gates){
       // Un filo di luce unisce i portali gemelli mentre si mira
       if(g.state==='aim')for(const i of[0,2]){const a=g.gates[i],b=g.gates[i+1];x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.setLineDash([3,11]);x.lineDashOffset=-t*30;x.lineCap='round';x.lineWidth=3;x.strokeStyle=i?'#7ce0ffb0':'#c58bffb0';x.stroke();x.setLineDash([])}
@@ -320,6 +321,10 @@
       if(P.cfg.effects)zap(x,{x:X,y:110},{x:X,y:P.cfg.H-30},1.8,'#bfe8ff',16);for(let i=0;i<n;i++){x.beginPath();x.arc(X+(X<9?13:-13),300+(i-(n-1)/2)*15,3.6,0,7);x.fillStyle='#f2fbff';x.fill();x.lineWidth=2;x.strokeStyle='#1f6fb8';x.stroke()}}}
   // Pallina durante i poteri degli eroi evento. Restituisce false se va bene quella normale
   function special(x,g,b,X,Y){if(!g.power||g.party)return false;const t=g.time;
+    if(g.skillId==='snake')return true;
+    if(g.route&&!g.route.done){glow(x,X,Y,17,'#fff','#ffeeb0','#ffc53d');return true}
+    if(g.skillId==='swarm'){for(let i=0;i<9;i++){const a=i*.698+t*2.1,r=b.r+5+4*Math.sin(t*7+i*2);x.beginPath();x.arc(X+Math.cos(a)*r*.62,Y+Math.sin(a)*r*.62-2,b.r*.72,0,7);x.fillStyle='#2a0b45b0';x.fill()}x.beginPath();x.arc(X,Y,b.r+7,0,7);x.lineWidth=2;x.strokeStyle='#b77bffb0';x.stroke();return false}
+    if(g.skillId==='wings'&&b.pierce){darkwing(x,b,X,Y,t);return true}
     if(b.jag){if(P.cfg.effects)for(const p of tail(b,X,Y,performance.now()/1000).filter((_,i)=>i%3===0)){x.globalAlpha=.16;x.beginPath();x.arc(p[0],p[1],b.r*.8,0,7);x.fillStyle='#bfe3f5';x.fill()}x.globalAlpha=1;shard(x,X,Y,b.r,b.spin||0);return true}
     if(g.dash&&g.dash.left>0){glow(x,X,Y,17,'#fff','#ffe14a','#ffb81f');return true}
     if(b.zip>0){const l=P.cfg.effects?tail(b,X,Y,performance.now()/1000):[];x.lineCap='round';x.lineJoin='round';if(l.length>3){const p=l.filter((_,i)=>i%3===0).map(q=>({x:q[0],y:q[1]}));p.push({x:X,y:Y});for(let i=1;i<p.length;i++)if(Math.abs(p[i].x-p[i-1].x)<200){x.globalAlpha=i/p.length;zap(x,p[i-1],p[i],7,'#3aa0ff90',12);zap(x,p[i-1],p[i],2.6,'#e8f8ff',10)}x.globalAlpha=1}
@@ -337,6 +342,30 @@
     // Un capo libero che sventola accanto alla pallina
     if(!r){x.beginPath();x.moveTo(b.x,b.y);const a=Math.atan2(-b.vy,-b.vx);x.quadraticCurveTo(b.x+Math.cos(a+.5)*16,b.y+Math.sin(a+.5)*16+Math.sin(t*15)*4,b.x+Math.cos(a)*30,b.y+Math.sin(a)*30+Math.sin(t*13)*7);x.lineWidth=5.6;x.strokeStyle='#1b2234';x.stroke();x.lineWidth=3.4;x.strokeStyle='#f3f1ea';x.stroke()}
     else{x.translate(b.x,b.y);x.rotate(r.a);for(const[R,o,col]of[[25,0,'#7fd8ff55'],[21,2,'#bff0ffb0'],[17,4,'#ffffff']]){x.beginPath();x.moveTo(-6,-R);x.quadraticCurveTo(R*1.1+8,0,-6,R);x.quadraticCurveTo(R*.45+o,0,-6,-R);x.closePath();x.fillStyle=col;x.fill()}}x.restore()}
+  // Percival: fantasmini che fluttuano; chi tiene la pallina la solleva
+  function helpers(x,g){const t=g.time,i=img.spirit;for(const s of g.spirits||[]){const a=Math.min(1,(t-s.born)/.4),b=Math.sin(t*5+s.p)*3;x.save();x.globalAlpha=a;glow(x,s.x,s.y+b,17,'#f6ffb0aa','#d6f05a66','#9fd02a');x.translate(s.x,s.y+b-(s.grab?9:0));x.scale((s.dir<0?-1:1)*(.6+.4*a),.6+.4*a);x.rotate(Math.sin(t*3+s.q)*.14);if(i.width){const h=46,w=h*i.width/i.height;x.drawImage(i,-w/2,-h/2,w,h)}x.restore()}}
+  // Lancelot: percorso di luce disegnato dal giocatore, con l'inizio in evidenza
+  function lightway(x,g){const r=g.route&&!g.route.done?g.route:null,l=r?r.l.slice(1):g.state==='aim'?g.path:null,t=g.time;x.lineCap='round';x.lineJoin='round';
+    if(!l||!l.length){if(g.state==='aim'){const p=t%2.4/2.4;x.globalAlpha=.75*Math.sin(p*Math.PI);x.beginPath();for(let i=0;i<=20*p;i++)x.lineTo(332+i*10,320+Math.sin(i*.5)*36);x.setLineDash([3,11]);x.lineWidth=5;x.strokeStyle='#ffe9a0';x.stroke();x.setLineDash([]);x.globalAlpha=1}return}
+    const draw=(w,c)=>{x.beginPath();l.forEach(p=>x.lineTo(p.x,p.y));if(l.length<2)x.lineTo(l[0].x+.1,l[0].y);x.lineWidth=w;x.strokeStyle=c;x.stroke()};draw(P.cfg.pathWidth*2,'#ffe27a30');draw(9,'#ffd34a90');draw(3.4,'#fffdf0');
+    x.beginPath();x.setLineDash([2,10]);x.moveTo(g.start.x,g.start.y+30);x.lineTo(l[0].x,l[0].y);x.lineWidth=3;x.strokeStyle='#ffe9a0a0';x.stroke();x.setLineDash([]);
+    star(x,l[0].x,l[0].y,4,13+2*Math.sin(t*6),4,t,'#fff');const e=l[l.length-1],q=l[l.length-2];if(q){const a=Math.atan2(e.y-q.y,e.x-q.x);x.save();x.translate(e.x,e.y);x.rotate(a);x.beginPath();x.moveTo(15,0);x.lineTo(-4,-9);x.lineTo(1,0);x.lineTo(-4,9);x.closePath();x.fillStyle='#fffdf0';x.fill();x.restore()}}
+  // Melascula: serpente di perle scure, più sottile verso la coda, con la testa che guarda dove va
+  function serpent(x,g){const b=g.ball,T=g.tail;if(g.state!=='flying'||b.out)return;const n=T.length;x.lineCap='round';x.lineJoin='round';
+    const r=i=>8*(1.12-.62*i/Math.max(6,n));if(n){x.beginPath();x.moveTo(b.x,b.y);for(const s of T)x.lineTo(s.x,s.y);x.lineWidth=13;x.strokeStyle='#160720';x.stroke()}
+    for(let i=n-1;i>=0;i--){const s=T[i],q=r(i)*Math.min(1,.4+(g.time-s.t)*4);x.beginPath();x.arc(s.x,s.y,q,0,7);const f=x.createRadialGradient(s.x-q*.3,s.y-q*.4,0,s.x,s.y,q);f.addColorStop(0,i%2?'#e07bd0':'#9a5bd8');f.addColorStop(1,i%2?'#7a2470':'#3d1766');x.fillStyle=f;x.fill();x.lineWidth=2;x.strokeStyle='#160720';x.stroke()}
+    const a=Math.atan2(b.vy,b.vx),o=.5+.5*Math.sin(g.time*14);x.save();x.translate(b.x,b.y);x.rotate(a);if(Math.cos(a)<0)x.scale(1,-1);
+    x.beginPath();x.moveTo(13,0);x.lineTo(21+o*4,0);x.lineTo(25+o*4,-3);x.moveTo(21+o*4,0);x.lineTo(25+o*4,3);x.lineWidth=1.8;x.strokeStyle='#ff5a8a';x.stroke();
+    x.beginPath();x.moveTo(-10,-8);x.quadraticCurveTo(4,-14,15,-3);x.quadraticCurveTo(17,0,15,3);x.quadraticCurveTo(4,14,-10,8);x.quadraticCurveTo(-14,0,-10,-8);x.closePath();const f=x.createLinearGradient(0,-12,0,12);f.addColorStop(0,'#c48bf0');f.addColorStop(1,'#4a1a78');x.fillStyle=f;x.fill();x.lineWidth=3.4;x.strokeStyle='#160720';x.stroke();x.lineWidth=1.3;x.strokeStyle='#fff';x.stroke();
+    for(const d of[-1,1]){x.beginPath();x.arc(4,d*5.2,3,0,7);x.fillStyle='#ffe45c';x.fill();x.beginPath();x.ellipse(4.6,d*5.2,1,2.4,0,0,7);x.fillStyle='#160720';x.fill()}x.restore()}
+  // Derieri: sfera scura con la sua scia
+  function mote(x,m){const v=Math.hypot(m.vx,m.vy)||1;x.beginPath();x.moveTo(m.x,m.y);x.lineTo(m.x-m.vx/v*17,m.y-m.vy/v*17);x.lineCap='round';x.lineWidth=7;x.strokeStyle='#5a1f9070';x.stroke();x.beginPath();x.arc(m.x,m.y,5.6,0,7);x.fillStyle='#1c0630';x.fill();x.lineWidth=2;x.strokeStyle='#d6a8ff';x.stroke()}
+  // Meliodas (assalto): lama di tenebra; dopo il salto spuntano due piccole ali nere che battono
+  function darkwing(x,b,X,Y,t){if(P.cfg.effects)for(const[i,p]of tail(b,X,Y,performance.now()/1000).entries())if(i%2===0){x.globalAlpha=.05+i*.012;x.beginPath();x.arc(p[0],p[1],b.r+5,0,7);x.fillStyle='#2a0d4a';x.fill()}x.globalAlpha=1;
+    const a=Math.atan2(b.vy,b.vx),w=b.r+P.cfg.wingCut;x.save();x.translate(X,Y);
+    if(b.winged){const f=Math.sin(t*20)*.45;for(const d of[-1,1]){x.save();x.scale(d,1);x.rotate(-.25+f);x.beginPath();x.moveTo(4,2);x.quadraticCurveTo(16,-22,40,-20);x.quadraticCurveTo(33,-12,34,-4);x.quadraticCurveTo(26,-6,24,3);x.quadraticCurveTo(16,-1,14,7);x.closePath();x.fillStyle='#12061f';x.fill();x.lineWidth=2;x.strokeStyle='#c59bff';x.stroke();x.restore()}}
+    x.rotate(a);x.beginPath();x.moveTo(-8,-w);x.quadraticCurveTo(w*1.7,0,-8,w);x.quadraticCurveTo(w*.7,0,-8,-w);x.closePath();x.fillStyle='#3b1466d0';x.fill();x.lineWidth=2;x.strokeStyle='#d2a6ff';x.stroke();x.restore();
+    x.beginPath();x.arc(X,Y,b.r+1,0,7);x.fillStyle='#160726';x.fill();x.lineWidth=2.4;x.strokeStyle='#fff';x.stroke();x.beginPath();x.arc(X,Y,b.r*.45,0,7);x.fillStyle='#b77bff';x.fill()}
   // Miniatura di un livello per la mappa
   function thumb(cv,level){
     const x=cv.getContext('2d'),k=cv.width/P.cfg.W;x.setTransform(k,0,0,k,0,-140*k);const n=Math.round(level.elements.length/((level.random||{}).target||1));

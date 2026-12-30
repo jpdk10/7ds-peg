@@ -4,7 +4,7 @@ const P = {
     sniffR:115,sniffPull:1300,sniffMax:2,pierceReach:5,chainGap:120,chainWidth:24,chainTime:.8,cushionMax:2,spearSpeed:560,spearTime:2.6,spearMax:3,portalR:35,portalPull:112,portalMax:10,portalBlast:62,daylightTime:60,daylightR:18,daylightBurn:.6,handZone:255,handMax:2,handHold:.5,
     curlRate:2.5,curlTime:1.5,cycloneR:26,detonateHits:5,detonateR:72,detonateMax:3,throwSpeed:560,throwChain:2,guideBounces:6,iceCount:10,iceTime:.7,iceR:48,
     // Zero Sign: velocità, durata e colpi della pallina fulminea; Demon Mark: durata, velocità, punti; Purge: arancioni trasformate a ogni lancio; Mind Control: scambi per tiro
-    snatchSpeed:2600,snatchTime:2,snatchMax:30,rageTime:3.2,rageSpeed:520,rageBoost:2,purgeTargets:2,railX:34,railLow:440,shardMax:60,swapCount:2,bladeCuts:5,wingSpeed:1.35,wingPierce:4,
+    snatchSpeed:2600,snatchTime:2,snatchMax:30,rageTime:3.2,rageSpeed:520,rageBoost:2,purgeTargets:2,railX:34,railLow:440,shardMax:60,swapCount:2,bladeCuts:5,wingSpeed:1.35,
     // Vision: tiri provati al massimo, attesa minima e massima in secondi
     visionTries:110,visionMin:1.3,visionMax:2.4,
     // Infinity Chaos: durata, blocchetti in campo, arancioni, verdi e altri speciali; ogni quanto ne nasce uno; attesa per un nuovo verde; cambio di mappa;
@@ -17,6 +17,9 @@ const P = {
     napTime:.95,dashSpeed:3400,dashWidth:17,fangR:10.5,fangTwist:.62,fangTime:6,rockR:16,rockBlast:66,auraSpeed:720,auraR:74,zipTime:4.2,zipSpeed:780,zipMax:6,zipR:13,
     // Ichigo: secondi prima che la benda tiri, velocità e larghezza del ritorno
     clothTime:6,clothSpeed:950,clothWidth:15,
+    // Percival: fantasmini, raggio di presa e secondi in mano. Lancelot: lunghezza, velocità e larghezza del percorso.
+    // Melascula: pezzi del corpo, distanza e raggio. Derieri: colpi che liberano le sfere scure. Meliodas (assalto): taglio delle ali e salto
+    spirits:5,spiritR:27,spiritHold:.36,pathMax:210,pathSpeed:560,pathWidth:12,snakeStart:3,snakeMax:12,snakeGap:15,snakeR:9.5,swarmMax:5,swarmSpeed:390,wingCut:9,wingLift:800,
     // Quanto il cannone può puntare sopra l'orizzontale (25°): sotto i 20° le sfere in alto ai lati diventano imprendibili, si controlla con reach.js
     aimUp:.44,
     // Boss: secondi fra una pallina avanzata e l'altra nel colpo finale

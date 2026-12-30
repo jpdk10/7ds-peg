@@ -4,7 +4,7 @@ P.Game=class{
     this.skill=P.skills[skill];this.skillId=skill;this.clock=0;
     this.level=level;this.start={...level.arena.start};this.normal=Math.PI/2;this.balls=level.balls;this.score=P.createScore();
     this.chaos=!!level.chaos;this.seek=null;this.rev=0;
-    this.elements=this.chaos?[]:level.elements.map(P.createElement);this.state='aim';this.time=this.world=0;this.calm=false;this.ghosts=[];this.seen=this.trade=this.picked=null;this.choosing=0;this.angle=Math.PI/2;
+    this.elements=this.chaos?[]:level.elements.map(P.createElement);this.state='aim';this.time=this.world=0;this.calm=false;this.ghosts=[];this.seen=this.trade=this.picked=this.spirits=this.path=null;this.choosing=0;this.angle=Math.PI/2;
     // Tipi sparsi a caso: ogni partita è diversa
     for(const type in level.random||{})for(let i=0;i<level.random[type];i++)this.paint(this.pick(),type);
     this.ball={x:0,y:0,vx:0,vy:0,r:P.cfg.ballR};this.flying=[];this.target={x:P.cfg.W/2,y:0};this.clearSkill();
@@ -24,8 +24,8 @@ P.Game=class{
     else if(v.t>2.3){this.state=v.won?'won':'lost';P.emit(v.won?'win':'lose',this)}
   }
   // Dati della pallina all'inizio di ogni tiro
-  fresh(b){b.r=P.cfg.ballR;b.heavy=1;b.slow=b.t=b.hold=b.air=0;b.out=b.pierce=b.wall=b.free=b.copy=b.fire=b.blade=false;b.top=b.fast=b.mad=0;b.trail=null;b.wraps=b.zip=0;b.zapped=b.nap=b.jag=b.back=b.punch=false;b.mode='';b.hx=b.x;b.hy=b.y;b.px=b.x;b.py=b.y;if(this.power&&this.skill.start)this.skill.start(this,b)}
-  clearSkill(){this.hands=null;this.thrown=[];this.charges=[];this.bolt=null;this.pillow=null;this.caught=0;this.guard=0;this.guarding=false;this.used=false;this.lance=this.sun=null;this.frozen=0;this.wave=this.cell=this.dash=this.aura=this.reel=null}
+  fresh(b){b.r=P.cfg.ballR;b.heavy=1;b.slow=b.t=b.hold=b.air=0;b.out=b.pierce=b.wall=b.free=b.copy=b.fire=b.blade=false;b.top=b.fast=b.mad=0;b.trail=null;b.wraps=b.zip=0;b.zapped=b.nap=b.jag=b.back=b.punch=b.winged=false;b.held=null;b.mode='';b.hx=b.x;b.hy=b.y;b.px=b.x;b.py=b.y;if(this.power&&this.skill.start)this.skill.start(this,b)}
+  clearSkill(){this.hands=null;this.thrown=[];this.charges=[];this.bolt=null;this.pillow=null;this.caught=0;this.guard=0;this.guarding=false;this.used=false;this.lance=this.sun=null;this.frozen=0;this.wave=this.cell=this.dash=this.aura=this.reel=this.route=null;this.tail=[];this.motes=[];this.bursts=this.rest=0}
   pick(){const l=this.elements.filter(e=>e.type==='normal'&&!e.dead);return l[Math.random()*l.length|0]}
   paint(e,type){if(!e)return;const t=P.types[type];e.type=type;e.color=t.color;e.score=t.score;e.hp=t.hp}
   // Una sola sfera viola: a ogni tiro si sposta su una sfera blu a caso
@@ -103,9 +103,9 @@ P.Game=class{
   }
   // Grande festa del regno: le palline ancora in volo cadono nei calici. Se non ce ne sono, ne parte una d'onore
   startParty(){
-    if(this.party)return;this.party={end:0,cups:[],total:0};this.lance=this.sun=this.bolt=this.pillow=this.hands=null;this.charges=[];this.cell=this.dash=this.aura=this.reel=null;this.dropShards();if(this.skill.over)this.skill.over(this);this.thrown=[];this.frozen=0;this.guard=0;this.flight=this.idle=0;
+    if(this.party)return;this.party={end:0,cups:[],total:0};this.lance=this.sun=this.bolt=this.pillow=this.hands=null;this.charges=[];this.cell=this.dash=this.aura=this.reel=this.route=null;this.tail=[];this.motes=[];this.dropShards();if(this.skill.over)this.skill.over(this);this.thrown=[];this.frozen=0;this.guard=0;this.flight=this.idle=0;
     if(this.flying.every(b=>b.out)){const b=this.ball,a=this.angle;this.angle=.5+Math.random()*2.14;this.reset(b);this.angle=a;b.out=false;b.copy=false;b.px=b.x;b.py=b.y;b.t=b.air=b.slow=0;this.flying=[b]}
-    for(const b of this.flying){b.r=P.cfg.ballR;b.heavy=1;b.pierce=b.blade=b.nap=b.jag=false;b.mode='';b.hold=b.top=b.fast=b.mad=b.wraps=b.zip=0}P.emit('party',this)}
+    for(const b of this.flying){b.r=P.cfg.ballR;b.heavy=1;b.pierce=b.blade=b.nap=b.jag=b.winged=false;b.held=null;b.mode='';b.hold=b.top=b.fast=b.mad=b.wraps=b.zip=0}P.emit('party',this)}
   allClear(){return this.elements.every(e=>e.dead||e.hp===Infinity)}
   // Arena svuotata del tutto: ogni calice vale quanto quello centrale
   cupValue(i){return(this.allClear()?Math.max(...P.cfg.cups):P.cfg.cups[i])*(this.chaos?P.cfg.chaosCups:1)}
