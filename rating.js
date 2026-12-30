@@ -1,7 +1,7 @@
 // Misura la forza degli eroi: lo stesso giocatore simulato gioca livelli, boss e Infinity Chaos con ognuno.
 // Uso: node rating.js giri [eroi separati da virgola] [file di uscita]. Le stelle in src/characters.js nascono da qui
 const fs=require('fs'),vm=require('vm');process.chdir(__dirname);
-const files=[...fs.readFileSync('index.html','utf8').matchAll(/script src="([^"]+)"/g)].map(m=>m[1]).filter(f=>/levels|config|physics|elements|shapes|skills|scoring|chaos|game/.test(f));
+const files=[...fs.readFileSync('index.html','utf8').matchAll(/script src="([^"]+)"/g)].map(m=>m[1]).filter(f=>/levels|config|physics|elements|shapes|skills|scoring|events|chaos|game/.test(f));
 // Dentro una funzione i nomi sono locali: le simulazioni vanno molto più veloci
 vm.runInNewContext('((Math,Set,Map,Number,Array,Object,Error,Date)=>{'+files.map(f=>fs.readFileSync(f,'utf8')).join('\n')+`
 P.cfg.visionTries=40;Object.assign(P.cfg,CFG);P.skills.nessuno={};
@@ -37,7 +37,7 @@ function play(l,s){
 const R=LOAD||{},ids=ONLY.length?ONLY:['nessuno',...Object.keys(P.skills).filter(k=>k!=='nessuno')];
 for(let r=0;r<ROUNDS;r++)for(const s of ids){
   const o=R[s]=R[s]||{n:0,win:0,val:0,pts:0,bn:0,bwin:0,bval:0,cn:0,clog:0,cpts:0};
-  for(const l of P.levels){
+  for(const l of P.levels.filter(l=>!l.event)){
     const g=play(l,s),w=g.state==='won',st=g.score.stats;
     if(l.boss){for(let k=0;k<4;k++){const q=k?play(l,s):g,x=q.state==='won';o.bn++;o.bwin+=x;o.bval+=x?1+Math.min(1,(st.left||0)/10):.5*(1-q.remaining()/q.total)+.5*Math.min(1,q.score.total/l.boss.hp)}}
     else{o.n++;o.win+=w;o.val+=w?1+(st.left||0)/l.balls:1-g.remaining()/g.total;o.pts+=g.score.total}}

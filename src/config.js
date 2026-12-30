@@ -22,7 +22,7 @@ const P = {
     cups:[1000,2500,5000,10000,5000,2500,1000],cupEdges:[0,150,278,384,480,586,714,864],ballPrize:1000,floorY:505,wallBounce:.82,friction:.995,comboStep:5,sound:true,effects:true,fast:false},
   levels:[], handlers:{},
   // Fasi da 12 livelli: il 13 è il primo della fase 2, quindi 2-1
-  phase:l=>l.boss?l.boss.phase:l.chaos?l.sky:Math.floor((l.number-1)/12)+1,stage:l=>l.boss?'Boss':(l.number-1)%12+1,tag:l=>P.phase(l)+'-'+P.stage(l),
+  phase:l=>l.event?l.event:l.boss?l.boss.phase:l.chaos?l.sky:Math.floor((l.number-1)/12)+1,stage:l=>l.boss?'Boss':l.event?l.stage:(l.number-1)%12+1,tag:l=>l.event?P.stage(l)+'':P.phase(l)+'-'+P.stage(l),
   on(n,f){(this.handlers[n]||(this.handlers[n]=[])).push(f)},
   emit(n,a,b){if(this.mute)return;const l=this.handlers[n];if(l)for(let i=0;i<l.length;i++)l[i](a,b)}
 };

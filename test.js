@@ -1,6 +1,6 @@
 // Prove senza grafica: sovrapposizioni nei livelli, poteri e partite con tiri casuali. Uso: node test.js [partite]
 const fs=require('fs'),vm=require('vm'),N=+process.argv[2]||10;
-const files=[...fs.readFileSync(__dirname+'/index.html','utf8').matchAll(/script src="([^"]+)"/g)].map(m=>m[1]).filter(f=>/levels|config|physics|elements|shapes|skills|scoring|chaos|game/.test(f));
+const files=[...fs.readFileSync(__dirname+'/index.html','utf8').matchAll(/script src="([^"]+)"/g)].map(m=>m[1]).filter(f=>/levels|config|physics|elements|shapes|skills|scoring|events|chaos|game/.test(f));
 // Ogni valore usato nel codice deve esistere in config.js
 const src=fs.readdirSync(__dirname+'/src').map(f=>fs.readFileSync(__dirname+'/src/'+f,'utf8')),cfg=src.find(s=>s.includes('const P = {'));
 const miss=[...new Set(src.flatMap(s=>[...s.matchAll(/P\.cfg\.(\w+)/g)].map(m=>m[1])))].filter(k=>!new RegExp('\\b'+k+':').test(cfg));
@@ -24,6 +24,10 @@ for(const l of[...P.levels.filter(l=>l.number%4===0||l.boss),...[1,2,3].map(()=>
   const s=g.seen,d=g.score.stats.destroyed,c=g.score.total;if(g.state!=='vision'||!s.hits.length)throw new Error('visione vuota, livello '+l.number);g.confirm();while(g.state==='flying'&&!g.finale&&!g.party&&!g.flying.every(b=>b.out))g.update(P.cfg.step);
   if(g.score.stats.destroyed-d!==s.hits.length||g.score.total-c!==s.score)throw new Error('visione sbagliata, livello '+l.number)}
 P.cfg.visionTries=90;
+// Tanjiro: blu brucia blu, arancione brucia arancione, viola brucia blu o arancione; l'ultima arancione e i verdi non spariscono mai da soli
+for(const l of P.levels)for(let k=0;k<4;k++){const g=new P.Game(l,'kagura');g.power=3;g.angle=.3+Math.random()*2.5;const tw=P.skills.kagura.twin;
+  P.skills.kagura.twin=(q,t)=>{const r=q.remaining(),e=tw.call(P.skills.kagura,q,t);if(e){const goal=e.type==='target';if(e.dead||!goal&&e.type!=='normal'||goal&&r<2||t==='target'&&!goal||(t==='normal'||t==='special')&&goal)throw new Error('kagura: '+t+' brucia '+e.type)}return e};
+  try{g.launch();let c=0;while(g.state==='flying'&&!g.finale&&++c<8000)g.update(P.cfg.step)}finally{P.skills.kagura.twin=tw}}
 // Infinity Chaos: mappe con abbastanza posti e partita che finisce da sola
 for(let i=0;i<60;i++)if(P.chaos.layout().length<60)throw new Error('mappa troppo vuota');
 {const g=new P.Game(P.chaos.level(),'counter');let c=0;while(g.state!=='won'){if(g.state==='aim'){g.angle=.3+Math.random()*2.5;g.launch()}g.update(P.cfg.step);if(++c>120*400)throw new Error('Infinity Chaos non finisce')}if(!g.party||g.party.cups.length<1)throw new Error('manca la festa finale')}

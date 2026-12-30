@@ -201,6 +201,13 @@ P.skills={
       const a=Math.atan2(b.vy,b.vx)+Math.PI/2,k=e.r+9;return[-1,1].map(i=>({x:Math.max(12,Math.min(P.cfg.W-12,e.x+Math.cos(a)*k*i)),y:Math.min(498,e.y+Math.sin(a)*k*i),r:9,half:a+(i<0?Math.PI:0),from:{x:e.x,y:e.y}})).filter(p=>!g.elements.some(o=>o!==e&&!o.gone&&!o.off&&P.physics.distance(o,p.x,p.y)<9))}},
   // Bartra: prima di ogni tiro cerca il lancio migliore e lo propone. La logica è in think, foretell, worth, confirm e refuse di game.js
   vision:{ready(g){if(g.manual&&g.state==='aim'){g.seek={t:0,i:0,best:null,last:null,v:0};g.state='seek';P.emit('seek',g)}}},
+  // Tanjiro: la lama di fuoco taglia ciò che colpisce, che brucia e svanisce in fumo; nello stesso istante brucia un altro blocchetto a caso.
+  // Blu con blu, arancione con arancione, viola con blu o arancione, il resto con un blu. Verdi, viola e ferri non bruciano mai da soli, e nemmeno l'ultima arancione
+  kagura:{
+    twin(g,type){const goal=t=>g.level.objective.clear.includes(t),l=t=>g.elements.filter(e=>!e.dead&&!e.gone&&!e.off&&e.type===t),T=g.remaining()>1?l('target'):[],N=l('normal');
+      const p=goal(type)?T:type==='purple'&&T.length&&(Math.random()<.5||!N.length)?T:N;return p[Math.random()*p.length|0]},
+    burn(g,e,a,far){e.gone=true;P.dirty=true;P.emit('burn',e,a,far)},
+    hit(g,b,e,alive){if(!alive||!e.dead||e.gone||e.type==='shard')return;const t=this.twin(g,e.type);this.burn(g,e,Math.atan2(b.vy,b.vx)+.6,false);if(t){g.damage(t,9);this.burn(g,t,Math.random()*3,true)}}},
   // Gowther (armatura): prima di ogni tiro si possono fare 2 scambi di posto (swapCount). La logica è in choose di game.js
   swap:{ready(g){if(g.manual)g.choosing=P.cfg.swapCount}}
 };

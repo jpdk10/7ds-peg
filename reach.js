@@ -1,7 +1,7 @@
 // Controlla che ogni blocchetto si possa colpire dal cannone anche se è rimasto da solo (restano in campo solo i ferri, che non si distruggono).
 // Uso: node reach.js [gradi sopra l'orizzontale]. Senza numero usa il limite vero del gioco (aimUp in config.js)
 const fs=require('fs'),vm=require('vm');process.chdir(__dirname);
-const files=[...fs.readFileSync('index.html','utf8').matchAll(/script src="([^"]+)"/g)].map(m=>m[1]).filter(f=>/levels|config|physics|elements|shapes|skills|scoring|chaos|game/.test(f));
+const files=[...fs.readFileSync('index.html','utf8').matchAll(/script src="([^"]+)"/g)].map(m=>m[1]).filter(f=>/levels|config|physics|elements|shapes|skills|scoring|events|chaos|game/.test(f));
 vm.runInNewContext('((Math,Set,Map,Number,Array,Object)=>{'+files.map(f=>fs.readFileSync(f,'utf8')).join('\n')+`
 const C=P.cfg,up=ARG===undefined?C.aimUp:ARG*Math.PI/180,S=C.step;
 // Tutti i blocchetti toccati prima del fondo, tirando con angolo a al tempo w del mondo. I bersagli non deviano la pallina: conta il primo contatto

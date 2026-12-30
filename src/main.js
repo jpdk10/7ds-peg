@@ -17,15 +17,17 @@
       Promise.resolve(f).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}}
   function play(i,k){
     if(k)hero=P.characters.find(h=>h.id===k);index=i;game=new P.Game(i<0?P.chaos.level():P.levels[i],hero.skill);game.manual=true;backdrop(game.level);game.record=game.chaos?(v=>v?{score:v,hero:hero.id}:null)(P.records.chaos()[hero.id]):P.records.get(game.level.number);
-    P.dirty=true;paused=ended=false;acc=0;fin=null;z=1;bannerT=0;look();P.fx.pool.forEach(p=>p.life=0);P.fx.rings.length=0;P.ui.hide();landscape();
+    P.dirty=true;paused=ended=false;acc=0;fin=null;z=1;bannerT=0;look();P.fx.pool.forEach(p=>p.life=0);P.fx.rings.length=P.fx.burns.length=0;P.ui.hide();landscape();
     if(game.chaos){soon();say('Infinity Chaos<small>3 minuti per fare più punti che puoi<br>Il tempo parte al primo lancio</small>','two',3)}
     if(game.level.wind)P.fx.text(C.W/2,175,'Attento al vento!',2.6);
+    if(game.level.event&&!game.boss)say(game.level.name+'<small>Stage '+game.level.stage+' · '+game.level.level+'</small>','mid',2);
     if(game.boss)say(game.boss.name+'<small>Prendi tutte le arancioni<br>e azzera la sua vita</small>','two',3.4);
     if(touch&&!hinted){hinted=true;try{localStorage.setItem('sds-peg-hint','1')}catch(e){}P.fx.text(C.W/2,330,'Trascina per mirare, poi tocca Lancia',5)}}
   function act(a){
     P.audio.unlock();const[n,v,k]=a.split(':');
     if(n==='play')play(+v,k);else if(n==='chars')P.ui.chars(+v,k||P.favorite.get().id);else if(n==='pick')P.ui.pick(v==='fav'?v:+v,k);else if(n==='retry')play(index);
     else if(n==='levels')P.ui.select(v===undefined?P.phase(P.levels[Math.max(0,P.records.next())]):+v);
+    else if(n==='events'){game=null;P.ui.events()}else if(n==='event'){game=null;P.ui.event(v)}else if(n==='page')P.ui.page(+v);
     else if(n==='fav')P.ui.chars('fav',P.favorite.get().id);
     else if(n==='setfav'){P.favorite.set(v);P.ui.menu()}
     else if(n==='wipe')P.ui.wipe();
@@ -57,6 +59,11 @@
   // Il bordo bianco che segue la tastiera compare solo se la si usa davvero
   document.addEventListener('keydown',e=>{if(e.key==='Tab'||e.key.startsWith('Arrow'))body.classList.add('keys')});
   document.addEventListener('pointerdown',()=>body.classList.remove('keys'),true);
+  // Scelta dell'eroe: si cambia pagina scorrendo col dito o con le frecce
+  const pages=()=>{const p=document.querySelector('#screen:not([hidden]) .pages');return p&&+p.dataset.page};let sx=0,sy=0;
+  document.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  document.addEventListener('touchend',e=>{const p=pages(),q=e.changedTouches[0],dx=q.clientX-sx;if(p&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(q.clientY-sy)*1.5)P.ui.page(dx<0?2:1)},{passive:true});
+  document.addEventListener('keydown',e=>{if(pages()&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))P.ui.page(e.key==='ArrowRight'?2:1)});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)act('pause')});
   function point(e){const r=hud.getBoundingClientRect();
     if(turned())return[(e.clientY-r.top)*1672/r.height,(r.right-e.clientX)*941/r.width];
@@ -94,7 +101,7 @@
   function load(n,f){const i=new Image();still[n]={i,c:null};i.onload=()=>{still[n].c=null;P.dirty=true};i.src='assets/ui/'+f}
   load('frame','frame.webp');
   // Il cielo di ogni fase si carica la prima volta che serve; se ne tiene pronto uno solo alla volta
-  let sky='';function backdrop(l){const p=P.phase(l),n='bg'+p;if(!still[n])load(n,SKY[p]||SKY[1]);if(sky&&sky!==n&&still[sky])still[sky].c=null;sky=n}
+  let sky='';function backdrop(l){const p=l.event?l.sky:P.phase(l),n='bg'+p;if(!still[n])load(n,l.event?'../eventi/'+l.sky+'.webp':SKY[p]||SKY[1]);if(sky&&sky!==n&&still[sky])still[sky].c=null;sky=n}
   function paint(k,n){const o=still[n];if(!o.i.width)return;
     if(!o.c||o.c.width!==hud.width){o.c=document.createElement('canvas');o.c.width=hud.width;o.c.height=hud.height;const x=o.c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(o.i,0,0,hud.width,hud.height)}
     k.drawImage(o.c,0,0,1672,941)}
@@ -121,7 +128,7 @@
     if(cup)P.theme.feast(c,g,cup);P.theme.skill(c,g);P.theme.extras(c,g);
     if(g.state==='aim'&&!g.choosing||g.frozen)trajectory();
     for(const b of g.flying)if(!b.out&&!b.fast&&!b.blade){if(b.copy)c.globalAlpha=.75;P.theme.ball(c,b.px+(b.x-b.px)*f,b.py+(b.y-b.py)*f,b.r,g.power&&!g.party?hero.color:'',b.fire&&!g.party,g.time);c.globalAlpha=1}
-    c.restore();P.theme.cannon(c,g);c.save();field(c);P.fx.draw(c);if(g.state==='coin')P.theme.coin(c,g);c.restore();
+    c.restore();P.theme.cannon(c,g);c.save();field(c);P.theme.burns(c);P.fx.draw(c);if(g.state==='coin')P.theme.coin(c,g);c.restore();
   }
   // Zoom e rallentatore: quando la pallina sta per prendere l'ultima arancione, e poi nel finale
   const stage=P.ui.$('stage'),banner=P.ui.$('banner');let fin=null,z=1,zx=0,zy=0,bannerT=0,rain=0;
@@ -147,7 +154,7 @@
     const e=g.party||fin&&fin.t>2.4?null:g.finale||near(g);
     if((bannerT-=dt)<=0)banner.hidden=true;
     if(g.boss){g.flash=Math.max(0,(g.flash||0)-dt*2.6);const hp=g.bossHp();
-      if(g.seen===undefined)g.seen=hp;if(g.seen-hp>=400)g.flash=1;if(g.seen&&!hp&&g.remaining()&&g.state==='flying'){g.flash=1;P.fx.text(C.W/2,175,'Vita a zero! Ora finisci le arancioni',2.6)}g.seen=hp}
+      if(g.hpSeen===undefined)g.hpSeen=hp;if(g.hpSeen-hp>=400)g.flash=1;if(g.hpSeen&&!hp&&g.remaining()&&g.state==='flying'){g.flash=1;P.fx.text(C.W/2,175,'Vita a zero! Ora finisci le arancioni',2.6)}g.hpSeen=hp}
     if(g.finale&&!g.party&&!fin&&g.state==='flying')fin={t:0,n:0,s:0};
     if(fin){fin.t+=dt;
       if(fin.s===0&&fin.t>.7){fin.s=1;P.fx.rings.length=0;g.boss?say('Arancioni finite!','two',1.9):say('Hai vinto!','',1.9)}

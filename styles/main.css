@@ -35,7 +35,7 @@ main{overflow:hidden}main>*,#stage>*{position:absolute;inset:0;width:100%;height
 #screen{position:fixed;inset:0;font-size:clamp(13px,2.15vmin,25px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6em;padding:1.5em;overflow:auto;text-align:center}
 #screen[hidden]{display:none}
 .scene{background:linear-gradient(#0b163600 40%,#0b1636d9),url(../assets/ui/menu-bg.webp) center/cover var(--night)}
-.choose.scene,.levels.scene{background:linear-gradient(#0b1636b0,#0b1636d9),url(../assets/ui/menu-bg.webp) center/cover var(--night)}
+.choose.scene,.levels.scene,.events.scene{background:linear-gradient(#0b1636b0,#0b1636d9),url(../assets/ui/menu-bg.webp) center/cover var(--night)}
 .over{background:#060c20c7}
 .row{display:flex;gap:1em;align-items:center;justify-content:center;flex-wrap:wrap}
 h1,h2{margin:0;font-family:var(--title);font-weight:800;line-height:.86;color:#ffd668;text-shadow:0 .035em 0 #a8661a,0 .07em 0 var(--ink),0 .12em .2em #000a}
@@ -158,3 +158,33 @@ h2 small{display:block;margin-top:.3em;font:800 .4em/1.15 var(--body);color:#fff
 @media(max-height:520px) and (min-aspect-ratio:1/1) and (max-width:780px){.choose .chaos-head h2{font-size:1.6em}.choose .detail .info>.pt{margin-top:.2em}}
 .chaos-head+.pickbox .detail{padding-block:.85em}.chaos-head+.pickbox .info .modes{margin-top:.45em}.chaos-head+.pickbox .info .pt{margin-top:.45em}
 @media(max-aspect-ratio:1/1){.choose .chaos-head+.pickbox{gap:.8em}.choose .chaos-head+.pickbox .roster{gap:.35em .25em}}
+/* Scelta dell'eroe a pagine: gli eroi del gioco e gli ospiti degli eventi */
+.pages{display:grid;align-content:center;position:relative}.pages .roster{grid-area:2/1;transition:opacity .22s,transform .22s,visibility .22s}
+.pager{grid-area:1/1;display:flex;align-items:center;justify-content:flex-end;gap:.5em;margin-bottom:.35em;color:#d3e4ff}.pager span b{margin-left:.35em;color:#ffd668}
+.pager button{width:2.1em;height:2.1em;border-radius:50%;font-size:1.05em;line-height:1;color:#fff;background:linear-gradient(#3566c9,#0f2a6b);box-shadow:0 0 0 .12em var(--ink),0 0 0 .26em #e0a83c}.pager button:disabled{filter:grayscale(1);opacity:.4}
+.pages[data-page="1"] .guests{visibility:hidden;opacity:0;transform:translateX(2.5em)}.pages[data-page="2"] .roster:not(.guests){visibility:hidden;opacity:0;transform:translateX(-2.5em)}
+.pages .guests{display:flex;flex-wrap:wrap;align-content:center;align-items:flex-start;justify-content:center;gap:1.6em 1.8em}.guests .face .medal{width:7.4em;height:7.4em;padding:.4em}.guests .face b{font-size:1.3em}
+/* Cornice degli eroi evento: fuoco al posto dell'oro */
+.medal.ev{background:conic-gradient(from 20deg,#ffe45c,#ff7a1f,#8f1420,#ff5a1f,#ffd23d,#b3202f,#ff8a1f,#ffe45c);box-shadow:0 0 0 .16em var(--ink),0 0 1em #ff5a1f99,0 .3em .8em #0009}
+.face[aria-pressed=true] .medal.ev{box-shadow:0 0 0 .16em var(--ink),0 0 0 .36em #ffe9b0,0 0 1.8em .6em #ff6a1f}
+.soon .medal{filter:grayscale(.75) brightness(.72)}.soon .medal>span{display:grid;place-items:center;font:800 3.2em/1 var(--title);color:#ffd668}.face.soon{cursor:default}.face.soon:hover{transform:none}.face.soon b{color:#9fb4dc;font-size:1.05em}
+/* Eventi: menu, banner verticali, pagina dell'evento */
+.btn.event span{background:linear-gradient(#ff9a3d,#d9451f 50%,#8f1f14);box-shadow:inset 0 0 0 .1em var(--ink),inset 0 .25em .3em #ffe0a066;text-shadow:0 .1em 0 #4a0f08}
+.banners{display:flex;gap:1.5em;max-width:100%;padding:.8em 1em;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}.banners::-webkit-scrollbar{display:none}
+.banner{position:relative;flex:none;width:19.5em;aspect-ratio:2/3;border-radius:1.3em;overflow:hidden;scroll-snap-align:center;color:#fff;background:#1a0a10;box-shadow:0 0 0 .13em var(--ink),0 0 0 .42em #e0a83c,0 0 0 .55em var(--ink),0 0 2em .3em var(--c,#0000);transition:transform .18s}
+button.banner:hover{transform:translateY(-.4em) scale(1.02)}.banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.banner>span{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:.25em;padding:1em 1em 1.3em}
+.banner small{position:absolute;z-index:1;left:50%;top:.9em;transform:translateX(-50%);white-space:nowrap;padding:.2em .9em .25em;border-radius:1em;font-size:.95em;background:#b3202f}.banner b{font:800 3.1em/.9 var(--title);color:#ffd668;text-shadow:0 .05em 0 #a8661a,0 .09em 0 var(--ink),0 0 .4em #000}.banner i{font-style:normal;font-size:1.1em}.banner em{font-style:normal;color:#ffcf8a}.banner .tick{stroke:#8dffa8}
+.banner.soon{background:repeating-linear-gradient(135deg,#132655,#132655 1em,#0f1f48 1em,#0f1f48 2em);box-shadow:0 0 0 .13em var(--ink),0 0 0 .42em #5d6a8f,0 0 0 .55em var(--ink)}.banner.soon>span{top:0;justify-content:center;color:#9fb4dc}.banner.soon b{font-size:7em;color:#5d74ad;text-shadow:0 .04em 0 var(--ink)}
+.event-page.scene{background:linear-gradient(#0a0618a8,#0a0618d9),var(--art) center/cover #14071f}.map.trio{grid-template-columns:repeat(3,17em);gap:.9em 1.2em}.event-page{gap:1.1em!important}
+.event-page .rec{display:flex;align-items:center;justify-content:center;gap:.5em}.rec u{padding:.12em .7em .16em;border-radius:1em;text-decoration:none;color:#fff}.rec .d1{background:#1f8a45}.rec .d2{background:#c26a10}.rec .d3{background:#b3202f}
+.event-page .node span{white-space:normal;line-height:1.1;min-height:2.6em}.event-page .node .rec{color:#4a2606}.event-page .node.foe{--foe:#8f1430 45%,#1a0612;--den:#12040c 25%,#a01d3010 62%,#12040c;min-height:5em}.event-page .node.foe span{min-height:0}
+.done{margin:0;padding:.35em 1em;border-radius:2em;color:#8dffa8;background:#0b2a1a;box-shadow:inset 0 0 0 .1em #4fd67f}.done .tick{stroke:#8dffa8}
+.guest{display:flex;align-items:center;gap:.8em;margin:0;text-align:left;color:#ffcf8a}.guest .medal{width:4.6em;height:4.6em;padding:.28em}.guest small,.guest b{display:block}.guest small{color:#d3c4e8}.guest b{font-size:1.4em;line-height:1.1;color:#fff}
+@media(max-height:520px) and (min-aspect-ratio:1/1){.pager{margin-bottom:.1em;font-size:.9em}.pager button{width:1.8em;height:1.8em}.guests .face .medal{width:5.6em!important;height:5.6em!important}.home nav{gap:.45em}.home .fav{padding-block:.2em}.banner{width:15.5em}.banner b{font-size:2.4em}.banners{padding:.6em}.events h2 small{display:inline;margin-left:.6em}.event-page{gap:.5em!important}.map.trio{grid-template-columns:repeat(3,14.5em)}.event-page .node canvas{aspect-ratio:384/130}.guest{display:none}.event-page .node.foe{min-height:3.4em}}
+@media(max-aspect-ratio:1/1){.pager{margin-bottom:.1em}.pager button{width:1.9em;height:1.9em}.guests .face .medal{width:min(19vw,7em)!important;height:min(19vw,7em)!important}.pages .guests{gap:1.2em}.map.trio{grid-template-columns:min(88vw,24em)}.event-page .node canvas{aspect-ratio:384/110}.events{justify-content:safe center}.banner{width:min(66vw,19.5em)}.banners{padding-inline:17vw;width:100vw}}
+@media(min-height:521px) and (min-aspect-ratio:1/1){#screen.choose{gap:.7em;padding-block:.8em}.choose .detail{padding-block:1em}}
+.event-page .node.foe .rec{color:#ffe9b0}
+@media(min-height:521px) and (min-aspect-ratio:1/1){#screen.choose{gap:.55em;padding-block:.55em}}
+@media(max-height:520px) and (min-aspect-ratio:1/1) and (max-width:780px){#screen.choose{gap:.15em!important;padding-block:.15em!important}.pager{margin-bottom:0}.pager button{width:1.5em;height:1.5em}.choose .roster{gap:.1em .5em!important}}
+@media(max-aspect-ratio:1/1){#screen.choose{gap:.45em;padding-block:.5em}.pager{margin-bottom:0}.pager button{width:1.7em;height:1.7em}.choose .roster:not(.guests){row-gap:.3em}}
+@media(max-height:520px) and (min-aspect-ratio:1/1) and (max-width:780px){.choose .roster:not(.guests) .face .medal{width:2.75em;height:2.75em}.choose .roster:not(.guests){gap:.3em .5em!important}.choose .roster .face b{font-size:.85em}.sum{font-size:.75em}}

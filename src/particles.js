@@ -5,7 +5,9 @@ P.fx={pool:Array.from({length:240},()=>({life:0})),next:0,
   text(x,y,t,life){if(!P.cfg.effects)return;const p=this.pool[this.next++%240];p.x=x;p.y=y;p.vx=0;p.vy=-40;p.life=life||.8;p.color='#fff';p.text=t},
   confetti(){const p=this.pool[this.next++%240];p.x=Math.random()*P.cfg.W;p.y=40;p.vx=(Math.random()-.5)*60;p.vy=90+Math.random()*90;p.life=3.4;p.color=['#ffd23d','#ff5468','#5dff6e','#7cc8ff','#c58bff','#ffffff'][this.next%6];p.text=''},
   rings:[],ring(x,y,color,R){if(P.cfg.effects)this.rings.push({x,y,color,R,t:0})},
-  update(dt){for(let i=this.rings.length;i--;)if((this.rings[i].t+=dt)>.3)this.rings.splice(i,1);
+  burns:[],
+  update(dt){for(let i=this.burns.length;i--;)if((this.burns[i].t+=dt)>1.15)this.burns.splice(i,1);
+    for(let i=this.rings.length;i--;)if((this.rings[i].t+=dt)>.3)this.rings.splice(i,1);
     for(const p of this.pool)if(p.life>0){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt}},
   draw(c){for(const r of this.rings){const k=r.t/.3;c.globalAlpha=1-k;c.strokeStyle=r.color;c.lineWidth=3;c.beginPath();c.arc(r.x,r.y,8+k*(r.R-8),0,7);c.stroke()}c.globalAlpha=1;
     for(const p of this.pool)if(p.life>0){c.globalAlpha=Math.min(1,p.life*2);c.fillStyle=p.color;
@@ -54,3 +56,4 @@ P.on('born',e=>P.fx.ring(e.x,e.y,e.color,24));
 P.on('gates',g=>g.gates.forEach((q,i)=>P.fx.ring(q.x,q.y,i>1?'#7ce0ff':'#c58bff',70)));
 P.on('shuffle',()=>{for(let i=0;i<3;i++)P.fx.ring(P.cfg.W/2,320,['#c58bff','#fff','#ffd23d'][i],220+i*130)});
 P.on('tick',n=>{if(n<=5)P.fx.text(P.cfg.W/2,200,''+n,.9)});
+P.on('burn',(e,a,far)=>{if(P.fx.burns.length>40)P.fx.burns.shift();P.fx.burns.push({e:{...e,dead:false,gone:false,off:false,pull:null},a,far,t:0,s:Math.random()*9});P.fx.burst(e.x,e.y,'#ffb04a',far?3:6)});

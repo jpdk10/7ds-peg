@@ -53,3 +53,4 @@ P.on('prison',()=>[220,330,440,660].forEach((f,i)=>P.audio.tone(f,.22,i*.05,'tri
 P.on('wall',()=>P.audio.tone(520+Math.random()*160,.08,0,'triangle'));
 P.on('burst',()=>[880,660,440].forEach((f,i)=>P.audio.tone(f,.16,i*.05)));
 P.on('cleanse',()=>P.audio.tone(1320,.3));
+P.on('burn',(e,a,far)=>{if(!far){P.audio.tone(1900,.07,0,'triangle');P.audio.tone(150+Math.random()*50,.28,.03,'sawtooth')}});

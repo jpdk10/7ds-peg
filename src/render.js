@@ -71,7 +71,7 @@
     // Sugli schermi piccoli le etichette sono più grandi
     const N=v=>v.toLocaleString('it-IT',{useGrouping:'always'}),big=P.compact,L=big?25:18,B='#0a1c4a',top=big?30:32,low=big?62:60;
     if(g.chaos){const s=Math.max(0,Math.ceil(g.left)),hot=s<=20;text('TEMPO',236,top,big?25:23,hot?'#ff9a8a':ICE,B);text(Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),236,low,big?35:32,hot?'#ff5468':'#fff',B,110)}
-    else{text('FASE',236,top,big?25:23,ICE,B);text(P.tag(g.level),236,low,big?31:27,'#fff',B,96)}
+    else{text(g.level.event?'STAGE':'FASE',236,top,big?25:23,ICE,B);text(P.tag(g.level),236,low,big?31:27,'#fff',B,96)}
     // Punteggio, con sotto il record del livello
     const rec=g.record,beat=rec&&g.score.total>rec.score;
     text(N(g.score.total),410,rec?35:46,rec?38:46,beat?'#ffe45c':ICE,B);if(rec)text(beat?'NUOVO RECORD!':'RECORD '+N(rec.score),410,big?68:66,big?22:17,beat?'#ffe45c':'#9fc0ff',B,230);
@@ -177,6 +177,7 @@
     if(id==='wings')rail(x,g);
     if(id==='purge')calm(x,g);
     if(id==='fortress'&&g.cell)dome(x,g.cell);
+    if(id==='kagura')for(const b of g.flying)if(!b.out)blaze(x,b,t);
     if(id==='vision'&&g.seek)search(x,g);
     if(id==='vision'&&g.seen&&!g.seen.no)future(x,g);
     if(id==='swap')control(x,g);
@@ -302,7 +303,23 @@
   // Scia di luce lungo il simbolo dell'infinito, su cui scorrono le sfere
   function loop(x,g){const l=g.level.elements;if(!l.loop){const d=l.find(e=>e.track);l.loop=d?Array.from({length:121},(_,i)=>d.track.at(i/120%1)).flat():[]}
     if(!l.loop.length)return;x.lineJoin='round';poly(x,l.loop,16,'#a45bff3d');poly(x,l.loop,3,'#d9b8ffb0')}
-  P.theme={loop,text(x,...a){c=x;text(...a)},label,element,skill,wind,dawn(x){x.globalAlpha=.8;x.drawImage(sunrise(),P.cfg.W/2-360,-120,720,720);x.globalAlpha=1},extras,guide,coin,feast,thumb,
+  // Lingua di fuoco a goccia, con la punta che ondeggia
+  function flame(x,a,b,w,h,lean,col){x.beginPath();x.moveTo(a-w,b);x.quadraticCurveTo(a-w*1.05,b-h*.45,a+lean,b-h);x.quadraticCurveTo(a+w*1.05,b-h*.4,a+w,b);x.quadraticCurveTo(a,b+w*.95,a-w,b);x.fillStyle=col;x.fill()}
+  // Blocchetti tagliati da Tanjiro: due metà che si separano, bruciano e diventano fumo
+  function burns(x){for(const q of P.fx.burns){const{e,t,s}=q,k=Math.min(1,t/.5),w=e.shape==='circle'?e.r:17;
+      if(k<1){const c=Math.cos(q.a),n=Math.sin(q.a);for(const d of[-1,1]){const m=d*(1.5+k*7);x.save();x.translate(-n*m,c*m+k*k*5);x.beginPath();const L=60;x.moveTo(e.x-c*L,e.y-n*L);x.lineTo(e.x+c*L,e.y+n*L);x.lineTo(e.x+c*L-n*d*L,e.y+n*L+c*d*L);x.lineTo(e.x-c*L-n*d*L,e.y-n*L+c*d*L);x.closePath();x.clip();x.globalAlpha=1-k*k;element(x,e);x.globalAlpha=k*.75*(1-k*k);x.fillStyle='#1a0a06';x.beginPath();x.arc(e.x,e.y,w+2,0,7);if(e.shape==='circle')x.fill();x.restore()}x.globalAlpha=1}
+      if(t<.22){const c=Math.cos(q.a),n=Math.sin(q.a),l=(q.far?20:34)*(1-t*2);x.lineCap='round';for(const[g,v]of[[8,'#ff6a1fb0'],[3,'#fff6d0']]){x.beginPath();x.moveTo(e.x-c*l,e.y-n*l);x.lineTo(e.x+c*l,e.y+n*l);x.lineWidth=g*(1-t*4);x.strokeStyle=v;if(t<.24)x.stroke()}}
+      // Fiamme: salgono, poi si restringono
+      const f=t<.1?t*10:Math.max(0,1-(t-.1)/.62);if(f>0)for(const[i,col,z]of[[0,'#d9341acc',1],[1,'#ff8a1fe6',.74],[2,'#ffe45cf2',.44]])for(const d of[-1,0,1]){const o=Math.sin(t*19+s+d*2+i);flame(x,e.x+d*w*.62*z,e.y+w*.5,w*.52*z*f,(w*(d?1.7:2.5)+o*4)*z*f,o*3.5,col)}
+      // Fumo
+      if(t>.28)for(let i=0;i<4;i++){const p=(t-.28-i*.06)/.75;if(p<0||p>1)continue;x.globalAlpha=(1-p)*.42;x.beginPath();x.arc(e.x+Math.sin(s+i*2+p*3)*(5+p*9),e.y-p*(34+i*7),4+p*(9+i*1.5),0,7);x.fillStyle=i%2?'#6b6270':'#9a909c';x.fill()}x.globalAlpha=1}}
+  // Pallina di Tanjiro: alone, scia di fiammelle e lingue che guizzano all'indietro
+  function blaze(x,b,t){const v=Math.hypot(b.vx,b.vy)||1,a=Math.atan2(b.vy,b.vx),L=Math.min(1,v/420);x.save();x.translate(b.x,b.y);
+    const g=x.createRadialGradient(0,0,4,0,0,34);g.addColorStop(0,'#ffb04acc');g.addColorStop(.5,'#ff5a1f55');g.addColorStop(1,'#ff3a0000');x.fillStyle=g;x.beginPath();x.arc(0,0,34,0,7);x.fill();x.rotate(a+Math.PI/2);
+    // Dopo la rotazione "su" è il verso del moto: le fiamme vanno dalla parte opposta
+    x.scale(1,-1);for(const[i,col,z]of[[0,'#d9341ad9',1],[1,'#ff8a1ff0',.72],[2,'#ffe45c',.42]])for(const d of[-1,0,1]){const o=Math.sin(t*24+d*2.1+i);flame(x,d*8*z,3,7.5*z,(18+(d?16:34)*L+o*6)*z,o*5+d*3,col)}x.restore();
+    for(let i=1;i<6;i++){const k=i*.022,o=Math.sin(t*31+i*1.9);x.globalAlpha=1-i*.16;flame(x,b.x-b.vx*k+o*5,b.y-b.vy*k+2,4.6-i*.6,12-i*1.3,o*3,i%2?'#ff8a1f':'#ffd23d')}x.globalAlpha=1}
+  P.theme={loop,burns,text(x,...a){c=x;text(...a)},label,element,skill,wind,dawn(x){x.globalAlpha=.8;x.drawImage(sunrise(),P.cfg.W/2-360,-120,720,720);x.globalAlpha=1},extras,guide,coin,feast,thumb,
     ball(x,bx,by,r,col,fire,t){
       if(fire){const R=r*1.75;x.drawImage(ember(),bx-R,by-R,R*2,R*2);x.lineCap='round';for(let i=0;i<7;i++){const a=i*.9+t*5,l=r*(1.15+.28*Math.sin(t*17+i*2));x.beginPath();x.moveTo(bx+Math.cos(a)*r*.7,by+Math.sin(a)*r*.7);x.lineTo(bx+Math.cos(a+.28)*l,by+Math.sin(a+.28)*l);x.lineWidth=r*.3;x.strokeStyle=i%2?'#ffd23d':'#ff7a12';x.stroke()}return}
       const h=(r+1.5)*48/25;x.drawImage(halo(col||'#ffffff90'),bx-h,by-h,h*2,h*2);if(img.ball.width)x.drawImage(img.ball,bx-r,by-r,r*2,r*2)},

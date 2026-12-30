@@ -7,8 +7,8 @@ P.records={
   save(){try{localStorage.setItem(this.key,JSON.stringify(this.data))}catch(e){}},
   get(n){return this.data[n]||null},
   // Primo livello non ancora vinto, nell'ordine di gioco (boss compresi); -1 se sono finiti tutti
-  next(){return P.levels.findIndex(l=>!(this.data[l.number]||{}).won)},
-  any(){return Object.keys(this.data).some(k=>k!=='chaos')},
+  next(){return P.levels.findIndex(l=>!l.event&&!(this.data[l.number]||{}).won)},
+  any(){return Object.keys(this.data).some(k=>+k<2000)},
   // Infinity Chaos: un record per ogni eroe e la loro somma
   chaos(){return this.data.chaos||(this.data.chaos={})},
   chaosTotal(){let sum=0,n=0;for(const h of P.characters){const v=this.chaos()[h.id];if(v){sum+=v;n++}}return{sum,n,all:P.characters.length}},
@@ -16,8 +16,8 @@ P.records={
   // Registra una partita finita, vinta o persa. Restituisce il record precedente e se è stato battuto
   submit(n,score,hero,won){const old=this.get(n),isNew=score>0&&(!old||score>old.score);
     if(isNew)this.data[n]={score,hero,won:won||!!(old&&old.won)};else if(won&&old&&!old.won)old.won=true;this.save();return{old,isNew}},
-  // Cancella solo i record dei livelli: quelli di Infinity Chaos restano
-  wipe(){this.data={chaos:this.chaos()};this.save()}
+  // Cancella solo i record dei livelli: Infinity Chaos ed eventi restano
+  wipe(){for(const k of Object.keys(this.data))if(+k<2000)delete this.data[k];this.save()}
 };
 P.records.load();
 // Eroe preferito: già selezionato prima di ogni partita, si cambia dal menu
