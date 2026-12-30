@@ -44,10 +44,10 @@ In fondo a `src/characters.js`: `P.info` ha stile (`P.kinds`: offensivo, strateg
 
 ## Eventi speciali
 
-- `src/events.js`: elenco degli eventi (`id`, nome, banner verticale, eroe ospite, colore). Un evento nuovo = una riga qui, un file di livelli e le immagini in `assets/eventi/`.
+- `src/events.js`: elenco degli eventi (`id`, nome, `banner` = immagine dell'eroe a sinistra della riga, eroe ospite, colore). Le righe sono una sotto l'altra e scorrono; il boss a destra e i pallini si prendono dai livelli. Un evento nuovo = una riga qui, un file di livelli e le immagini in `assets/eventi/`.
 - `levels/event-*.js`: stage e boss dell'evento. Numeri da 2001 in su, con `event`, `stage`, `level` (1 facile, 2 medio, 3 difficile) e `sky` (sfondo). L'ultimo ha `boss`.
 - Eroi evento: in `src/characters.js` con `event:'Nome evento'`. Finiscono nella seconda pagina della scelta eroe, con la cornice di fuoco.
-- Il boss di Demon Slayer (2004) è un segnaposto: cambiare `name`, `hp` e le immagini `assets/ui/boss-misterioso*.webp`.
+- Boss di Demon Slayer (2004): Akaza, 28.000 di vita, 14 palline.
 - Per ora Tanjiro è già giocabile: lo sblocco finendo l'evento è da fare insieme ai lucchetti. "Azzera record" non tocca eventi e Infinity Chaos.
 
 ## Idee per il futuro

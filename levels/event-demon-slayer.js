@@ -28,15 +28,13 @@ P.levels.push(
       s.bars(x-d*96,424,x+d*40,466,4);s.line(432+d*88,470,432+d*142,484,2);s.peg(432+d*222,214,{type:'solid'})}
     s.line(376,468,488,468,4,{move:{dx:22,dy:0,period:4}})
   })},
-{number:2004,event:'demon-slayer',stage:4,sky:'demon-slayer-luna-rossa',name:'???',arena:{start:{x:432,y:120}},balls:11,objective:{clear:['target']},random:{target:22,tough:4},
-  // Segnaposto: nome, immagini, vita e disposizione si cambieranno quando sarà scelto il boss
-  boss:{phase:'demon-slayer',name:'Boss misterioso',hp:29000,color:'#d3202c',view:['460%','-44%'],img:'boss-misterioso.webp',mini:'boss-misterioso-mini.webp'},
+{number:2004,event:'demon-slayer',stage:4,sky:'demon-slayer-luna-rossa',name:'Akaza',arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:18,tough:3},
+  boss:{phase:'demon-slayer',name:'Akaza',hp:28000,color:'#ff5f8f',view:['400%','-31%'],img:'boss-akaza.webp',mini:'boss-akaza-mini.webp'},
   elements:P.compose(s=>{
-    // Due occhi nel buio, artigli ai lati e una bocca di zanne
-    for(const d of[-1,1]){const x=432+d*112;
-      s.arcs(x,300,92,218,322,5);s.arcs(x,212,92,38,142,5);s.ring(x,256,24,5,{spin:d*6});s.peg(x,256,{type:'explosive'});
-      for(let k=0;k<3;k++){const a=432+d*(262+k*46);s.bars(a+d*22,196+k*10,a-d*22,322+k*10,3)}
-      s.line(432+d*236,392,432+d*372,372,5,{move:{dx:0,dy:12,period:4}});s.line(432+d*232,444,432+d*360,452,5)}
-    s.peg(432,196);s.peg(432,232);s.path(t=>[262+340*t,372+34*Math.sin(t*Math.PI)],40);
-    for(let k=0;k<5;k++){const x=304+k*64,y=428+22*Math.sin((k+.5)/5*Math.PI);s.bars(x-21,y,x-10,y+34,1);s.bars(x+21,y,x+10,y+34,1)}
+    // Onde d'urto: cerchi spezzati che girano in versi opposti
+    s.peg(432,310,{type:'explosive'});s.ring(432,310,40,7,{spin:14});s.arcs(432,310,82,0,360,9,{spin:-12,skip:i=>i%3===2});s.arcs(432,310,122,15,165,8);s.arcs(432,310,122,200,340,6,{skip:i=>i>0&&i<5});
+    // Pugni che partono dai lati, con la scia
+    for(const d of[-1,1])for(let k=0;k<3;k++){const x=432+d*(214+(k%2)*24),y=216+k*84;
+      s.ring(x,y,21,5,{move:{dx:d*20,dy:0,period:3.6,phase:k*.33+(d>0?.5:0)}});s.bars(x+d*62,y-9,x+d*(k%2?122:146),y-9,k%2?1:2);s.line(x+d*68,y+17,x+d*(k%2?116:140),y+17,k%2?2:3)}
+    s.line(140,482,724,482,14,{skip:i=>i%2});s.line(140,482,724,482,14,{skip:i=>i%2===0,blink:i=>({period:6,on:.75,phase:(i%4)/4})})
   })});

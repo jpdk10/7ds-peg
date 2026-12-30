@@ -2,7 +2,7 @@
 // Un livello appartiene a un evento se ha event (l'id), stage (1, 2, 3) e sky (il file in assets/eventi). Per aggiungerne uno:
 // una voce qui, i livelli in levels/event-*.js e l'eroe in characters.js con event uguale al nome mostrato
 P.events=[
-  {id:'demon-slayer',name:'Demon Slayer',banner:'demon-slayer.webp',hero:'tanjiro',color:'#ff7a3a'}
+  {id:'demon-slayer',name:'Demon Slayer',banner:'demon-slayer-riga.webp',hero:'tanjiro',color:'#ff7a3a'}
 ];
 P.eventLevels=id=>P.levels.map((l,i)=>[l,i]).filter(([l])=>l.event===id);
 P.eventNext=id=>{const q=P.eventLevels(id).find(([l])=>!(P.records.get(l.number)||{}).won);return q?q[1]:-1};
