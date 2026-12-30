@@ -12,6 +12,9 @@ const P = {
     chaosTime:180,chaosPegs:66,chaosMix:{target:20,green:2,tough:3,explosive:2,special:1},chaosSpawn:.3,chaosGreen:12,chaosMap:45,chaosHeat:.04,chaosCool:.055,chaosCups:3,chaosBasket:500,chaosHeal:3,chaosHealMax:30,chaosSun:20,
     // Fortress: raggio della prigione, secondi, velocità minima dopo ogni rimbalzo sulla parete
     prisonR:120,prisonTime:4,prisonSpeed:520,
+    // Zenitsu: secondi di sonno, velocità e larghezza dello scatto. Inosuke: raggio e deviazione massima (radianti) delle palline scheggiate.
+    // Gon: raggio del sasso e del suo pugno, velocità e raggio della sfera d'aura. Killua: durata, velocità, passaggi da un lato all'altro
+    napTime:.95,dashSpeed:3400,dashWidth:17,fangR:10.5,fangTwist:.62,fangTime:6,rockR:16,rockBlast:66,auraSpeed:720,auraR:74,zipTime:4.2,zipSpeed:780,zipMax:6,zipR:13,
     // Quanto il cannone può puntare sopra l'orizzontale (25°): sotto i 20° le sfere in alto ai lati diventano imprendibili, si controlla con reach.js
     aimUp:.44,
     // Boss: secondi fra una pallina avanzata e l'altra nel colpo finale

@@ -8,8 +8,11 @@
   const num=v=>v.toLocaleString('it-IT',{useGrouping:'always'});
   const btn=(t,a,k='')=>`<button class="btn ${k}" data-act="${a}"><span>${t}</span></button>`;
   const tog=n=>`<button class="round" data-act="${n}" aria-pressed="${!!P.cfg[n]}" aria-label="${NAME[n]}" title="${NAME[n]}"><svg viewBox="0 0 24 24">${ICON[n]}</svg></button>`;
+  // Volume della musica: ogni tocco abbassa di uno scalino, dopo il più basso torna al massimo
+  const vol=()=>`<button class="round vol" data-act="vol" aria-label="Volume musica: ${P.music.step} su 4" title="Volume musica"><svg viewBox="0 0 24 24">${[0,1,2,3].map(i=>`<path class="bar ${i<P.music.step?'':'dim'}" d="M${5+i*4.7} 19V${15-i*3.4}"/>`).join('')}</svg></button>`;
   // Ordine alfabetico; le versioni dello stesso eroe restano vicine, quella normale per prima
-  const roster=ev=>P.characters.filter(h=>!!h.event===ev).sort((a,b)=>a.name.localeCompare(b.name,'it')||P.characters.indexOf(a)-P.characters.indexOf(b));
+  // Gli eroi evento restano invece nell'ordine di characters.js, evento per evento
+  const roster=ev=>P.characters.filter(h=>!!h.event===ev).sort((a,b)=>ev?0:a.name.localeCompare(b.name,'it')||P.characters.indexOf(a)-P.characters.indexOf(b));
   const medal=(h,k='')=>`<span class="medal ${k} ${h.event?'ev':''} ${h.id}"><span><img src="${h.img}" alt=""><img class="pw" src="${h.powerImg}" alt=""></span></span>`;
   const STAR='<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.6 7.1L12 17.6l-6.4 3.7 1.6-7.1L1.8 9.4 9 8.6z"/></svg>',HEART='<svg class="heart" viewBox="0 0 24 24" role="img" aria-label="Preferito"><path d="M12 21C5 15.5 2 12 2 8.3A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 10 2.3C22 12 19 15.5 12 21z"/></svg>',TICK='<svg class="tick" viewBox="0 0 24 24" role="img" aria-label="Vinto"><path d="M4 13l5 5L20 6"/></svg>';
   // Stelle: n su 5, con quelle mancanti spente
@@ -19,6 +22,7 @@
   const smoke=(t,k)=>`<span class="smoke ${k}" data-t="${t}">${t}</span>`;
   const USED='<svg class="used" viewBox="0 0 32 24" role="img" aria-label="Già usato in Infinity Chaos"><path d="M16 12c-3-5-5.5-6.5-8-6.5a6.5 6.5 0 0 0 0 13c2.5 0 5-1.5 8-6.5s5.5-6.5 8-6.5a6.5 6.5 0 0 1 0 13c-2.5 0-5-1.5-8-6.5z"/></svg>';
   const title=l=>l.event?(l.boss?l.boss.name:'Stage '+l.stage):l.boss?'Boss: '+l.boss.name:'Livello '+P.tag(l);
+  const PAGER='<div class="pager"><button data-act="page:1" aria-label="Pagina precedente">‹</button><span></span><button data-act="page:2" aria-label="Pagina successiva">›</button></div>';
   const back=l=>l.event?'event:'+l.event:'levels:'+P.phase(l);
   const sparks='<div class="sparks" aria-hidden="true">'+Array.from({length:14},(_,i)=>`<i style="left:${(i*37+9)%100}%;animation-delay:-${(i*1.7)%9}s;animation-duration:${7+i%5}s"></i>`).join('')+'</div>';
   P.ui={
@@ -26,22 +30,25 @@
     show(kind,html){const s=this.$('screen');s.hidden=false;s.className=kind;s.innerHTML=html;const f=s.querySelector('.main')||s.querySelector('button');if(f)f.focus({preventScroll:true})},
     hide(){this.$('screen').hidden=true},
     toggle(n){const b=this.$('screen').querySelector(`[data-act="${n}"]`);if(b)b.setAttribute('aria-pressed',P.cfg[n])},
+    volume(){const b=this.$('screen').querySelector('.vol');if(b)b.outerHTML=vol()},
     menu(){const all=P.records.chaosTotal(),f=P.favorite.get();this.show('home scene',`${sparks}<img class="hero" src="assets/ui/menu-hero.webp" alt="">
       <div class="lead"><h1><img src="assets/ui/logo.webp" alt="Seven Deadly Sins" width="1440" height="644"><em>Peg</em></h1>
       <nav>${btn('Gioca','levels','main')}${btn('Infinity Chaos'+(all.n?`<small>Totale ${num(all.sum)}</small>`:''),'chars:-1','chaos')}${btn('Eventi speciali','events','event')}
-      <div class="duo"><button class="fav" data-act="fav" style="--c:${f.color}">${medal(f)}<span><small>${HEART}Eroe preferito</small><b>${f.full}</b></span></button><button class="skinbtn" data-act="skins">Skin</button></div><div class="row">${tog('music')}${tog('sound')}${tog('effects')}</div></nav></div>`)},
+      <div class="duo"><button class="fav" data-act="fav" style="--c:${f.color}">${medal(f)}<span><small>${HEART}Eroe preferito</small><b>${f.full}</b></span></button><button class="skinbtn" data-act="skins">Skin</button></div><div class="row">${tog('music')}${vol()}${tog('sound')}${tog('effects')}</div></nav></div>`)},
     // Skin: a sinistra si sceglie (tutto insieme o un pezzo alla volta), a destra i tre pezzi si muovono
-    tab:'set',live:false,
-    skins(tab='set',id){const K=P.skins,T=[['set','Set completo'],['cannon','Cannone'],['ball','Pallina'],['basket','Cesto']],old=this.$('screen').querySelector('.sk-grid'),y=old&&this.tab===tab?old.scrollTop:0;this.tab=tab;if(id)K.set(tab,id);
+    tab:'set',sheet:0,live:false,
+    skins(tab='set',id){const K=P.skins,T=[['set','Set completo'],['cannon','Cannone'],['ball','Pallina'],['basket','Cesto']],old=[...this.$('screen').querySelectorAll('.sk-grid')],y=old.map(g=>this.tab===tab?g.scrollTop:0);this.tab=tab;if(id)K.set(tab,id);
+      // Si apre sulla pagina della skin in uso, poi resta quella che si sta guardando
+      const ev=i=>!!K.list.find(l=>l[0]===i)[2],pg=old.length?this.sheet:ev(K.pick.cannon)&&ev(K.pick.ball)&&ev(K.pick.basket)?2:1;
       const on=i=>tab==='set'?Object.values(K.pick).every(v=>v===i):K.pick[tab]===i;
-      this.show('skins scene',`<h2>Skin<small>Cambiano solo l'aspetto, mai la forza</small></h2><div class="sk-box"><div class="sk-left"><div class="sk-tabs">${T.map(([k,n])=>`<button class="sk-tab" data-act="skintab:${k}" aria-pressed="${k===tab}">${n}</button>`).join('')}</div>
-        <div class="sk-grid">${K.list.map(([i,n])=>`<button class="sk-card" data-act="skin:${i}" data-skin="${i}" aria-pressed="${on(i)}"><canvas></canvas><span class="sk-ok">${TICK}</span><b>${n}</b></button>`).join('')}${'<div class="sk-card sk-soon"><i>?</i><b>In arrivo</b></div>'.repeat(2)}</div></div>
+      this.show('skins scene',`<h2>Skin<small>Cambiano solo l'aspetto, mai la forza</small></h2><div class="sk-box"><div class="sk-left pages" data-page="1" data-name="Skin"><div class="sk-top"><div class="sk-tabs">${T.map(([k,n])=>`<button class="sk-tab" data-act="skintab:${k}" aria-pressed="${k===tab}">${n}</button>`).join('')}</div>${PAGER}</div>
+        ${[false,true].map(e=>{const l=K.list.filter(q=>!!q[2]===e);return`<div class="sk-grid ${e?'sk-ev':''}">${l.map(([i,n,v])=>`<button class="sk-card" data-act="skin:${i}" data-skin="${i}" aria-pressed="${on(i)}"><canvas></canvas><span class="sk-ok">${TICK}</span><b>${n}${v?`<small>Evento ${v}</small>`:''}</b></button>`).join('')}${'<div class="sk-card sk-soon"><i>?</i><b>In arrivo</b></div>'.repeat(e?5:3)}</div>`}).join('')}</div>
         <div class="sk-show">${T.slice(1).map(([k,n])=>`<button class="sk-pv" data-act="skintab:${k}" data-part="${k}" aria-pressed="${k===tab}"><canvas></canvas><span><small>${n}</small><b>${K.name(K.pick[k])}</b></span></button>`).join('')}</div></div><div class="row">${btn('Indietro','menu','small')}</div>`);
-      this.$('screen').querySelector('.sk-grid').scrollTop=y;if(!this.live){this.live=true;requestAnimationFrame(t=>this.preview(t))}},
+      this.page(pg);this.$('screen').querySelectorAll('.sk-grid').forEach((g,k)=>g.scrollTop=y[k]||0);if(!this.live){this.live=true;requestAnimationFrame(t=>this.preview(t))}},
     preview(ms,n=0){const s=this.$('screen'),K=P.skins,t=ms/1000,tab=this.tab;if(s.hidden||!s.classList.contains('skins')){this.live=false;return}
       const fit=v=>{const d=Math.min(2,window.devicePixelRatio||1),w=v.clientWidth,h=v.clientHeight,W=Math.round(w*d),H=Math.round(h*d);if(v.width!==W||v.height!==H){v.width=W;v.height=H}const x=v.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return[x,w,h]},at=(x,X,Y,k,f)=>{x.save();x.translate(X,Y);x.scale(k,k);f();x.restore()};
       // Le tessere si ridisegnano una volta ogni tre fotogrammi, le anteprime sempre
-      for(const b of s.querySelectorAll('[data-skin]')){const v=b.querySelector('canvas');if(n%3&&v.dataset.ok===tab)continue;v.dataset.ok=tab;const[x,w,h]=fit(v),id=b.dataset.skin;
+      for(const b of s.querySelectorAll('.sk-grid:not([inert]) [data-skin]')){const v=b.querySelector('canvas');if(n%3&&v.dataset.ok===tab)continue;v.dataset.ok=tab;const[x,w,h]=fit(v),id=b.dataset.skin;
         if(tab==='set'){const q=Math.min(w/172,h/90);at(x,w/2-52*q,h/2-36*q,q,()=>K.cannon(x,t,id));at(x,w/2+34*q,h/2+8*q,q*.86,()=>K.basket(x,t,id));K.ball(x,t,w/2+34*q,h/2-16*q,12*q,[],id)}
         else if(tab==='cannon'){const q=Math.min(w/90,h/94);at(x,w/2,h/2-36*q,q,()=>K.cannon(x,t,id))}
         else if(tab==='basket'){const q=Math.min(w/120,h/56);at(x,w/2,h/2-16*q,q,()=>K.basket(x,t,id))}
@@ -55,14 +62,14 @@
     chars(i,id){
       const fav=P.favorite.get().id,all=P.records.chaosTotal(),head=i==='fav'?'Eroe preferito<small>Sarà già selezionato prima di ogni partita</small>':(i<0?'Infinity Chaos':title(P.levels[i]))+'<small>Scegli il tuo eroe</small>';
       const face=h=>`<button class="face" style="--c:${h.color}" data-act="pick:${i}:${h.id}">${h.id===fav?HEART:''}${i<0&&P.records.chaos()[h.id]?USED:''}${medal(h)}<b>${h.name}</b>${h.form?`<small>${h.form}</small>`:''}</button>`;
-      this.show('choose scene',`${i<0?`<div class="head chaos-head"><h2>${head}</h2><p class="sum"><small>Totale</small><b>${num(all.sum)}</b><i>${all.n}/${all.all} eroi</i></p></div>`:`<h2>${head}</h2>`}<div class="pickbox"><div class="pages" data-page="1"><div class="pager"><button data-act="page:1" aria-label="Pagina precedente">‹</button><span></span><button data-act="page:2" aria-label="Pagina successiva">›</button></div>
+      this.show('choose scene',`${i<0?`<div class="head chaos-head"><h2>${head}</h2><p class="sum"><small>Totale</small><b>${num(all.sum)}</b><i>${all.n}/${all.all} eroi</i></p></div>`:`<h2>${head}</h2>`}<div class="pickbox"><div class="pages" data-page="1" data-name="Eroi">${PAGER}
         <div class="roster">${roster(false).map(face).join('')}</div>
         <div class="roster guests">${roster(true).map(face).join('')}${'<span class="face soon"><span class="medal ev"><span>?</span></span><b>In arrivo</b></span>'.repeat(3)}</div></div><div class="detail"></div></div>
         <div class="row">${btn('Indietro',i>=0?back(P.levels[i]):'menu','small')}${btn('','','main go')}</div>`);
       this.pick(i,id);this.page(P.characters.find(h=>h.id===id).event?2:1)},
     // Pagina 1: eroi del gioco. Pagina 2: eventi speciali
-    page(n){const p=this.$('screen').querySelector('.pages');if(!p)return;p.dataset.page=n;p.querySelector('.pager span').innerHTML=`${n===2?'Eventi speciali':'Eroi'} <b>${n}/2</b>`;
-      const[a,b]=p.querySelectorAll('.pager button');a.disabled=n===1;b.disabled=n===2;p.querySelectorAll('.roster').forEach((r,k)=>r.inert=k!==n-1)},
+    page(n){const p=this.$('screen').querySelector('.pages');if(!p)return;p.dataset.page=n;p.querySelector('.pager span').innerHTML=`${n===2?'Eventi speciali':p.dataset.name} <b>${n}/2</b>`;if(p.classList.contains('sk-left'))this.sheet=n;
+      const[a,b]=p.querySelectorAll('.pager button');a.disabled=n===1;b.disabled=n===2;p.querySelectorAll('.roster,.sk-grid').forEach((r,k)=>r.inert=k!==n-1)},
     // Eventi: una riga per ognuno, una sotto l'altra. A sinistra l'eroe ospite, a destra il boss
     events(){this.show('events scene',`<h2>Eventi speciali<small>Eroi ospiti, stage a tema e un boss finale</small></h2><div class="strips">${P.events.map(v=>{const l=P.eventLevels(v.id),won=l.map(([q])=>!!(P.records.get(q.number)||{}).won),n=won.filter(Boolean).length,b=l[l.length-1][0];
         return`<button class="strip live" data-act="event:${v.id}" style="--art:url(../assets/eventi/${b.sky}.webp)"><img class="pic" src="assets/eventi/${v.banner}" alt=""><span class="txt"><b>${v.name}</b><span><i>${l.length-1} stage e un boss</i><em>${n===l.length?TICK+'Completato':n+'/'+l.length+' completati'}<u class="pips">${won.map(w=>`<i class="${w?'on':''}"></i>`).join('')}</u></em></span></span><img class="rival" src="assets/ui/${b.boss.img}" alt=""><span class="go"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="#fff"/></svg></span></button>`}).join('')}
@@ -88,7 +95,7 @@
       this.$('screen').querySelectorAll('canvas').forEach((c,k)=>P.theme.thumb(c,list[k][0]))},
     // Il primo tocco chiede conferma, il secondo cancella
     wipe(){const b=this.$('screen').querySelector('.wipe');if(!b)return;if(b.dataset.sure){P.records.wipe();this.select(this.phase)}else{b.dataset.sure='1';b.querySelector('span').textContent='Sicuro? Tocca ancora'}},
-    pause(){this.show('over',`<div class="panel"><h2>Pausa</h2>${btn('Riprendi','resume','main')}${btn('Ricomincia','retry')}${btn('Menu','menu')}<div class="row">${tog('music')}${tog('sound')}${tog('effects')}</div></div>`)},
+    pause(){this.show('over',`<div class="panel"><h2>Pausa</h2>${btn('Riprendi','resume','main')}${btn('Ricomincia','retry')}${btn('Menu','menu')}<div class="row">${tog('music')}${vol()}${tog('sound')}${tog('effects')}</div></div>`)},
     end(g,i,h,rec){const s=g.score.stats,w=g.state==='won',inf=g.chaos,all=P.records.chaosTotal(),o=rec&&rec.old,who=o&&P.characters.find(x=>x.id===o.hero),l=g.level,nx=P.levels[i+1],up=nx&&nx.event===l.event?nx:null,home=l.event?btn('Evento','event:'+l.event,'small'):inf?'':btn('Livelli',back(l),'small');
       const rows=[['Tiri',s.shots],['Sfere distrutte',s.destroyed],['Combo massima',s.maxCombo],['Tiri speciali',s.styles],
         ...(w||g.verdict?[['Festa del regno','+'+num(s.party)],[s.left+(s.left===1?' pallina avanzata':' palline avanzate'),'+'+num(s.bonus)]]:[['Palline extra',s.extra],['Arancioni rimaste',g.remaining()]]),

@@ -57,3 +57,16 @@ P.on('gates',g=>g.gates.forEach((q,i)=>P.fx.ring(q.x,q.y,i>1?'#7ce0ff':'#c58bff'
 P.on('shuffle',()=>{for(let i=0;i<3;i++)P.fx.ring(P.cfg.W/2,320,['#c58bff','#fff','#ffd23d'][i],220+i*130)});
 P.on('tick',n=>{if(n<=5)P.fx.text(P.cfg.W/2,200,''+n,.9)});
 P.on('burn',(e,a,far)=>{if(P.fx.burns.length>40)P.fx.burns.shift();P.fx.burns.push({e:{...e,dead:false,gone:false,off:false,pull:null},a,far,t:0,s:Math.random()*9});P.fx.burst(e.x,e.y,'#ffb04a',far?3:6)});
+// Eroi degli eventi
+P.on('sleep',b=>P.fx.ring(b.x,b.y,'#cfeaff',40));
+P.on('dash',s=>{P.fx.ring(s.x0,s.y0,'#fff6a0',90);P.fx.burst(s.x0,s.y0,'#ffe14a',26)});
+P.on('land',b=>{P.fx.ring(b.x,b.y,'#ffe14a',120);P.fx.ring(b.x,b.y,'#fff',70);P.fx.burst(b.x,b.y,'#ffe98a',36)});
+P.on('chip',b=>P.fx.burst(b.x,b.y,'#cfe6f5',4));
+P.on('clash',(x,y)=>{P.fx.ring(x,y,'#e8f7ff',46);P.fx.burst(x,y,'#fff',12)});
+P.on('punch',b=>{P.fx.ring(b.x,b.y,'#fff3b0',P.cfg.rockBlast);P.fx.ring(b.x,b.y,'#ff8f3a',P.cfg.rockBlast*1.2);P.fx.burst(b.x,b.y,'#d9b07a',30)});
+P.on('snip',(b,e)=>P.fx.burst(e.x,e.y,'#ffe0a0',5));
+P.on('snap',b=>{P.fx.ring(b.x,b.y,'#ffe0a0',70);P.fx.burst(b.x,b.y,'#ffd98a',16)});
+P.on('aura',b=>P.fx.ring(b.x,b.y,'#ffc04a',50));
+P.on('auraHit',(x,y)=>{P.fx.ring(x,y,'#fffbe0',P.cfg.auraR);P.fx.ring(x,y,'#ff9a1f',P.cfg.auraR*1.2);P.fx.burst(x,y,'#ffc53d',46)});
+P.on('spark',b=>P.fx.burst(b.x,b.y,'#9fdcff',5));
+P.on('wrap',b=>{for(const x of[6,P.cfg.W-6])P.fx.ring(x,b.y,'#8fdcff',64);P.fx.burst(b.x,b.y,'#d8f4ff',12)});

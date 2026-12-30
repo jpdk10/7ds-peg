@@ -32,4 +32,7 @@ P.compose=draw=>{
     count=0;for(let i=0;i<n;i++)if(!o.skip||!o.skip(i)){const q=at(i/n);add({x:q[0],y:q[1],track:{at,period,phase:i/n}},o)}};
   // Una barretta fra due punti, accorciata di gap a ogni estremo: utile per figure con angoli
   s.edge=(x1,y1,x2,y2,gap,o={})=>{count=0;const L=Math.hypot(x2-x1,y2-y1);add({shape:'bar',x:(x1+x2)/2,y:(y1+y2)/2,w:L-2*gap,h:14,rot:Math.atan2(y2-y1,x2-x1)},o,(x1+x2)/2,(y1+y2)/2)};
+  // n sfere ferme a distanza uguale lungo una curva chiusa f(t)=[x,y]
+  s.closed=(f,n,o={})=>{const M=2000,p=Array.from({length:M+1},(_,i)=>f(i/M)),len=[0];for(let i=1;i<=M;i++)len.push(len[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));
+    count=0;for(let i=0,j=0;i<n;i++){const d=len[M]*i/n;while(len[j]<d)j++;add({x:p[j][0],y:p[j][1]},o)}};
   draw(s);return list};

@@ -47,22 +47,26 @@ In fondo a `src/characters.js`: `P.info` ha stile (`P.kinds`: offensivo, strateg
 - `src/events.js`: elenco degli eventi (`id`, nome, `banner` = immagine dell'eroe a sinistra della riga, eroe ospite, colore). Le righe sono una sotto l'altra e scorrono; il boss a destra e i pallini si prendono dai livelli. Un evento nuovo = una riga qui, un file di livelli e le immagini in `assets/eventi/`.
 - `levels/event-*.js`: stage e boss dell'evento. Numeri da 2001 in su, con `event`, `stage`, `level` (1 facile, 2 medio, 3 difficile) e `sky` (sfondo). L'ultimo ha `boss`.
 - Eroi evento: in `src/characters.js` con `event:'Nome evento'`. Finiscono nella seconda pagina della scelta eroe, con la cornice di fuoco.
-- Boss di Demon Slayer (2004): Akaza, 28.000 di vita, 14 palline.
+- Boss: Akaza (2004, 28.000 di vita) e Hisoka (2104, 29.000), 14 palline ciascuno.
+- Gli sfondi degli stage sono disegni originali; le immagini dei personaggi sono quelle fornite dall'autore del gioco.
+- Nella seconda pagina gli eroi restano nell'ordine di `src/characters.js`, evento per evento, non in ordine alfabetico.
 - Per ora Tanjiro è già giocabile: lo sblocco finendo l'evento è da fare insieme ai lucchetti. "Azzera record" non tocca eventi e Infinity Chaos.
 
 ## Skin
 
 - `src/skins.js`: disegni di cannone, pallina e cesto (tutti originali), elenco `list` e scelta salvata (`P.skins.set(parte, id)`). Una skin nuova = una riga in `list` e una funzione con lo stesso id in `cannon`, `basket` e `ball`.
+- Il terzo valore in `list` è l'evento: quelle skin vanno nella seconda pagina.
 - Sono solo estetiche: misure uguali per tutte. Con un potere attivo la pallina torna quella del potere.
 
 ## Musica
 
-- `src/music.js`: quattro brani originali in `assets/musica` (menu, livelli, chaos, eventi). `vol` è il volume di ogni brano, `len` la durata esatta del ciclo in secondi.
+- `src/music.js`: quattro brani originali in `assets/musica` (menu, livelli, chaos, eventi). `vol` è il volume di ogni brano, `len` la durata esatta del ciclo in secondi. `step` (1-4) è il volume scelto dal giocatore con il pulsante a barre.
 - Suonati con la libreria di strumenti FluidR3 GM (licenza in `assets/musica/LICENSE-fluidr3.txt`).
 
 ## Idee per il futuro
 - Medaglie bronzo, argento e oro in Infinity Chaos, con soglie diverse per ogni eroe (da ricavare con `rating.js`).
 - Classifica online: serve un servizio esterno, oggi i record restano sul dispositivo.
 - (Dopo aver completato il cast) Livelli, eroi e skin da sbloccare, partendo da eroi da una stella; "Azzera record" non deve cancellare i progressi.
+- Evento Bleach con Ichigo: pallina legata a una benda che la riporta al cannone colpendo anche al ritorno (da decidere).
 - Una versione alternativa e più forte di Diane; boss delle fasi 4 e 5.
 

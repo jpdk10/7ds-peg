@@ -28,6 +28,12 @@ P.cfg.visionTries=90;
 for(const l of P.levels)for(let k=0;k<4;k++){const g=new P.Game(l,'kagura');g.power=3;g.angle=.3+Math.random()*2.5;const tw=P.skills.kagura.twin;
   P.skills.kagura.twin=(q,t)=>{const r=q.remaining(),e=tw.call(P.skills.kagura,q,t);if(e){const goal=e.type==='target';if(e.dead||!goal&&e.type!=='normal'||goal&&r<2||t==='target'&&!goal||(t==='normal'||t==='special')&&goal)throw new Error('kagura: '+t+' brucia '+e.type)}return e};
   try{g.launch();let c=0;while(g.state==='flying'&&!g.finale&&++c<8000)g.update(P.cfg.step)}finally{P.skills.kagura.twin=tw}}
+// Eroi degli eventi: Zenitsu vale 2 tiri, Gon alterna i tre segni, Inosuke lancia due palline, Killua esce da un lato e rientra dall'altro.
+// Ogni tiro deve finire e le palline restare nel campo
+{const g=new P.Game(P.levels[0],'thunder');g.activatePower();if(g.pending!==2)throw new Error('Zenitsu: tiri sbagliati')}
+for(const s of['thunder','fangs','jajan','zip'])for(const l of[...P.levels,P.chaos.level()])for(let k=0;k<3;k++){const g=new P.Game(l,s);g.power=3;g.streak=k;g.angle=.3+Math.random()*2.5;g.launch();let c=0;
+  if(s==='fangs'&&g.flying.length!==2||s==='jajan'&&g.ball.mode!==P.skills.jajan.modes[k])throw new Error(s+': inizio sbagliato');
+  while(g.state==='flying'&&!g.finale&&!g.party){g.update(P.cfg.step);if(++c>4800)throw new Error(s+': tiro infinito');for(const b of g.flying)if(!Number.isFinite(b.x+b.y+b.vx+b.vy)||b.x<-30||b.x>P.cfg.W+30)throw new Error(s+': fuori dal campo')}}
 // Infinity Chaos: mappe con abbastanza posti e partita che finisce da sola
 for(let i=0;i<60;i++)if(P.chaos.layout().length<60)throw new Error('mappa troppo vuota');
 {const g=new P.Game(P.chaos.level(),'counter');let c=0;while(g.state!=='won'){if(g.state==='aim'){g.angle=.3+Math.random()*2.5;g.launch()}g.update(P.cfg.step);if(++c>120*400)throw new Error('Infinity Chaos non finisce')}if(!g.party||g.party.cups.length<1)throw new Error('manca la festa finale')}

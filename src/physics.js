@@ -4,8 +4,9 @@ P.physics = {
     const c=P.cfg; b.vy+=c.gravity*dt;
     const s=Math.hypot(b.vx,b.vy),m=b.top||c.maxSpeed; if(s>m){b.vx*=m/s;b.vy*=m/s}
     b.x+=b.vx*dt; b.y+=b.vy*dt;
-    if(b.x<b.r){b.x=b.r;b.wall=true;b.vx=Math.abs(b.vx)*c.wallBounce}
-    if(b.x>c.W-b.r){b.x=c.W-b.r;b.wall=true;b.vx=-Math.abs(b.vx)*c.wallBounce}
+    if(b.wraps>0&&(b.x<0||b.x>c.W)){const d=b.x<0?c.W:-c.W;b.x+=d;b.hx+=d;b.px=b.x;b.wraps--;b.zapped=true}
+    if(b.wraps>0);else if(b.x<b.r){b.x=b.r;b.wall=true;b.vx=Math.abs(b.vx)*c.wallBounce}
+    if(b.wraps>0);else if(b.x>c.W-b.r){b.x=c.W-b.r;b.wall=true;b.vx=-Math.abs(b.vx)*c.wallBounce}
     if(b.y<b.r){b.y=b.r;b.vy=Math.abs(b.vy)*c.wallBounce}
   },
   // Punto dell'elemento più vicino a (x,y), con il suo spessore. Oggetto riusato a ogni chiamata

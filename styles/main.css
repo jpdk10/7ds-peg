@@ -226,3 +226,11 @@ h2 small{display:block;margin-top:.3em;font:800 .4em/1.15 var(--body);color:#fff
 .duo{display:flex;align-items:stretch;gap:.7em}.duo .fav{padding-right:1.3em}.skinbtn{padding:0 1.35em .1em;border-radius:3em;font-size:1em;color:#fff;background:linear-gradient(#3fa6b8,#1c6f8c 50%,#0f4560);box-shadow:0 0 0 .1em var(--ink),0 0 0 .22em #c9963a,0 .3em .6em #0008,inset 0 .2em .25em #bff3ff66;text-shadow:0 .1em 0 #05222f;transition:transform .12s}.skinbtn:hover{transform:translateY(-.12em)}
 @media(max-height:520px) and (min-aspect-ratio:1/1){#screen.skins{gap:.4em;padding:.4em}}
 @media(max-height:520px),(max-aspect-ratio:1/1){.sk-card .sk-ok{width:1.35em;height:1.35em;right:.25em;top:.25em}}
+/* Skin: seconda pagina per gli eventi, con la stessa logica degli eroi */
+.sk-left.pages{display:grid;grid-template-rows:auto minmax(0,1fr);align-content:stretch;gap:.7em}.sk-left .sk-grid{grid-area:2/1;transition:opacity .22s,transform .22s,visibility .22s}.sk-top{grid-area:1/1;display:flex;align-items:center;justify-content:space-between;gap:.8em;padding:0 .5em}.sk-top .pager{margin:0;padding:0;white-space:nowrap}
+.pages[data-page="1"] .sk-ev{visibility:hidden;opacity:0;transform:translateX(2.5em)}.pages[data-page="2"] .sk-grid:not(.sk-ev){visibility:hidden;opacity:0;transform:translateX(-2.5em)}
+.sk-ev{grid-template-columns:repeat(3,1fr)!important;grid-auto-rows:minmax(12em,1fr)!important}.sk-card b small{display:block;font-size:.72em;line-height:1.1;color:#ffb27a}.sk-ev .sk-card:not(.sk-soon){box-shadow:0 0 0 .13em var(--ink),0 0 0 .36em #e8622a,0 0 0 .49em var(--ink)}.sk-ev .sk-card[aria-pressed=true]{box-shadow:0 0 0 .13em var(--ink),0 0 0 .4em #ffd668,0 0 0 .53em var(--ink),0 0 1.3em .5em #ff7a1f99}
+.vol .bar{fill:none;stroke-width:3.1}.vol .dim{opacity:.32}
+@media(max-height:520px) and (min-aspect-ratio:1/1){.sk-ev{grid-auto-rows:minmax(8em,1fr)!important}.home .row{gap:.6em}}
+@media(max-aspect-ratio:1/1){.sk-top{flex-direction:column;gap:.35em}.sk-top .pager{align-self:flex-end}.sk-ev{grid-auto-rows:10em!important}}
+@media(max-aspect-ratio:1/1){.pages .roster,.pages .sk-grid{transform:none!important}}

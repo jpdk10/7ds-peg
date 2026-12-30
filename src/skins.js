@@ -133,7 +133,8 @@ P.skins=(()=>{
     wisteria(x,y,r,tr){tail(tr,(a,b,k,i)=>{if(i%3===0){c.globalAlpha=.9*k;petal(a+S(i*5+T*2)*r*.6,b+C(i*7)*r*.6,r*.36*(.6+k*.4),i+T*3,WIS[1+i%3]);c.globalAlpha=1}});disc(x,y,r*1.4,rg(x,y,r*.8,r*1.4,'#e7c8ff80','#e7c8ff00'));ring(x,y,r);disc(x,y,r,rg(x-r*.35,y-r*.4,0,r*1.6,'#ffffff','#f7ecfc','#d6b8e8','#8a5cac'));c.save();c.translate(x,y);c.rotate(T*1.2);for(let i=0;i<5;i++){c.rotate(TAU/5);petal(0,-r*.42,r*.36,0,i%2?'#a064e0':'#8a4fd0')}disc(0,0,r*.17,'#ffe08a');c.restore()},
     ballgame(x,y,r,tr){tail(tr,(a,b,k)=>disc(a,b,r*.6*k,`rgba(255,240,220,${.12*k})`));ring(x,y,r);disc(x,y,r,rg(x-r*.35,y-r*.4,0,r*1.6,'#d98a4e','#a8541e','#5c280a'));c.save();c.beginPath();c.arc(x,y,r*.97,0,TAU);c.clip();c.translate(x,y);c.rotate(T*2.4);const k='#1c0c06',w=r*.15;line([[-r,0],[r,0]],k,w);line([[0,-r],[0,r]],k,w);for(const d of[-1,1]){c.beginPath();c.arc(d*r*1.25,0,r*.85,0,TAU);c.strokeStyle=k;c.lineWidth=w;c.stroke()}c.restore()}
   };
-  const list=[['classic','Classico'],['fire','Fuoco'],['ice','Ghiaccio'],['gold','Oro'],['wind','Vento'],['bolt','Fulmine'],['dark','Oscurità'],['ballgame','Basket'],['tennis','Tennis'],['wisteria','Glicini']],KEY='sds-peg-skin',parts={cannon,ball,basket};
+  // [id, nome, evento]: quelle con un evento stanno nella seconda pagina
+  const list=[['classic','Classico'],['fire','Fuoco'],['ice','Ghiaccio'],['gold','Oro'],['wind','Vento'],['bolt','Fulmine'],['dark','Oscurità'],['ballgame','Basket'],['tennis','Tennis'],['wisteria','Glicini','Demon Slayer']],KEY='sds-peg-skin',parts={cannon,ball,basket};
   std=new Image();std.onload=()=>P.dirty=true;std.src='assets/ui/ball.png';
   const pick={cannon:'classic',ball:'classic',basket:'classic'};
   try{const o=JSON.parse(localStorage.getItem(KEY))||{};for(const k in pick)if(parts[k][o[k]])pick[k]=o[k]}catch(e){}

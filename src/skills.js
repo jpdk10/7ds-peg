@@ -208,6 +208,52 @@ P.skills={
       const p=goal(type)?T:type==='purple'&&T.length&&(Math.random()<.5||!N.length)?T:N;return p[Math.random()*p.length|0]},
     burn(g,e,a,far){e.gone=true;P.dirty=true;P.emit('burn',e,a,far)},
     hit(g,b,e,alive){if(!alive||!e.dead||e.gone||e.type==='shard')return;const t=this.twin(g,e.type);this.burn(g,e,Math.atan2(b.vy,b.vx)+.6,false);if(t){g.damage(t,9);this.burn(g,t,Math.random()*3,true)}}},
+  // Zenitsu: 2 tiri. Al primo blocchetto la pallina si addormenta, poi diventa un fulmine e scatta in linea retta fino all'arancione più lontana,
+  // colpendo tutto ciò che attraversa. Da lì riprende a cadere
+  thunder:{balls:2,
+    hit(g,b,e,alive){if(g.used||!alive||e.dead&&g.finale)return;g.used=true;b.nap=true;b.hold=P.cfg.napTime;b.vx=b.vy=0;P.emit('sleep',b)},
+    free(g,b){if(!b.nap)return;b.nap=false;let m=null,d=-1;for(const goal of[true,false]){for(const e of g.elements)if(!e.dead&&!e.gone&&!e.off&&e.hp!==Infinity&&g.isGoal(e)===goal){const k=Math.hypot(e.x-b.x,e.y-b.y);if(k>d){d=k;m=e}}if(m)break}
+      if(!m){b.vy=-300;return}const a=Math.atan2(m.y-b.y,m.x-b.x);g.dash={x0:b.x,y0:b.y,x:b.x,y:b.y,a,left:d,t:0};b.hold=9;P.emit('dash',g.dash)},
+    step(g,dt){const s=g.dash;if(!s)return;const b=g.ball,c=Math.cos(s.a),n=Math.sin(s.a);
+      if(s.left>0){const l=Math.min(s.left,P.cfg.dashSpeed*dt);s.left-=l;const X=s.x+c*l,Y=s.y+n*l;
+        for(const e of g.elements)if(!e.dead&&!e.gone&&!e.off){const k=Math.max(0,Math.min(l,(e.x-s.x)*c+(e.y-s.y)*n));if(P.physics.distance(e,s.x+c*k,s.y+n*k)<P.cfg.dashWidth){P.emit('hit',e);if(e.hp!==Infinity){g.score.hit();g.damage(e,3)}}}
+        s.x=X;s.y=Y;b.x=b.px=Math.max(b.r,Math.min(P.cfg.W-b.r,X));b.y=b.py=Math.max(b.r,Math.min(500,Y));b.hold=9;g.idle=0;
+        if(s.left<=0){b.hold=0;b.vx=c*230;b.vy=Math.min(-190,n*230-120);b.hx=b.x;b.hy=b.y;P.emit('land',b)}}
+      else if((s.t+=dt)>.5)g.dash=null}},
+  // Inosuke: due palline scheggiate come le sue lame. Ogni rimbalzo devia in modo irregolare e le due possono scontrarsi fra loro.
+  // Il cestino premia la prima che ci cade
+  fangs:{
+    start(g,b){b.jag=true;b.r=P.cfg.fangR;b.spin=0;b.roll=6},
+    launch(g){const b=g.ball,s=P.cfg.launchSpeed,q={...b};g.flying.push(q);[[b,-.075],[q,.075]].forEach(([o,k])=>{o.vx=Math.cos(g.angle+k)*s;o.vy=Math.sin(g.angle+k)*s;o.x+=Math.cos(g.angle+Math.PI/2)*k*140;o.px=o.x;o.bump=0});q.roll=-6},
+    // Dopo qualche secondo smettono di deviare, così il tiro non dura all'infinito
+    hit(g,b,e){if(!e.dead)g.damage(e,2);if(b.t>P.cfg.fangTime)return;const v=Math.max(230,Math.hypot(b.vx,b.vy)),a=Math.atan2(b.vy,b.vx)+(Math.random()*2-1)*P.cfg.fangTwist;b.vx=Math.cos(a)*v;b.vy=Math.sin(a)*v;b.roll=(Math.random()*2-1)*14;P.emit('chip',b)},
+    fly(g,b,dt){b.spin+=b.roll*dt},
+    step(g,dt){const[a,b]=g.flying;if(g.saved)for(const o of g.flying)o.copy=true;if(!b||a.out||b.out)return;a.bump=Math.max(0,a.bump-dt);const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,m=a.r+b.r;if(d>=m||a.bump)return;
+      const nx=dx/d,ny=dy/d,k=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny,o=(m-d)/2;a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o;if(k<=0)return;const p=k+90;a.vx-=p*nx;a.vy-=p*ny;b.vx+=p*nx;b.vy+=p*ny;a.bump=.12;a.roll=-12;b.roll=12;P.emit('clash',(a.x+b.x)/2,(a.y+b.y)/2)}},
+  // Gon: tre tiri sempre in quest'ordine. Sasso: pallina grossa, al primo colpo il pugno scuote tutto intorno. Forbici: attraversa tutto
+  // e, come due lame, taglia all'andata e al ritorno: dal fondo risale una volta.
+  // Carta: un tocco manda una sfera d'aura nel punto indicato; se non si tocca, parte da sola prima che la pallina cada
+  jajan:{modes:['Sasso','Forbici','Carta'],tapLabel:'Carta!',
+    // streak conta i tiri già fatti con il potere attivo
+    ready(g){P.emit('hint',['Sasso!','Forbici!','Carta! Tocca mentre vola'][g.streak%3])},
+    start(g,b){const m=g.streak%3;b.mode=this.modes[m];if(m===0){b.r=P.cfg.rockR;b.heavy=.92}if(m===1)b.pierce=true},
+    launch(g){if(g.ball.mode!=='Carta')g.used=true},
+    hit(g,b,e,alive){if(b.mode==='Sasso'&&alive&&!b.punch){b.punch=true;P.emit('punch',b);g.blast(b.x,b.y,P.cfg.rockBlast,2,e)}else if(b.mode==='Forbici'&&alive)P.emit('snip',b,e)},
+    throw(g,x,y){if(g.used||g.ball.out)return;g.used=true;const b=g.ball;g.aura={x:b.x,y:b.y,X:Math.max(10,Math.min(P.cfg.W-10,x)),Y:Math.max(60,Math.min(P.cfg.H-30,y)),t:0};P.emit('aura',b)},
+    tap(g){this.throw(g,g.target.x,g.target.y)},
+    busy:g=>!!g.aura,
+    step(g,dt){const b=g.ball;if(b.mode==='Forbici'&&!b.back&&!b.out&&b.vy>0&&b.y>P.cfg.floorY){b.back=true;b.y=P.cfg.floorY;b.vy=-(730+Math.random()*60);const l=g.elements.filter(e=>!e.dead&&g.isGoal(e)),m=l[Math.random()*l.length|0];b.vx=m?Math.max(-300,Math.min(300,m.x-b.x)):-b.vx;g.idle=0;P.emit('snap',b)}
+      if(!g.used&&b.vy>0&&b.y>455){const l=g.elements.filter(e=>!e.dead&&!e.off&&g.isGoal(e)),m=l[Math.random()*l.length|0];if(m)this.throw(g,m.x,m.y)}
+      const a=g.aura;if(!a)return;a.t+=dt;g.idle=0;const dx=a.X-a.x,dy=a.Y-a.y,d=Math.hypot(dx,dy),l=P.cfg.auraSpeed*dt;if(d<=l){g.aura=null;P.emit('auraHit',a.X,a.Y);g.blast(a.X,a.Y,P.cfg.auraR,3)}else{a.x+=dx/d*l;a.y+=dy/d*l}}},
+  // Killua: per qualche secondo la pallina è un fulmine azzurro: velocissima, quasi senza peso, ed esce da un lato per rientrare dall'altro
+  zip:{guide:[120,1],
+    start(g,b){b.zip=P.cfg.zipTime;b.wraps=P.cfg.zipMax;b.top=P.cfg.zipSpeed;const v=Math.hypot(b.vx,b.vy)||1;b.vx*=P.cfg.zipSpeed/v;b.vy*=P.cfg.zipSpeed/v},
+    // La scarica attorno alla pallina colpisce anche ciò che sfiora, senza rimbalzo
+    step(g){const b=g.ball;if(!b.out&&b.zip>0)for(const e of g.elements)if(!e.dead&&!e.gone&&!e.off&&!(g.time-e.swirl<.15)&&P.physics.distance(e,b.x,b.y)<b.r+P.cfg.zipR){e.swirl=g.time;P.emit('hit',e);if(e.hp===Infinity)continue;g.score.hit();g.damage(e,1)}},
+    hit(g,b){if(b.zip<=0)return;P.emit('spark',b);
+      // Mai del tutto verticale: così continua a passare da un lato all'altro
+      if(Math.abs(b.vx)<260)b.vx=(b.vx<0||!b.vx&&Math.random()<.5?-1:1)*(260+Math.random()*160)},
+    fly(g,b,dt){if(b.zapped){b.zapped=false;if(g.flying.includes(b))P.emit('wrap',b)}if(b.zip<=0)return;b.zip-=dt;b.vy-=P.cfg.gravity*dt*.72;const v=Math.hypot(b.vx,b.vy)||1,k=P.cfg.zipSpeed/v;b.vx*=k;b.vy*=k;if(b.zip<=0||!b.wraps){b.zip=b.wraps=b.top=0;b.vx*=.62;b.vy*=.62}}},
   // Gowther (armatura): prima di ogni tiro si possono fare 2 scambi di posto (swapCount). La logica è in choose di game.js
   swap:{ready(g){if(g.manual)g.choosing=P.cfg.swapCount}}
 };

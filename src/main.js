@@ -4,7 +4,7 @@
   let game=null,index=0,paused=true,prev=0,acc=0,down=false,ended=false,hero=P.characters[0];
   const body=document.body,fire=P.ui.$('fire');
   let touch=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches,hinted=false;
-  try{hinted=!!localStorage.getItem('sds-peg-hint');C.fast=localStorage.getItem('sds-peg-x2')==='1';const o=JSON.parse(localStorage.getItem('sds-peg-opt'))||{};for(const k of['sound','music','effects'])if(k in o)C[k]=!!o[k]}catch(e){}
+  try{hinted=!!localStorage.getItem('sds-peg-hint');C.fast=localStorage.getItem('sds-peg-x2')==='1';const o=JSON.parse(localStorage.getItem('sds-peg-opt'))||{};for(const k of['sound','music','effects'])if(k in o)C[k]=!!o[k];if(o.vol>0&&o.vol<5)P.music.step=o.vol|0}catch(e){}
   // La musica parte al primo tocco e tace quando la pagina non si vede
   for(const k of['click','touchend','keydown'])document.addEventListener(k,()=>{if(!P.music.now&&C.music){P.audio.unlock();P.music.play(tune)}});
   document.addEventListener('visibilitychange',()=>{const x=P.audio.ctx;if(x)document.hidden?x.suspend():x.resume()});
@@ -27,12 +27,14 @@
     if(game.boss)say(game.boss.name+'<small>Prendi tutte le arancioni<br>e azzera la sua vita</small>','two',3.4);
     if(touch&&!hinted){hinted=true;try{localStorage.setItem('sds-peg-hint','1')}catch(e){}P.fx.text(C.W/2,330,'Trascina per mirare, poi tocca Lancia',5)}}
   let tune='menu';
+  const save=()=>{try{localStorage.setItem('sds-peg-opt',JSON.stringify({sound:C.sound,music:C.music,effects:C.effects,vol:P.music.step}))}catch(e){}};
   function act(a){
     P.audio.unlock();const[n,v,k]=a.split(':');
     if(n==='chars')tune=P.levels[+v]&&P.levels[+v].event?'eventi':'menu';else if(n==='events'||n==='event')tune='eventi';else if(/^(menu|levels|fav|setfav|skins)$/.test(n))tune='menu';
     if(n==='play')play(+v,k);else if(n==='chars')P.ui.chars(+v,k||P.favorite.get().id);else if(n==='pick')P.ui.pick(v==='fav'?v:+v,k);else if(n==='retry')play(index);
     else if(n==='levels')P.ui.select(v===undefined?P.phase(P.levels[Math.max(0,P.records.next())]):+v);
     else if(n==='events'){game=null;P.ui.events()}else if(n==='event'){game=null;P.ui.event(v)}else if(n==='page')P.ui.page(+v);
+    else if(n==='vol'){C.music=true;P.ui.toggle('music');P.music.softer();P.ui.volume();save()}
     else if(n==='skins'||n==='skintab')P.ui.skins(v);else if(n==='skin')P.ui.skins(P.ui.tab,v);
     else if(n==='fav')P.ui.chars('fav',P.favorite.get().id);
     else if(n==='setfav'){P.favorite.set(v);P.ui.menu()}
@@ -44,7 +46,7 @@
     else if(n==='yes'){if(game&&!paused)game.confirm()}
     else if(n==='no'){if(game&&!paused)game.choosing?game.skip():game.refuse()}
     else if(n==='fast'){C.fast=!C.fast;try{localStorage.setItem('sds-peg-x2',C.fast?'1':'0')}catch(e){}pace()}
-    else{C[n]=!C[n];P.ui.toggle(n);try{localStorage.setItem('sds-peg-opt',JSON.stringify({sound:C.sound,music:C.music,effects:C.effects}))}catch(e){}}
+    else{C[n]=!C[n];P.ui.toggle(n);save()}
     if(game)tune=game.chaos?'chaos':game.level.event?'eventi':'livelli';P.music.duck(!!game&&paused&&!ended);P.music.play(tune);mode()}
   // Velocità doppia: vale mentre la pallina vola, non mentre si mira
   function pace(){speed.textContent=C.fast?'x2':'x1';speed.setAttribute('aria-pressed',C.fast)}
@@ -86,7 +88,7 @@
   cv.addEventListener('pointercancel',()=>down=slide=false);
   fire.addEventListener('pointerdown',e=>{e.preventDefault();shoot()});
   function fireLabel(g){
-    const live=g.state==='flying'&&g.power&&g.skill.tap&&!g.finale&&(!g.used||g.frozen>0),t=g.state==='vision'?'Conferma':g.state==='aim'?(g.choosing?'Salta':'Lancia'):live?(g.frozen>0?'Riparti':'Ferma'):'Lancia',off=g.state!=='aim'&&g.state!=='vision'&&!live;
+    const live=g.state==='flying'&&g.power&&g.skill.tap&&!g.finale&&(!g.used||g.frozen>0),t=g.state==='vision'?'Conferma':g.state==='aim'?(g.choosing?'Salta':'Lancia'):live?(g.skill.tapLabel||(g.frozen>0?'Riparti':'Ferma')):'Lancia',off=g.state!=='aim'&&g.state!=='vision'&&!live;
     if(fire.textContent!==t){fire.textContent=t;fire.style.fontSize=t.length>7?'14px':''}if(fire.disabled!==off)fire.disabled=off}
 
   // Tre livelli: sfondo con le sfere, parti in movimento, cornice con le scritte. Il primo e il terzo si ridisegnano solo
@@ -133,7 +135,7 @@
     if(sink<1){c.save();c.translate(0,60*sink);P.theme.basket(c,pbx+(g.bx-pbx)*f);c.restore()}
     if(cup)P.theme.feast(c,g,cup);P.theme.skill(c,g);P.theme.extras(c,g);
     if(g.state==='aim'&&!g.choosing||g.frozen)trajectory();
-    for(const b of g.flying)if(!b.out&&!b.fast&&!b.blade){if(b.copy)c.globalAlpha=.75;const X=b.px+(b.x-b.px)*f,Y=b.py+(b.y-b.py)*f;if(!g.power&&!b.fire||g.party)P.theme.skin(c,b,X,Y,b.r);else P.theme.ball(c,X,Y,b.r,g.power?hero.color:'',b.fire,g.time);c.globalAlpha=1}
+    for(const b of g.flying)if(!b.out&&!b.fast&&!b.blade){if(b.copy)c.globalAlpha=.75;const X=b.px+(b.x-b.px)*f,Y=b.py+(b.y-b.py)*f;if(!g.power&&!b.fire||g.party)P.theme.skin(c,b,X,Y,b.r);else if(!P.theme.special(c,g,b,X,Y))P.theme.ball(c,X,Y,b.r,g.power?hero.color:'',b.fire,g.time);c.globalAlpha=1}
     c.restore();P.theme.cannon(c,g);c.save();field(c);P.theme.burns(c);P.fx.draw(c);if(g.state==='coin')P.theme.coin(c,g);c.restore();
   }
   // Zoom e rallentatore: quando la pallina sta per prendere l'ultima arancione, e poi nel finale
