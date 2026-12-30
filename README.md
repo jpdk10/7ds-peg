@@ -14,6 +14,7 @@ Test: `node test.js` (livelli, poteri e partite simulate) e `node smoke.js`. I v
 - Palline extra in base ai punti di un singolo tiro (`shotBalls`), dal cestino e con testa o croce dopo un tiro a vuoto.
 - Tiri speciali sulle arancioni (`styleBonus`): lungo, di sponda, sul filo.
 - Ultima arancione: rallentatore, zoom e scritta (`camera` in `src/main.js`), poi la grande festa del regno: 7 calici (`cups`), tutti al massimo se l'arena è vuota.
+- Percorso: Gioca, livello, eroe. "Continua" porta al primo livello non ancora vinto (`P.records.next`). L'eroe preferito (`P.favorite`) è già selezionato e si cambia dal menu; tutti i livelli sono aperti.
 - Ogni pallina avanzata vale `ballPrize` punti. Il record di ogni livello è salvato nel browser (`src/records.js`).
 
 ## Telefono

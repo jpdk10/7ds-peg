@@ -24,8 +24,10 @@
     if(touch&&!hinted){hinted=true;try{localStorage.setItem('sds-peg-hint','1')}catch(e){}P.fx.text(C.W/2,330,'Trascina per mirare, poi tocca Lancia',5)}}
   function act(a){
     P.audio.unlock();const[n,v,k]=a.split(':');
-    if(n==='play')play(+v,k);else if(n==='chars')P.ui.chars(+v,hero.id);else if(n==='pick')P.ui.pick(+v,k);else if(n==='retry')play(index);
-    else if(n==='levels')P.ui.select(v===undefined?index<0?1:P.phase(P.levels[index]):+v);
+    if(n==='play')play(+v,k);else if(n==='chars')P.ui.chars(+v,k||P.favorite.get().id);else if(n==='pick')P.ui.pick(v==='fav'?v:+v,k);else if(n==='retry')play(index);
+    else if(n==='levels')P.ui.select(v===undefined?P.phase(P.levels[Math.max(0,P.records.next())]):+v);
+    else if(n==='fav')P.ui.chars('fav',P.favorite.get().id);
+    else if(n==='setfav'){P.favorite.set(v);P.ui.menu()}
     else if(n==='wipe')P.ui.wipe();
     else if(n==='turn'){body.classList.add('turned');resize()}
     else if(n==='menu'){game=null;paused=true;P.ui.menu()}
