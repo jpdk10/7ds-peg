@@ -70,3 +70,6 @@ P.on('aura',b=>P.fx.ring(b.x,b.y,'#ffc04a',50));
 P.on('auraHit',(x,y)=>{P.fx.ring(x,y,'#fffbe0',P.cfg.auraR);P.fx.ring(x,y,'#ff9a1f',P.cfg.auraR*1.2);P.fx.burst(x,y,'#ffc53d',46)});
 P.on('spark',b=>P.fx.burst(b.x,b.y,'#9fdcff',5));
 P.on('wrap',b=>{for(const x of[6,P.cfg.W-6])P.fx.ring(x,b.y,'#8fdcff',64);P.fx.burst(b.x,b.y,'#d8f4ff',12)});
+P.on('reel',b=>{P.fx.ring(b.x,b.y,'#fff',64);P.fx.burst(b.x,b.y,'#dff4ff',14)});
+P.on('slice',e=>P.fx.burst(e.x,e.y,'#e8f8ff',6));
+P.on('home',b=>{P.fx.ring(b.x,b.y,'#bff0ff',70);P.fx.text(P.cfg.W/2,190,'Pallina recuperata!')});

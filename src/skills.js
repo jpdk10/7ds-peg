@@ -254,6 +254,16 @@ P.skills={
       // Mai del tutto verticale: così continua a passare da un lato all'altro
       if(Math.abs(b.vx)<260)b.vx=(b.vx<0||!b.vx&&Math.random()<.5?-1:1)*(260+Math.random()*160)},
     fly(g,b,dt){if(b.zapped){b.zapped=false;if(g.flying.includes(b))P.emit('wrap',b)}if(b.zip<=0)return;b.zip-=dt;b.vy-=P.cfg.gravity*dt*.72;const v=Math.hypot(b.vx,b.vy)||1,k=P.cfg.zipSpeed/v;b.vx*=k;b.vy*=k;if(b.zip<=0||!b.wraps){b.zip=b.wraps=b.top=0;b.vx*=.62;b.vy*=.62}}},
+  // Ichigo: la pallina è legata a una benda bianca. Dopo clothTime secondi, o un attimo prima di cadere, la benda la tira indietro
+  // in linea retta fino al cannone: al ritorno colpisce tutto ciò che incontra e la pallina non si perde
+  ribbon:{
+    step(g,dt){const b=g.ball,C=P.cfg;if(b.out)return;
+      if(!g.reel){if(g.finale||!(b.t>C.clothTime||b.vy>0&&b.y>C.floorY-8))return;
+        g.reel={x0:b.x,y0:b.y,t:0,left:Math.hypot(g.start.x-b.x,g.start.y-b.y),a:Math.atan2(g.start.y-b.y,g.start.x-b.x)};b.vx=b.vy=0;b.hold=9;P.emit('reel',b);return}
+      const r=g.reel;r.t+=dt;g.idle=0;b.hold=9;if(r.t<.16)return;const l=Math.min(r.left,C.clothSpeed*dt),c=Math.cos(r.a),n=Math.sin(r.a),x=b.x,y=b.y;r.left-=l;
+      for(const e of g.elements)if(!e.dead&&!e.gone&&!e.off){const k=Math.max(0,Math.min(l,(e.x-x)*c+(e.y-y)*n));if(P.physics.distance(e,x+c*k,y+n*k)<C.clothWidth){P.emit('hit',e);if(e.hp!==Infinity){g.score.hit();g.damage(e,2);P.emit('slice',e,r.a)}}}
+      b.x+=c*l;b.y+=n*l;
+      if(r.left<=0&&!g.finale){b.out=true;g.saved=true;if(!g.chaos)g.balls++;P.emit('home',b)}else if(r.left<=0){b.hold=0;b.vy=60}}},
   // Gowther (armatura): prima di ogni tiro si possono fare 2 scambi di posto (swapCount). La logica è in choose di game.js
   swap:{ready(g){if(g.manual)g.choosing=P.cfg.swapCount}}
 };

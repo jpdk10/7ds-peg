@@ -65,3 +65,6 @@ P.on('aura',()=>[440,880].forEach((f,i)=>P.audio.tone(f,.3,i*.06)));
 P.on('auraHit',()=>{P.audio.tone(85,.45,0,'sawtooth');P.audio.tone(700,.25,.02)});
 P.on('wrap',()=>P.audio.tone(1500,.1,0,'square'));
 P.on('spark',()=>P.audio.tone(1000+Math.random()*500,.05,0,'square'));
+P.on('reel',()=>{P.audio.tone(260,.12,0,'triangle');[500,900,1500].forEach((f,i)=>P.audio.tone(f,.1,.08+i*.05,'triangle'))});
+P.on('slice',()=>P.audio.tone(2100,.05,0,'triangle'));
+P.on('home',()=>[660,990].forEach((f,i)=>P.audio.tone(f,.2,i*.08)));

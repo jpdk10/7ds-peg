@@ -177,7 +177,7 @@
     if(id==='vision'&&g.seek)search(x,g);
     if(id==='vision'&&g.seen&&!g.seen.no)future(x,g);
     if(id==='swap')control(x,g);
-    if(id==='thunder')slumber(x,g);if(id==='jajan')hands3(x,g);if(id==='zip')edges(x,g);
+    if(id==='thunder')slumber(x,g);if(id==='jajan')hands3(x,g);if(id==='zip')edges(x,g);if(id==='ribbon'&&g.state==='flying'&&!g.ball.out)cloth(x,g);
     if(id==='portals'&&g.gates){
       // Un filo di luce unisce i portali gemelli mentre si mira
       if(g.state==='aim')for(const i of[0,2]){const a=g.gates[i],b=g.gates[i+1];x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.setLineDash([3,11]);x.lineDashOffset=-t*30;x.lineCap='round';x.lineWidth=3;x.strokeStyle=i?'#7ce0ffb0':'#c58bffb0';x.stroke();x.setLineDash([])}
@@ -328,6 +328,15 @@
     if(b.mode==='Forbici'){const a=Math.atan2(b.vy,b.vx);x.save();x.translate(X,Y);x.rotate(a);for(const d of[-1,1]){const o=d*(.2+.16*Math.sin(t*16));x.save();x.rotate(o);x.beginPath();x.moveTo(-34,0);x.quadraticCurveTo(-4,-7*d,30,0);x.quadraticCurveTo(-4,4*d,-34,0);x.fillStyle='#ffd98a';x.fill();x.lineWidth=2;x.strokeStyle='#b9601c';x.stroke();x.restore()}x.restore();glow(x,X,Y,9,'#fff','#ffd98a','#ff9a1f');return true}
     if(b.mode==='Carta'&&!g.used)glow(x,X,Y,14+2*Math.sin(t*18),'#fff6d8','#ffc04a','#ff8a1f');
     return false}
+  // Ichigo: striscia di stoffa dal cannone alla pallina. Morbida e ondeggiante in volo, tesa quando tira
+  function cloth(x,g){const b=g.ball,s=g.start,r=g.reel,t=g.time,dx=b.x-s.x,dy=b.y-s.y,d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d,N=26,p=[],k=r?Math.max(0,1-r.t*7):1,sag=Math.min(70,18+d*.16)*k,side=b.vx>=0?1:-1;
+    for(let i=0;i<=N;i++){const q=i/N,e=Math.sin(q*Math.PI),o=e*(sag*.55*side+Math.sin(q*9-t*7)*9*k+(r?Math.sin(q*40-t*60)*2.2:0));p.push([s.x+dx*q+nx*o,s.y+dy*q+ny*o+e*sag*.5])}
+    // Due bordi: la larghezza cambia lungo la stoffa, come se girasse su se stessa
+    const w=i=>{const q=i/N;return(3.1+1.7*Math.sin(q*7-t*3.4))*(r?.85:1)};x.save();x.lineJoin='round';x.lineCap='round';x.beginPath();for(let i=0;i<=N;i++)x.lineTo(p[i][0]+nx*w(i),p[i][1]+ny*w(i));for(let i=N;i>=0;i--)x.lineTo(p[i][0]-nx*w(i),p[i][1]-ny*w(i));x.closePath();
+    x.lineWidth=3.4;x.strokeStyle='#1b2234';x.stroke();x.fillStyle=r?'#ffffff':'#f3f1ea';x.fill();x.beginPath();for(let i=0;i<=N;i++)x.lineTo(p[i][0]-nx*w(i)*.45,p[i][1]-ny*w(i)*.45);x.lineWidth=1.3;x.strokeStyle='#a9b2c6';x.stroke();
+    // Un capo libero che sventola accanto alla pallina
+    if(!r){x.beginPath();x.moveTo(b.x,b.y);const a=Math.atan2(-b.vy,-b.vx);x.quadraticCurveTo(b.x+Math.cos(a+.5)*16,b.y+Math.sin(a+.5)*16+Math.sin(t*15)*4,b.x+Math.cos(a)*30,b.y+Math.sin(a)*30+Math.sin(t*13)*7);x.lineWidth=5.6;x.strokeStyle='#1b2234';x.stroke();x.lineWidth=3.4;x.strokeStyle='#f3f1ea';x.stroke()}
+    else{x.translate(b.x,b.y);x.rotate(r.a);for(const[R,o,col]of[[25,0,'#7fd8ff55'],[21,2,'#bff0ffb0'],[17,4,'#ffffff']]){x.beginPath();x.moveTo(-6,-R);x.quadraticCurveTo(R*1.1+8,0,-6,R);x.quadraticCurveTo(R*.45+o,0,-6,-R);x.closePath();x.fillStyle=col;x.fill()}}x.restore()}
   // Miniatura di un livello per la mappa
   function thumb(cv,level){
     const x=cv.getContext('2d'),k=cv.width/P.cfg.W;x.setTransform(k,0,0,k,0,-140*k);const n=Math.round(level.elements.length/((level.random||{}).target||1));

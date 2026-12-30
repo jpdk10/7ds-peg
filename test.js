@@ -31,9 +31,12 @@ for(const l of P.levels)for(let k=0;k<4;k++){const g=new P.Game(l,'kagura');g.po
 // Eroi degli eventi: Zenitsu vale 2 tiri, Gon alterna i tre segni, Inosuke lancia due palline, Killua esce da un lato e rientra dall'altro.
 // Ogni tiro deve finire e le palline restare nel campo
 {const g=new P.Game(P.levels[0],'thunder');g.activatePower();if(g.pending!==2)throw new Error('Zenitsu: tiri sbagliati')}
-for(const s of['thunder','fangs','jajan','zip'])for(const l of[...P.levels,P.chaos.level()])for(let k=0;k<3;k++){const g=new P.Game(l,s);g.power=3;g.streak=k;g.angle=.3+Math.random()*2.5;g.launch();let c=0;
+for(const s of['thunder','fangs','jajan','zip','ribbon'])for(const l of[...P.levels,P.chaos.level()])for(let k=0;k<3;k++){const g=new P.Game(l,s);g.power=3;g.streak=k;g.angle=.3+Math.random()*2.5;g.launch();let c=0;
   if(s==='fangs'&&g.flying.length!==2||s==='jajan'&&g.ball.mode!==P.skills.jajan.modes[k])throw new Error(s+': inizio sbagliato');
   while(g.state==='flying'&&!g.finale&&!g.party){g.update(P.cfg.step);if(++c>4800)throw new Error(s+': tiro infinito');for(const b of g.flying)if(!Number.isFinite(b.x+b.y+b.vx+b.vy)||b.x<-30||b.x>P.cfg.W+30)throw new Error(s+': fuori dal campo')}}
+// Ichigo: la pallina torna sempre, prima di cadere o dopo clothTime secondi, e non si perde
+for(const l of P.levels)for(let k=0;k<3;k++){const g=new P.Game(l,'ribbon');g.power=3;g.angle=.3+Math.random()*2.5;const n=g.balls;g.launch();let c=0,t=0;while(g.state==='flying'&&!g.finale){g.update(P.cfg.step);if(g.reel&&!t)t=g.flight;if(++c>1200)throw new Error('benda: tiro troppo lungo')}
+  if(!g.finale&&(g.balls<n||t>P.cfg.clothTime+.1))throw new Error('benda: pallina persa, livello '+l.number)}
 // Infinity Chaos: mappe con abbastanza posti e partita che finisce da sola
 for(let i=0;i<60;i++)if(P.chaos.layout().length<60)throw new Error('mappa troppo vuota');
 {const g=new P.Game(P.chaos.level(),'counter');let c=0;while(g.state!=='won'){if(g.state==='aim'){g.angle=.3+Math.random()*2.5;g.launch()}g.update(P.cfg.step);if(++c>120*400)throw new Error('Infinity Chaos non finisce')}if(!g.party||g.party.cups.length<1)throw new Error('manca la festa finale')}

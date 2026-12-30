@@ -15,6 +15,8 @@ const P = {
     // Zenitsu: secondi di sonno, velocità e larghezza dello scatto. Inosuke: raggio e deviazione massima (radianti) delle palline scheggiate.
     // Gon: raggio del sasso e del suo pugno, velocità e raggio della sfera d'aura. Killua: durata, velocità, passaggi da un lato all'altro
     napTime:.95,dashSpeed:3400,dashWidth:17,fangR:10.5,fangTwist:.62,fangTime:6,rockR:16,rockBlast:66,auraSpeed:720,auraR:74,zipTime:4.2,zipSpeed:780,zipMax:6,zipR:13,
+    // Ichigo: secondi prima che la benda tiri, velocità e larghezza del ritorno
+    clothTime:6,clothSpeed:950,clothWidth:15,
     // Quanto il cannone può puntare sopra l'orizzontale (25°): sotto i 20° le sfere in alto ai lati diventano imprendibili, si controlla con reach.js
     aimUp:.44,
     // Boss: secondi fra una pallina avanzata e l'altra nel colpo finale

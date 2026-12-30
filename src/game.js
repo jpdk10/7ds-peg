@@ -25,7 +25,7 @@ P.Game=class{
   }
   // Dati della pallina all'inizio di ogni tiro
   fresh(b){b.r=P.cfg.ballR;b.heavy=1;b.slow=b.t=b.hold=b.air=0;b.out=b.pierce=b.wall=b.free=b.copy=b.fire=b.blade=false;b.top=b.fast=b.mad=0;b.trail=null;b.wraps=b.zip=0;b.zapped=b.nap=b.jag=b.back=b.punch=false;b.mode='';b.hx=b.x;b.hy=b.y;b.px=b.x;b.py=b.y;if(this.power&&this.skill.start)this.skill.start(this,b)}
-  clearSkill(){this.hands=null;this.thrown=[];this.charges=[];this.bolt=null;this.pillow=null;this.caught=0;this.guard=0;this.guarding=false;this.used=false;this.lance=this.sun=null;this.frozen=0;this.wave=this.cell=this.dash=this.aura=null}
+  clearSkill(){this.hands=null;this.thrown=[];this.charges=[];this.bolt=null;this.pillow=null;this.caught=0;this.guard=0;this.guarding=false;this.used=false;this.lance=this.sun=null;this.frozen=0;this.wave=this.cell=this.dash=this.aura=this.reel=null}
   pick(){const l=this.elements.filter(e=>e.type==='normal'&&!e.dead);return l[Math.random()*l.length|0]}
   paint(e,type){if(!e)return;const t=P.types[type];e.type=type;e.color=t.color;e.score=t.score;e.hp=t.hp}
   // Una sola sfera viola: a ogni tiro si sposta su una sfera blu a caso
@@ -103,7 +103,7 @@ P.Game=class{
   }
   // Grande festa del regno: le palline ancora in volo cadono nei calici. Se non ce ne sono, ne parte una d'onore
   startParty(){
-    if(this.party)return;this.party={end:0,cups:[],total:0};this.lance=this.sun=this.bolt=this.pillow=this.hands=null;this.charges=[];this.cell=this.dash=this.aura=null;this.dropShards();if(this.skill.over)this.skill.over(this);this.thrown=[];this.frozen=0;this.guard=0;this.flight=this.idle=0;
+    if(this.party)return;this.party={end:0,cups:[],total:0};this.lance=this.sun=this.bolt=this.pillow=this.hands=null;this.charges=[];this.cell=this.dash=this.aura=this.reel=null;this.dropShards();if(this.skill.over)this.skill.over(this);this.thrown=[];this.frozen=0;this.guard=0;this.flight=this.idle=0;
     if(this.flying.every(b=>b.out)){const b=this.ball,a=this.angle;this.angle=.5+Math.random()*2.14;this.reset(b);this.angle=a;b.out=false;b.copy=false;b.px=b.x;b.py=b.y;b.t=b.air=b.slow=0;this.flying=[b]}
     for(const b of this.flying){b.r=P.cfg.ballR;b.heavy=1;b.pierce=b.blade=b.nap=b.jag=false;b.mode='';b.hold=b.top=b.fast=b.mad=b.wraps=b.zip=0}P.emit('party',this)}
   allClear(){return this.elements.every(e=>e.dead||e.hp===Infinity)}
