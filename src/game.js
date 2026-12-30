@@ -25,7 +25,7 @@ P.Game=class{
   }
   // Dati della pallina all'inizio di ogni tiro
   fresh(b){b.r=P.cfg.ballR;b.heavy=1;b.slow=b.t=b.hold=b.air=0;b.out=b.pierce=b.wall=b.free=b.copy=b.fire=b.blade=false;b.top=b.fast=b.mad=0;b.trail=null;b.hx=b.x;b.hy=b.y;b.px=b.x;b.py=b.y;if(this.power&&this.skill.start)this.skill.start(this,b)}
-  clearSkill(){this.hands=null;this.thrown=[];this.charges=[];this.bolt=null;this.pillow=null;this.caught=0;this.guard=0;this.guarding=false;this.used=false;this.lance=this.sun=null;this.frozen=0;this.wave=null}
+  clearSkill(){this.hands=null;this.thrown=[];this.charges=[];this.bolt=null;this.pillow=null;this.caught=0;this.guard=0;this.guarding=false;this.used=false;this.lance=this.sun=null;this.frozen=0;this.wave=this.cell=null}
   pick(){const l=this.elements.filter(e=>e.type==='normal'&&!e.dead);return l[Math.random()*l.length|0]}
   paint(e,type){if(!e)return;const t=P.types[type];e.type=type;e.color=t.color;e.score=t.score;e.hp=t.hp}
   // Una sola sfera viola: a ogni tiro si sposta su una sfera blu a caso
@@ -65,6 +65,8 @@ P.Game=class{
     P.emit('destroy',e,v);
     if(!this.chaos&&!this.finale&&this.isGoal(e)&&!this.remaining()){this.finale=e;P.emit('finale',e)}
   }
+  // Arancione trasformata in blu: vale come presa, ma il blocchetto resta in campo
+  purify(e){if(this.chaos)this.warm(e);const n=e.score;this.paint(e,'normal');this.rate();P.emit('cleanse',e,this.score.add(n));P.dirty=true}
   // Moltiplicatore in base alle arancioni prese (o al calore, in Infinity Chaos)
   rate(){const q=this.progress();this.score.meter=q>=.88?10:q>=.72?5:q>=.6?3:q>=.4?2:1}
   remove(e){e.gone=true;P.emit('clear',e)}
@@ -99,7 +101,7 @@ P.Game=class{
   }
   // Grande festa del regno: le palline ancora in volo cadono nei calici. Se non ce ne sono, ne parte una d'onore
   startParty(){
-    if(this.party)return;this.party={end:0,cups:[],total:0};this.lance=this.sun=this.bolt=this.pillow=this.hands=null;this.charges=[];this.dropBarriers();if(this.skill.over)this.skill.over(this);this.thrown=[];this.frozen=0;this.guard=0;this.flight=this.idle=0;
+    if(this.party)return;this.party={end:0,cups:[],total:0};this.lance=this.sun=this.bolt=this.pillow=this.hands=null;this.charges=[];this.cell=null;this.dropShards();if(this.skill.over)this.skill.over(this);this.thrown=[];this.frozen=0;this.guard=0;this.flight=this.idle=0;
     if(this.flying.every(b=>b.out)){const b=this.ball,a=this.angle;this.angle=.5+Math.random()*2.14;this.reset(b);this.angle=a;b.out=false;b.copy=false;b.px=b.x;b.py=b.y;b.t=b.air=b.slow=0;this.flying=[b]}
     for(const b of this.flying){b.r=P.cfg.ballR;b.heavy=1;b.pierce=b.blade=false;b.hold=b.top=b.fast=b.mad=0}P.emit('party',this)}
   allClear(){return this.elements.every(e=>e.dead||e.hp===Infinity)}
@@ -150,7 +152,7 @@ P.Game=class{
     this.shotStart=this.score.total;
     if(this.skill.timed){this.clock+=this.dayTime()*this.pending/P.cfg.powerBalls;this.power=this.clock>0?1:0}
     else{if(this.power)this.power--;this.power+=this.pending}
-    this.pending=0;if(!this.power){this.dropBarriers();if(this.skill.over)this.skill.over(this)}
+    this.pending=0;if(!this.power){this.dropShards();if(this.skill.over)this.skill.over(this)}
     this.movePurple();this.state='aim';
     if(this.chaos){if(this.party){this.score.stats.party=this.party.total;this.state='won';P.emit('win',this);return}this.reshuffle()}
     if(!this.chaos&&!this.remaining()){const s=this.score;s.stats.party=this.party?this.party.total:0;s.stats.left=this.balls;
@@ -159,7 +161,7 @@ P.Game=class{
     else if(!this.balls){this.state='lost';P.emit('lose',this)}
     else if(this.power)this.prepare();
   }
-  dropBarriers(){const t=e=>e.type==='barrier'||e.type==='shard';if(this.elements.some(t))this.elements=this.elements.filter(e=>!t(e))}
+  dropShards(){const t=e=>e.type==='shard';if(this.elements.some(t))this.elements=this.elements.filter(e=>!t(e))}
   // Punto libero in un'area: fra tanti a caso sceglie il primo con abbastanza spazio, contando anche chi si muove
   spot(r,x0,x1,y0,y1,taken=[]){
     const live=this.elements.filter(e=>!e.gone),T=[0,2,4,6,9,13,17];let best=null,room=-1e9;
@@ -190,7 +192,7 @@ P.Game=class{
     for(const e of this.elements)if(e.dead&&!e.gone&&this.time-e.deadAt>.45){this.remove(e);this.rev++}
     if((this.grow+=dt)<C.chaosSpawn||this.calm&&this.skill.balls)return;this.grow=0;
     if(this.elements.some(e=>e.gone))this.elements=this.elements.filter(e=>!e.gone);
-    const n={},used=new Set();let alive=0;for(const e of this.elements){if(e.slot!==undefined)used.add(e.slot);if(!e.dead&&e.type!=='shard'&&e.type!=='barrier'){alive++;n[e.type]=(n[e.type]||0)+1}}
+    const n={},used=new Set();let alive=0;for(const e of this.elements){if(e.slot!==undefined)used.add(e.slot);if(!e.dead&&e.type!=='shard'){alive++;n[e.type]=(n[e.type]||0)+1}}
     if(alive>=Math.min(C.chaosPegs,this.level.elements.length-6))return;
     const M=C.chaosMix,lack=t=>(n[t]||0)<M[t],q=this.rnd(),due=this.world-this.mapAt>C.chaosMap;
     const type=lack('green')&&!due&&this.time-this.greenAt>C.chaosGreen?'green':q<.5&&lack('target')?'target':q>.93&&lack('special')?'special':q>.87&&lack('explosive')?'explosive':q>.8&&lack('tough')?'tough':'normal';
@@ -236,7 +238,7 @@ P.Game=class{
   confirm(){if(this.state==='vision'){this.state='aim';this.launch()}}
   refuse(){if(this.state==='vision'){this.state='aim';this.seen.no=true;this.aim(this.target.x,this.target.y);P.emit('refuse',this)}}
   // Mind Control: blocchetto più vicino al punto indicato
-  under(x,y){let m=null,d=26;for(const e of this.elements)if(!e.dead&&!e.gone&&e.type!=='barrier'){const k=P.physics.distance(e,x,y);if(k<d){d=k;m=e}}return m}
+  under(x,y){let m=null,d=26;for(const e of this.elements)if(!e.dead&&!e.gone){const k=P.physics.distance(e,x,y);if(k<d){d=k;m=e}}return m}
   // Il primo tocco sceglie, il secondo scambia. Si scambiano i tipi e non le posizioni: così anche chi si muove o ha un'altra forma resta al suo posto
   choose(x,y){
     if(!this.choosing)return;const e=this.under(x,y);if(!e)return;const a=this.picked;

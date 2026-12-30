@@ -121,7 +121,6 @@
   function element(x,e){
     // Fantasma: resta appena visibile finché non torna solido
     if(e.off){x.globalAlpha=.22;element(x,{...e,off:false});x.globalAlpha=1;return}
-    if(e.type==='barrier')return dome(x,e);
     if(e.half!==undefined)return half(x,e);
     if(e.shape==='arc'||e.shape==='bar')return e.live?turning(x,e):brick(x,e);
     if(e.shape==='rect'){x.fillStyle=e.color;x.fillRect(e.x-e.w/2,e.y-e.h/2,e.w,e.h);return}
@@ -146,8 +145,14 @@
     x.save();x.beginPath();x.arc(X,Y,R,e.half-Math.PI/2,e.half+Math.PI/2);x.closePath();x.clip();x.drawImage(sprite(e.src||'normal'),X-R,Y-R,R*2,R*2);x.restore();
     x.lineCap='round';for(const[w,col]of[[4.5,'#7a4a08'],[2.4,'#fff6c0']]){x.beginPath();x.moveTo(X-s*10.5,Y+c*10.5);x.lineTo(X+s*10.5,Y-c*10.5);x.lineWidth=w;x.strokeStyle=col;x.stroke()}
     if(e.dead){x.beginPath();x.arc(e.x,e.y,4,0,7);x.fillStyle='#fff';x.fill()}}
-  function dome(x,e){const g=x.createRadialGradient(e.x-5,e.y-6,2,e.x,e.y,e.r);g.addColorStop(0,'#fff');g.addColorStop(.35,'#d9c2ffcc');g.addColorStop(1,'#7a3cffaa');x.beginPath();x.arc(e.x,e.y,e.r,0,7);x.fillStyle=g;x.fill();
-    x.lineWidth=3;x.strokeStyle='#2a0f55';x.stroke();x.beginPath();x.arc(e.x,e.y,e.r-2,0,7);x.lineWidth=2;x.strokeStyle='#f0e4ff';x.stroke()}
+  // Prigione sferica: bolla viola, con un arco che mostra il tempo rimasto e un lampo dove la pallina urta la parete
+  function dome(x,c){
+    const R=c.R*Math.min(1,.4+c.t*5),left=1-c.t/P.cfg.prisonTime,g=x.createRadialGradient(c.x-R*.3,c.y-R*.35,R*.1,c.x,c.y,R);
+    g.addColorStop(0,'#ffffff14');g.addColorStop(.6,'#b58cff1f');g.addColorStop(.9,'#8a4dff59');g.addColorStop(1,'#c9a6ffa6');
+    x.beginPath();x.arc(c.x,c.y,R,0,7);x.fillStyle=g;x.fill();x.lineWidth=9;x.strokeStyle='#5b1fb880';x.stroke();x.lineWidth=2.5;x.strokeStyle='#b58cff';x.stroke();
+    x.lineCap='round';x.beginPath();x.arc(c.x,c.y,R,-Math.PI/2,-Math.PI/2+Math.PI*2*left);x.lineWidth=4;x.strokeStyle='#f4ecff';x.stroke();
+    x.beginPath();x.arc(c.x,c.y,R*.84,3.55,4.35);x.lineWidth=7;x.strokeStyle='#ffffff66';x.stroke();x.beginPath();x.arc(c.x,c.y,R*.84,4.5,4.62);x.stroke();
+    const k=c.t-c.bump;if(c.bump>=0&&k<.25){x.globalAlpha=1-k*4;x.beginPath();x.arc(c.x,c.y,R,c.a-.45,c.a+.45);x.lineWidth=11;x.strokeStyle='#fff';x.stroke();x.globalAlpha=1}}
   // Effetti dei poteri, sopra le sfere
   function skill(x,g){
     if(g.guard>0)barrier(x,g);
@@ -171,6 +176,7 @@
     if(id==='chain')storm(x,g);
     if(id==='wings')rail(x,g);
     if(id==='purge')calm(x,g);
+    if(id==='fortress'&&g.cell)dome(x,g.cell);
     if(id==='vision'&&g.seek)search(x,g);
     if(id==='vision'&&g.seen&&!g.seen.no)future(x,g);
     if(id==='swap')control(x,g);

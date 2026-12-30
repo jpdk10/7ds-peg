@@ -37,7 +37,9 @@ P.on('bolt',q=>q.forEach(p=>{P.fx.ring(p.x,p.y,'#fff',70);P.fx.burst(p.x,p.y,'#8
 P.on('cushion',b=>P.fx.ring(b.x,b.y,'#b6e85a',90));
 P.on('port',(a,b)=>{P.fx.ring(a.x,a.y,'#8ea2ff',50);P.fx.ring(b.x,b.y,'#fff',60);P.fx.burst(b.x,b.y,'#c9d2ff',14)});
 P.on('burn',b=>P.fx.burst(b.x,b.y,'#ff8a1f',7));
-P.on('barrier',e=>P.fx.ring(e.x,e.y,'#b58cff',40));
+P.on('prison',c=>{P.fx.ring(c.x,c.y,'#fff',c.R);P.fx.ring(c.x,c.y,'#b58cff',c.R+40)});
+P.on('wall',b=>P.fx.burst(b.x,b.y,'#c9a6ff',3));
+P.on('burst',c=>{P.fx.ring(c.x,c.y,'#e9dcff',c.R+70);for(let i=0;i<10;i++)P.fx.burst(c.x+Math.cos(i*.628)*c.R,c.y+Math.sin(i*.628)*c.R,'#b58cff',2)});
 P.on('grab',b=>P.fx.ring(b.x,b.y,'#c05bff',55));
 P.on('hurl',b=>P.fx.burst(b.x,b.y,'#c05bff',18));
 P.on('hint',t=>P.fx.text(P.cfg.W/2,400,t,3));
@@ -45,7 +47,7 @@ P.on('snatch',g=>{P.fx.ring(P.cfg.W/2,300,'#ff5468',260);P.fx.ring(P.cfg.W/2,300
 P.on('back',e=>P.fx.ring(e.x,e.y,'#ff8a97',26));
 P.on('rage',b=>P.fx.burst(b.x,b.y,'#a23cff',5));
 P.on('purge',g=>{for(let i=0;i<3;i++)P.fx.ring(P.cfg.W/2,120,i%2?'#fff':'#c9ffd8',220+i*150)});
-P.on('cleanse',e=>P.fx.ring(e.x,e.y,'#c9ffd8',34));
+P.on('cleanse',(e,v)=>{P.fx.ring(e.x,e.y,'#c9ffd8',44);P.fx.ring(e.x,e.y,'#ff9a3d',24);P.fx.burst(e.x,e.y,'#ffb45c',8);P.fx.text(e.x,e.y-20,'+'+v,1.1)});
 P.on('cut',(e,b)=>{P.fx.ring(e.x,e.y,'#fff6c0',30);P.fx.burst(e.x,e.y,'#ffe98a',6)});
 P.on('trade',(a,b)=>{P.fx.ring(a.x,a.y,'#c58bff',46);P.fx.ring(b.x,b.y,'#c58bff',46)});
 P.on('born',e=>P.fx.ring(e.x,e.y,e.color,24));

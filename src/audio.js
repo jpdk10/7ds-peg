@@ -49,3 +49,7 @@ P.on('seek',()=>[330,415,494,622].forEach((f,i)=>P.audio.tone(f,.5,i*.22)));
 P.on('shuffle',()=>[220,440,330,660,495,990].forEach((f,i)=>P.audio.tone(f,.14,i*.06,'triangle')));
 P.on('tick',n=>P.audio.tone(n<=3?1175:880,.12,0,'square'));
 P.on('timeup',()=>[784,659,523].forEach((f,i)=>P.audio.tone(f,.3,i*.13,'triangle')));
+P.on('prison',()=>[220,330,440,660].forEach((f,i)=>P.audio.tone(f,.22,i*.05,'triangle')));
+P.on('wall',()=>P.audio.tone(520+Math.random()*160,.08,0,'triangle'));
+P.on('burst',()=>[880,660,440].forEach((f,i)=>P.audio.tone(f,.16,i*.05)));
+P.on('cleanse',()=>P.audio.tone(1320,.3));

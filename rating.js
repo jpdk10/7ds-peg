@@ -4,7 +4,7 @@ const fs=require('fs'),vm=require('vm');process.chdir(__dirname);
 const files=[...fs.readFileSync('index.html','utf8').matchAll(/script src="([^"]+)"/g)].map(m=>m[1]).filter(f=>/levels|config|physics|elements|shapes|skills|scoring|chaos|game/.test(f));
 // Dentro una funzione i nomi sono locali: le simulazioni vanno molto più veloci
 vm.runInNewContext('((Math,Set,Map,Number,Array,Object,Error,Date)=>{'+files.map(f=>fs.readFileSync(f,'utf8')).join('\n')+`
-P.cfg.visionTries=40;P.skills.nessuno={};
+P.cfg.visionTries=40;Object.assign(P.cfg,CFG);P.skills.nessuno={};
 const rnd=Math.random,PIERCE={wings:4,blade:5,spear:3};
 // Quanto promette un punto: arancioni vicine, un verde se il potere è spento, un po' tutto il resto
 function near(g,x,y,R){let v=0;for(const e of g.elements)if(!e.dead&&!e.gone&&!e.off){const d=Math.hypot(e.x-x,e.y-y);if(d<R)v+=(1-d/R*.6)*(g.isGoal(e)?2:e.type==='green'?(g.power?1:3):e.type==='purple'||e.type==='special'?1:.3)}return v}
@@ -18,7 +18,7 @@ function aim(g){
   if(id==='wings'){g.start.x=best.x;g.start.y=best.y;g.normal=best.n}
   g.angle=best.a+(see?0:(rnd()+rnd()-1)*.035);
   // Mind Control: due arancioni scomode finiscono vicino al primo colpo previsto
-  if(id==='swap'&&best.h.length){g.choosing=P.cfg.swapCount;for(let k=0;k<2;k++){const l=g.elements.filter(e=>!e.dead&&!e.gone&&e.type!=='barrier'),far=l.filter(e=>g.isGoal(e)&&Math.hypot(e.x-best.h[0],e.y-best.h[1])>90).sort((a,b)=>near(g,a.x,a.y,60)-near(g,b.x,b.y,60))[0],
+  if(id==='swap'&&best.h.length){g.choosing=P.cfg.swapCount;for(let k=0;k<2;k++){const l=g.elements.filter(e=>!e.dead&&!e.gone),far=l.filter(e=>g.isGoal(e)&&Math.hypot(e.x-best.h[0],e.y-best.h[1])>90).sort((a,b)=>near(g,a.x,a.y,60)-near(g,b.x,b.y,60))[0],
     to=l.filter(e=>e.type==='normal').sort((a,b)=>Math.hypot(a.x-best.h[0],a.y-best.h[1])-Math.hypot(b.x-best.h[0],b.y-best.h[1]))[0];if(far&&to){g.picked=far;g.choose(to.x,to.y)}}g.skip()}}
 function play(l,s){
   const g=new P.Game(l,s);let c=0;
@@ -43,4 +43,4 @@ for(let r=0;r<ROUNDS;r++)for(const s of ids){
     else{o.n++;o.win+=w;o.val+=w?1+(st.left||0)/l.balls:1-g.remaining()/g.total;o.pts+=g.score.total}}
   for(let k=0;k<2;k++){const g=play(P.chaos.level(),s);o.cn++;o.clog+=Math.log(g.score.total);o.cpts+=g.score.total}
   SAVE(R);console.log(r,s.padEnd(9),'livelli',(o.win/o.n*100).toFixed(0)+'%',(o.val/o.n).toFixed(2),'boss',(o.bwin/o.bn*100).toFixed(0)+'%',(o.bval/o.bn).toFixed(2),'chaos',Math.round(Math.exp(o.clog/o.cn)))}})(Math,Set,Map,Number,Array,Object,Error,Date)`,
-{console,Date,ROUNDS:+process.argv[2]||1,ONLY:process.argv[3]?process.argv[3].split(','):[],LOAD:null,SAVE:r=>process.argv[4]&&fs.writeFileSync(process.argv[4],JSON.stringify(r))});
+{console,Date,CFG:JSON.parse(process.env.CFG||'{}'),ROUNDS:+process.argv[2]||1,ONLY:process.argv[3]?process.argv[3].split(','):[],LOAD:null,SAVE:r=>process.argv[4]&&fs.writeFileSync(process.argv[4],JSON.stringify(r))});

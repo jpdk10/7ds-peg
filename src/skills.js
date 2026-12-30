@@ -41,7 +41,7 @@ P.skills={
       else if(!g.used&&g.ball.vy>0&&g.ball.y>495)this.stop(g)}},
   // Hawk: la pallina è attirata dal blocchetto speciale vivo più vicino, purché sia nel raggio del fiuto. Dopo 2 prede il fiuto si stanca
   sniff:{
-    special:e=>!e.dead&&(e.type!=='normal'&&e.type!=='tough'&&e.type!=='solid'&&e.type!=='barrier'),
+    special:e=>!e.dead&&(e.type!=='normal'&&e.type!=='tough'&&e.type!=='solid'),
     start(g,b){b.found=0;b.chase=0;b.prey=null},
     hit(g,b,e,alive){if(alive&&this.special(e)||alive&&e===b.prey){b.found++;b.chase=0}},
     fly(g,b,dt){b.prey=null;if(b.found>=P.cfg.sniffMax||b.chase>2.5)return;let m=null,d=P.cfg.sniffR;
@@ -118,11 +118,23 @@ P.skills={
     // Ciò che brucia sparisce poco dopo il colpo, senza aspettare la fine del tiro
     step(g){for(const e of g.elements)if(e.dead&&!e.gone&&g.time-e.deadAt>P.cfg.daylightBurn){g.remove(e);P.emit('burn',e)}},
     hit(g,b,e){P.emit('burn',b);if(!e.dead)g.damage(e,2);g.blast(b.x,b.y,b.r+14,1,e)}},
-  // Griamore: barriere sferiche che restano ferme per tutti i tiri del potere e fanno rimbalzare la pallina
-  fortress:{hit(g,b,e){if(e.type!=='barrier')return;const v=Math.hypot(b.vx,b.vy)||1,k=Math.max(1,P.cfg.fortressKick/v);b.vx*=k;b.vy*=k;P.emit('barrier',e)},ready(g){
-    if(g.elements.some(e=>e.type==='barrier'))return;const l=[];
-    for(let i=0;i<P.cfg.fortressCount;i++){const low=i<8,p=low?g.spot(16,75+i*90,75+i*90+84,430,482,l):g.spot(16,110,754,200,400,l);p.r=16;l.push(p)}
-    for(const p of l){const e=P.createElement({type:'barrier',x:p.x,y:p.y,r:16,bounce:1.06},1000+g.elements.length);g.elements.push(e);P.emit('barrier',e)}}},
+  // Griamore: la prima arancione colpita chiude la pallina in una prigione sferica. Finché dura la parete la respinge
+  // e ciò che viene colpito dentro sparisce subito, per non bloccarla; poi la sfera scoppia
+  fortress:{
+    hit(g,b,e,alive){
+      if(g.used||!alive||!g.isGoal(e))return;g.used=true;const C=P.cfg,R=C.prisonR;let best=null;
+      // Fra le posizioni che contengono la pallina si sceglie quella con più arancioni
+      for(const i of[0,-.6,.6])for(const j of[0,-.6,.6]){const x=Math.max(R+4,Math.min(C.W-R-4,b.x+i*R)),y=Math.max(R+40,Math.min(C.H-R-34,b.y+j*R)),far=Math.max(0,Math.hypot(b.x-x,b.y-y)-R+b.r+4);
+        let v=-far;for(const o of g.elements)if(!o.dead&&!o.gone&&!o.off&&Math.hypot(o.x-x,o.y-y)<R-8)v+=g.isGoal(o)?1:.2;if(!best||v>best.v)best={x,y,v}}
+      g.cell={x:best.x,y:best.y,R,t:0,bump:-1,a:0};P.emit('prison',g.cell)},
+    step(g,dt){
+      const c=g.cell,C=P.cfg;if(!c)return;if((c.t+=dt)>C.prisonTime){g.cell=null;P.emit('burst',c);return}
+      for(const e of g.elements)if(e.dead&&!e.gone&&g.time-e.deadAt>.2&&Math.hypot(e.x-c.x,e.y-c.y)<c.R+20)g.remove(e);
+      for(const b of g.flying){if(b.out)continue;const dx=b.x-c.x,dy=b.y-c.y,d=Math.hypot(dx,dy)||1,m=c.R-b.r;if(d<=m)continue;
+        const nx=dx/d,ny=dy/d,vn=b.vx*nx+b.vy*ny;b.x=c.x+nx*m;b.y=c.y+ny*m;if(vn<=0)continue;
+        // Rimbalzo sulla parete, un po' irregolare così non ripete sempre lo stesso giro
+        const a=Math.atan2(b.vy-2*vn*ny,b.vx-2*vn*nx)+(Math.random()-.5)*.6,v=Math.max(C.prisonSpeed,Math.hypot(b.vx,b.vy));b.vx=Math.cos(a)*v;b.vy=Math.sin(a)*v;
+        if(b.vx*nx+b.vy*ny>0){b.vx=-nx*v;b.vy=-ny*v}g.idle=0;c.bump=c.t;c.a=Math.atan2(ny,nx);P.emit('wall',b)}}},
   // Guila (demone): due mani oscure negli angoli bassi afferrano la pallina e la rilanciano verso un'arancione.
   // Ognuna può farlo 2 volte per tiro; al centro la pallina resta scoperta
   hands:{
@@ -166,20 +178,21 @@ P.skills={
     ready(g){if(!g.streak)P.emit('hint','Trascina il cannone lungo i bordi del campo')},
     over(g){g.start={...g.level.arena.start};g.normal=Math.PI/2;g.angle=Math.max(.15,Math.min(Math.PI-.15,g.angle));if(!g.party)g.aim(g.target.x,g.target.y)}},
   // Hendrickson: finché dura il potere niente si muove, il vento cade, il ferro svanisce e le rosse cedono al primo colpo.
-  // A ogni lancio l'onda cancella anche qualche blu, così serve pure nei livelli già fermi
+  // A ogni lancio l'onda trasforma 2 arancioni in blu e ne dà subito i punti: le blu restano per altri punti e rimbalzi
   purge:{
     ready(g){if(g.calm)return;g.calm=true;g.ghosts=[];
       for(const e of g.elements)if(!e.dead){if(e.type==='solid'){e.off=true;g.ghosts.push(e)}else if(e.blink)e.off=false;if(e.type==='tough'){e.hard=e.hp;e.hp=1}}P.dirty=true;P.emit('purge',g)},
-    launch(g){const l=g.elements.filter(e=>!e.dead&&!e.off&&e.type==='normal'),hit=[];for(let i=0;i<P.cfg.purgeBlue&&l.length;i++)hit.push(l.splice(Math.random()*l.length|0,1)[0]);g.wave={x:g.start.x,y:g.start.y,R:0,hit}},
+    // L'ultima arancione non si trasforma mai: quella va colpita davvero
+    launch(g){const l=g.elements.filter(e=>!e.dead&&!e.off&&g.isGoal(e)),n=Math.min(P.cfg.purgeTargets,l.length-1),hit=[];for(let i=0;i<n;i++)hit.push(l.splice(Math.random()*l.length|0,1)[0]);g.wave={x:g.start.x,y:g.start.y,R:0,hit}},
     busy:g=>!!g.wave,
-    step(g,dt){const w=g.wave;if(!w)return;w.R+=760*dt;for(const e of w.hit)if(!e.dead&&Math.hypot(e.x-w.x,e.y-w.y)<w.R){P.emit('cleanse',e);g.damage(e,1);if(!e.gone)g.remove(e)}if(w.R>720)g.wave=null},
+    step(g,dt){const w=g.wave;if(!w)return;w.R+=760*dt;for(const e of w.hit)if(!e.dead&&g.isGoal(e)&&g.remaining()>1&&Math.hypot(e.x-w.x,e.y-w.y)<w.R)g.purify(e);if(w.R>720)g.wave=null},
     over(g){if(!g.calm)return;g.calm=false;for(const e of g.ghosts)e.off=false;g.ghosts=[];for(const e of g.elements)if(e.hard){if(!e.dead)e.hp=e.hard;e.hard=0}for(const e of g.elements)if(e.live&&!e.gone)P.place(e,g.world);P.dirty=true}},
   // Arthur: la lama attraversa i primi 5 blocchetti, poi torna pallina e rimbalza. Tutto ciò che tocca si divide in due metà,
   // che restano come nuovi bersagli fino alla fine del potere
   blade:{
     start(g,b){b.pierce=b.blade=true;b.cuts=P.cfg.bladeCuts},
     hit(g,b,e,alive){
-      if(!alive||e.type==='shard'||e.type==='barrier'||e.hp===Infinity)return;if(!e.dead)g.damage(e,9);const s=this.halves(g,b,e);g.remove(e);P.emit('cut',e,b);if(b.blade&&--b.cuts<1)b.pierce=b.blade=false;
+      if(!alive||e.type==='shard'||e.hp===Infinity)return;if(!e.dead)g.damage(e,9);const s=this.halves(g,b,e);g.remove(e);P.emit('cut',e,b);if(b.blade&&--b.cuts<1)b.pierce=b.blade=false;
       if(g.elements.filter(o=>o.type==='shard'&&!o.gone).length<P.cfg.shardMax)for(const d of s){const n=P.createElement({type:'shard',bounce:1,...d},2000+g.elements.length);n.src=e.type;n.half=d.half;n.color=e.color;n.born=g.time;
         if(d.from){n.pull={x0:d.from.x,y0:d.from.y,x:d.x,y:d.y,t:0,dur:.25,once:true};n.x=d.from.x;n.y=d.from.y;n.live=true}g.elements.push(n)}},
     halves(g,b,e){

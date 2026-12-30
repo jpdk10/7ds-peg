@@ -40,7 +40,7 @@ P.characters=[
   {id:'escanor-base',name:'Escanor',form:'base',sin:"Peccato della Superbia",skill:'daylight',color:'#ffb13d',img:'assets/personaggi/escanor-base.webp',powerImg:'assets/personaggi/escanor-base-daylight.webp',
     power:'Daylight',ready:'Pronto',desc:'Il sole sorge per 1 minuto: le palline diventano enormi e infuocate, e ciò che colpiscono brucia via in un attimo.'},
   {id:'griamore',name:'Griamore',form:'',sin:"Cavaliere della Barriera",skill:'fortress',color:'#b58cff',img:'assets/personaggi/griamore.webp',powerImg:'assets/personaggi/griamore-fortress.webp',
-    power:'Fortress',ready:'Pronta',desc:'Barriere sferiche restano ferme nell’arena e regalano nuovi rimbalzi.'},
+    power:'Fortress',ready:'Pronta',desc:'La prima arancione colpita scatena una prigione sferica: la pallina resta chiusa dentro e rimbalza finché la sfera non scoppia.'},
   {id:'guila-demon',name:'Guila',form:'demone',sin:"Cavaliere delle Esplosioni",skill:'hands',color:'#c05bff',img:'assets/personaggi/guila-demon.webp',powerImg:'assets/personaggi/guila-demon-awakening.webp',
     power:'Demon Awakening',ready:'Pronto',desc:'Due mani oscure spuntano negli angoli in basso: afferrano la pallina e la rilanciano in alto. Due volte ciascuna per tiro.'},
   {id:"ban-snatch",name:"Ban",form:"snatch",sin:"Peccato dell'Avidità",skill:"snatch",color:"#ff7a4d",img:"assets/personaggi/ban-snatch.webp",powerImg:"assets/personaggi/ban-snatch-zero-sign.webp",
@@ -50,7 +50,7 @@ P.characters=[
   {id:"meliodas-assalto",name:"Meliodas",form:"assalto",sin:"Peccato dell'Ira",skill:"wings",color:"#d2a6ff",img:"assets/personaggi/meliodas-assalto.webp",powerImg:"assets/personaggi/meliodas-assalto-darkness.webp",
     power:"Darkness Dominion",ready:"Pronto",desc:"Le ali oscure spostano il cannone: trascinalo dove vuoi lungo i bordi del campo. La pallina attraversa i primi 4 blocchetti."},
   {id:"hendrickson",name:"Hendrickson",form:"",sin:"Gran Maestro dei Cavalieri",skill:"purge",color:"#c9ffd8",img:"assets/personaggi/hendrickson.webp",powerImg:"assets/personaggi/hendrickson-purge.webp",
-    power:"Purge",ready:"Pronto",desc:"Un’onda purificatrice ferma i movimenti, il vento e i fantasmi, fa svanire il ferro e indebolisce le rosse. A ogni lancio cancella anche 6 blu."},
+    power:"Purge",ready:"Pronto",desc:"Un’onda purificatrice ferma i movimenti, il vento e i fantasmi, fa svanire il ferro e indebolisce le rosse. A ogni lancio 2 arancioni diventano blu e ti danno i loro punti."},
   {id:"arthur",name:"Arthur",form:"",sin:"Re di Camelot",skill:"blade",color:"#ffe06b",img:"assets/personaggi/arthur.webp",powerImg:"assets/personaggi/arthur-excalibur.webp",
     power:"Excalibur",ready:"Pronta",desc:"La pallina diventa una lama di luce: taglia in due i blocchetti e le metà restano in campo per nuovi rimbalzi."},
   {id:"bartra",name:"Bartra",form:"",sin:"Re di Liones",skill:"vision",color:"#ffe7a0",img:"assets/personaggi/bartra.webp",powerImg:"assets/personaggi/bartra-vision.webp",
@@ -65,5 +65,5 @@ P.kinds={
   defense:{name:'Difensivo',color:'#7fe59a',icon:'<path d="M12 3l8 3v5.5c0 5-3.5 8-8 9.5-4.5-1.5-8-4.5-8-9.5V6z"/>'},
   wild:{name:'Imprevedibile',color:'#d79bff',icon:'<path d="M3 7h3.5c5 0 6 10 11 10H21m-3-3l3 3-3 3M3 17h3.5c1.7 0 2.9-1.1 4-2.7M13.5 9.2C14.6 7.9 15.8 7 17.5 7H21m-3-3l3 3-3 3"/>'}
 };
-P.info={counter:['attack',4,3,4,5],giant:['attack',2,2,1,2],lance:['attack',3,3,3,4],sun:['attack',5,5,5,5],copies:['attack',4,3,5,5],chain:['attack',2,2,2,3],force:['attack',3,3,3,4],daylight:['attack',2,2,3,2],spear:['attack',5,5,5,4],blade:['attack',2,1,2,2],cyclone:['attack',3,2,3,4],freeze:['tactic',2,2,2,1],roots:['tactic',3,3,3,1],vision:['tactic',5,5,5,3],swap:['tactic',3,3,3,2],wings:['tactic',3,3,2,2],sniff:['tactic',2,2,2,1],purge:['tactic',1,1,1,1],immortal:['defense',4,5,5,2],heal:['defense',3,3,3,1],cushion:['defense',3,3,4,2],hands:['defense',2,3,3,1],fortress:['defense',1,2,2,1],rage:['wild',2,2,3,1],detonate:['wild',2,2,2,3],portals:['wild',2,2,2,3],snatch:['wild',3,3,3,3],ice:['wild',3,3,2,2]};
+P.info={counter:['attack',4,3,4,5],giant:['attack',2,2,1,2],lance:['attack',3,3,3,4],sun:['attack',5,5,5,5],copies:['attack',4,3,5,5],chain:['attack',2,2,2,3],force:['attack',3,3,3,4],daylight:['attack',2,2,3,2],spear:['attack',5,5,5,4],blade:['attack',2,1,2,2],cyclone:['attack',3,2,3,4],freeze:['tactic',2,2,2,1],roots:['tactic',3,3,3,1],vision:['tactic',5,5,5,3],swap:['tactic',3,3,3,2],wings:['tactic',3,3,2,2],sniff:['tactic',2,2,2,1],purge:['tactic',3,4,3,3],immortal:['defense',4,5,5,2],heal:['defense',3,3,3,1],cushion:['defense',3,3,4,2],hands:['defense',2,3,3,1],fortress:['defense',3,3,3,3],rage:['wild',2,2,3,1],detonate:['wild',2,2,2,3],portals:['wild',2,2,2,3],snatch:['wild',3,3,3,3],ice:['wild',3,3,2,2]};
 for(const h of P.characters){const[k,...s]=P.info[h.skill];h.kind=k;h.stars=s}
