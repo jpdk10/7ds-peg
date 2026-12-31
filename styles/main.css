@@ -188,12 +188,12 @@ h2 small{display:block;margin-top:.3em;font:800 .4em/1.15 var(--body);color:#fff
 .strip .txt{position:relative;z-index:1;flex:1;padding:0 1.4em}.strip .txt b{display:block;font:800 2.5em/1 var(--title);color:#ffd668;text-shadow:0 .05em 0 #a8661a,0 .09em 0 var(--ink),0 0 .4em #0008}
 .strip .txt>span{display:flex;align-items:center;gap:1.1em;margin-top:.35em;font-size:1.15em;text-shadow:0 .08em .2em #000}.strip i,.strip em{font-style:normal}.strip em{display:flex;align-items:center;gap:.5em;color:#ffcf8a}.strip em .tick{stroke:#8dffa8}
 .pips{display:inline-flex;gap:.3em;text-decoration:none}.pips i{width:.85em;height:.85em;border-radius:50%;background:#0007;box-shadow:inset 0 0 0 .12em #ffcf8a}.pips .on{background:#ffb13d}
-.strip .rival{position:absolute;right:5em;top:-.45em;height:10.4em;-webkit-mask:linear-gradient(90deg,#0000 2%,#000 26%);mask:linear-gradient(90deg,#0000 2%,#000 26%)}
+.strip .rivals{position:absolute;inset:0;pointer-events:none}.strip .rival{position:absolute;right:5em;top:50%;transform:translateY(var(--y));height:10.4em;will-change:opacity;-webkit-mask:linear-gradient(90deg,#0000 2%,#000 26%);mask:linear-gradient(90deg,#0000 2%,#000 26%)}
 .strip .go{position:relative;z-index:1;flex:none;display:grid;place-items:center;width:2.9em;height:2.9em;margin-right:1.3em;border-radius:50%;background:linear-gradient(#ff9a3d,#b3301c);box-shadow:0 0 0 .13em var(--ink),0 0 0 .28em #e0a83c}.strip .go svg{width:1.6em}
 .strip.soon{background:repeating-linear-gradient(135deg,#132655,#132655 1em,#0f1f48 1em,#0f1f48 2em);box-shadow:0 0 0 .13em var(--ink),0 0 0 .4em #5d6a8f,0 0 0 .53em var(--ink)}
 .strip.soon .pic{display:grid;place-items:center;aspect-ratio:720/585;background:#0b1736;box-shadow:.2em 0 0 #5d6a8f;-webkit-mask:none;mask:none;color:#5d74ad}.strip.soon .pic b{font:800 3.2em/1 var(--title)}.strip.soon .txt b{font-size:1.8em;color:#8fa4d4;text-shadow:0 .06em 0 var(--ink)}
-@media(max-height:520px) and (min-aspect-ratio:1/1){.strips{gap:1.15em;width:88vw}.strip{height:4.9em}.strip .txt b{font-size:2.1em}.strip .txt>span{margin-top:.25em;font-size:1.05em}.strip .rival{height:9.4em;top:-.4em}}
-@media(max-aspect-ratio:1/1){.strips{width:94vw;gap:1.4em}.strip{height:7em}.strip .txt{padding:0 .6em 0 .5em}.strip .txt b{font-size:1.95em}.strip .txt>span{display:block;font-size:1.02em;margin-top:.35em}.strip em{margin-top:.2em}.strip .go{display:none}.strip .rival{right:-1.7em;top:-.1em;height:12.2em}.strip.soon .txt{padding-left:1em}.strip.soon .txt b{font-size:1.5em}}
+@media(max-height:520px) and (min-aspect-ratio:1/1){.strips{gap:1.15em;width:88vw}.strip{height:4.9em}.strip .txt b{font-size:2.1em}.strip .txt>span{margin-top:.25em;font-size:1.05em}.strip .rival{height:9.4em}}
+@media(max-aspect-ratio:1/1){.strips{width:94vw;gap:1.4em}.strip{height:7em}.strip .txt{padding:0 .6em 0 .5em}.strip .txt b{font-size:1.95em}.strip .txt>span{display:block;font-size:1.02em;margin-top:.35em}.strip em{margin-top:.2em}.strip .go{display:none}.strip .rival{right:-1.9em;height:10.6em}.strip .rival[src*=hisoka]{right:-4.4em}.strip.soon .txt{padding-left:1em}.strip.soon .txt b{font-size:1.5em}}
 #screen.events{gap:1em;padding-block:1em}@media(max-height:520px) and (min-aspect-ratio:1/1){#screen.events{gap:.45em;padding-block:.5em}}
 @media(max-aspect-ratio:1/1) and (max-width:375px){.strip .rival{right:-3em}}
 /* Scelta eroe: aria attorno a "Eroi 1/2" e fra la scheda e i pulsanti in basso */
@@ -260,7 +260,7 @@ h2 small{display:block;margin-top:.3em;font:800 .4em/1.15 var(--body);color:#fff
 @media(min-aspect-ratio:1/1){.tabs.acts{gap:1em!important}}
 @media(max-height:520px) and (min-aspect-ratio:1/1){.acts .act{font-size:.92em}.acts .act .medal{width:2.2em;height:2.2em}.acts .act small{display:inline;margin-right:.4em}}
 @media(max-aspect-ratio:1/1){.tabs.acts{display:flex!important;gap:.7em!important}.acts .act{padding-right:.75em!important;font-size:1em!important}.acts .act .medal{width:2.3em;height:2.3em}}
-@media(max-aspect-ratio:1/1){.strip em{white-space:nowrap}.pipz{gap:.4em}.pips{gap:.2em}.pips i{width:.6em;height:.6em}.event-page .tabs.acts{margin-block:-.15em}}
+@media(max-aspect-ratio:1/1){.strip em{white-space:nowrap}.pipz{display:none}.event-page .tabs.acts{margin-block:-.15em}}
 
 /* Griglia delle skin con la stessa barra dorata degli eroi */
 .sk-grid{position:relative;padding-right:1.7em;gap:1.25em}.sk-grid:not(.sk-ev){grid-auto-rows:auto}.sk-grid:not(.sk-ev) .sk-card{height:10em}

@@ -62,14 +62,21 @@ P.levels.push(
     for(const[x,y,d]of[[108,226,1],[323,232,-1],[541,232,1],[756,226,-1]]){const m={dx:d*10,dy:0,period:5.5};for(const[a,b]of[[-34,6],[-14,-10],[14,-10],[34,6],[0,14]])s.peg(x+a,y+b,{move:m})}
     for(const x of[112,323,541,752]){s.line(x,296,x,392,4);const z=x<200?x-16:x>700?x+16:x;s.line(z-22,432,z+22,432,2)}s.line(216,484,648,484,11,{skip:i=>i%4===1})
   })},
-{number:2008,event:'demon-slayer',act:2,stage:4,sky:'demon-slayer-ragnatela',name:'Douma',arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:20,tough:4},
-  boss:{phase:'demon-slayer',name:'Douma',hp:28000,color:'#ffd23d',view:['270%','-46%'],img:'boss-douma.webp',mini:'boss-douma-mini.webp'},
+{number:2008,event:'demon-slayer',act:2,stage:4,sky:'demon-slayer-loto',name:'Douma',arena:{start:{x:432,y:120}},balls:12,objective:{clear:['target']},random:{target:24,tough:4},
+  boss:{phase:'demon-slayer',name:'Douma',hp:32500,color:'#ffd23d',view:['270%','-46%'],img:'boss-douma.webp',mini:'boss-douma-mini.webp'},
   elements:P.compose(s=>{
-    // Una tela tesa fra i pini, con quattro bozzoli che dondolano agli angoli
-    const p=(k,r)=>[432+Math.cos(k*Math.PI/5)*r*2,318+Math.sin(k*Math.PI/5)*r];s.peg(432,318,{type:'explosive'});
-    for(let k=0;k<10;k++){for(const r of[42,84,128])if(r>50||k%2)s.peg(...p(k,r));if(k%5!==2)s.edge(...p(k,84),...p(k+1,84),20,{blink:k%2?{period:6,on:.72,phase:k/10}:null});if(k%5!==4)s.edge(...p(k,128),...p(k+1,128),20)}
-    for(const d of[-1,1])for(const y of[206,440]){const x=432+d*330,m={dx:0,dy:10,period:4,phase:y>300?.5:0};s.ring(x,y,28,6,{move:m});s.peg(x,y,{type:'tough',move:m})}
-    s.line(300,484,564,484,8,{type:i=>i%4===1?'solid':'normal'})
+    // Due ventagli d'oro che si aprono e si chiudono una stecca alla volta, ai lati di un fiore di loto
+    for(const d of[-1,1]){const X=432+d*312,Y=446,A=k=>(d<0?-98+k*18:278-k*18)*Math.PI/180,open=k=>({period:9,on:.7,phase:.98-k*.05});
+      s.peg(X,Y,{type:'tough'});s.line(X-d*4,Y+27,X-d*4,Y+27,1);
+      for(let k=0;k<6;k++){const c=Math.cos(A(k)),n=Math.sin(A(k)),o=k>1?{h:9,blink:open(k)}:{h:9};if(k%2===0)s.bars(X+c*26,Y+n*26,X+c*84,Y+n*84,1,o);s.bars(X+c*86,Y+n*86,X+c*150,Y+n*150,1,o)}
+      s.arcs(X,Y,172,d<0?-98:278,d<0?-8:188,5,{blink:i=>i>0?open(i+1):null});
+      // Cristalli di neve che scendono piano
+      const m={dx:d*10,dy:9,period:6,phase:d>0?.5:0};s.ring(432+d*150,214,30,6,{move:m});s.peg(432+d*150,214,{type:'explosive',move:m})}
+    // Il loto: petalo dritto, petali aperti e petali distesi sull'acqua
+    const petal=(a,r,L,w,n)=>s.closed(t=>{const u=t<.5?t*2:2-t*2,k=(t<.5?1:-1)*w*Math.sin(Math.PI*Math.pow(u,.85)),q=a*Math.PI/180;return[432+Math.cos(q)*(r+u*L)-Math.sin(q)*k,436+Math.sin(q)*(r+u*L)+Math.cos(q)*k]},n);
+    petal(-90,36,134,29,10);petal(-41,66,98,21,8);petal(-139,66,98,21,8);
+    s.peg(432,436,{type:'special'});for(const d of[-1,1]){s.bars(432+d*30,438,432+d*92,424,1);s.bars(432+d*96,422,432+d*136,402,1)}s.line(384,464,480,464,4);
+    s.path(t=>[196+472*t,489+3*Math.sin(t*22)],39,{type:i=>i%4===2?'solid':'normal'})
   })},
 // Fase 3, con Tanjiro: la fucina, il castello che cambia forma e il fuoco dell'alba
 {number:2009,event:'demon-slayer',act:3,stage:1,level:'Facile',sky:'demon-slayer-fabbri',name:'Il villaggio dei fabbri',arena:{start:{x:432,y:120}},balls:12,objective:{clear:['target']},random:{target:17,tough:3},

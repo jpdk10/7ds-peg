@@ -67,12 +67,16 @@ P.levels.push(
     s.ring(432,222,44,8,{spin:12,skip:i=>i===0});s.ring(432,452,40,5,{from:190,to:350});s.closed(t=>[432+58*Math.cos(t*2*Math.PI),340+40*Math.sin(t*2*Math.PI)],10);s.peg(432,340,{type:'explosive'});
     for(const d of[-1,1]){const x=432+d*300;for(const[a,b]of[[-24,-20],[24,-20],[0,0],[-24,20],[24,20]])s.peg(x+a,404+b,{type:a||b?'normal':'solid'});s.line(x-70,472,x+40,472,4);s.line(432+d*146,424,432+d*146,480,3);s.line(432+d*96,474,432+d*96,474,1);s.line(432+d*128,186,432+d*196,186,3)}
   })},
-{number:2108,event:'hunter',act:2,stage:4,sky:'hunter-palazzo',name:'Illumi',arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:20,tough:4},
-  boss:{phase:'hunter',name:'Illumi',hp:29000,color:'#3fd8b8',view:['270%','-25%'],img:'boss-illumi.webp',mini:'boss-illumi-mini.webp'},
+{number:2108,event:'hunter',act:2,stage:4,sky:'hunter-palazzo',name:'Illumi',arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:19,tough:4},
+  boss:{phase:'hunter',name:'Illumi',hp:26500,color:'#3fd8b8',view:['270%','-25%'],img:'boss-illumi.webp',mini:'boss-illumi-mini.webp'},
   elements:P.compose(s=>{
-    // Due yo-yo che salgono e scendono sul filo, e le torri del palazzo in fila come pezzi degli scacchi
-    for(const d of[-1,1]){const x=432+d*170,m={dx:0,dy:52,period:5,phase:d>0?.5:0};s.ring(x,300,46,9,{move:m});s.ring(x,300,19,4,{move:m,r:9});s.line(x-d*74,192,x-d*74,392,6)}
-    s.bars(382,226,482,226,3);for(const d of[-1,1])s.bars(432+d*58,240,432+d*58,340,3);s.line(410,262,454,262,2);s.peg(432,296,{type:'explosive'});s.line(410,330,454,330,2);s.bars(382,356,482,356,3,{type:'tough'});
-    for(const d of[-1,1])for(let j=0;j<2;j++){const x=432+d*(274+j*82);s.line(x-22,206+j*18,x+22,206+j*18,2);s.bars(x-28,238+j*18,x+28,238+j*18,1);for(const k of[-1,1])s.line(x+k*18,268+j*18,x+k*18,400,4-(j?0:0));s.bars(x-34,428,x+34,428,1)}
-    s.path(t=>[92+680*t,478+6*Math.sin(t*20)],42,{blink:i=>({period:6,on:.72,phase:(i%3)/3})});s.line(332,424,532,424,6,{type:i=>i%5===2?'solid':'normal'})
+    // Spilli lunghi con la testa tonda: dieci puntano verso il centro, avanti e indietro come se stessero per partire
+    const pin=(x,y,a,L,q,o={})=>{const c=Math.cos(a),n=Math.sin(a),m={dx:c*9,dy:n*9,period:4.5,phase:q},at=k=>[x+c*k,y+n*k];s.peg(...at(L),{r:16,move:m,...o});s.peg(...at(0),{r:7,move:m});
+      const p=at(11),r=at(L-18),N=L>95?2:1;s.bars(...p,...r,N,{h:9,move:m})};
+    s.peg(432,318,{type:'explosive'});s.ring(432,318,40,8,{spin:16});
+    for(const d of[-1,1])for(let k=0;k<5;k++){const g=(-60+k*30)*Math.PI/180,a=d>0?g:Math.PI-g;pin(432+Math.cos(a)*74,318+Math.sin(a)*70,a,[92,98,104,98,84][k],(k+(d>0?2.5:0))/5,k===2?{type:'tough'}:{})}
+    // Spilli che cadono dritti, e ai bordi due ciocche di capelli lunghi
+    for(const d of[-1,1]){for(const[x,y,q]of[[238,184,.2],[206,374,.6]])pin(432+d*x,y+66,-Math.PI/2,66,q);
+      s.path(t=>[432+d*(312+13*Math.sin(t*7)),178+262*t],30);s.line(432+d*276,232,432+d*276,352,4,{type:i=>i===1?'solid':'normal'})}
+    s.path(t=>[122+620*t,488+4*Math.sin(t*20)],39,{blink:i=>({period:6,on:.72,phase:(i%3)/3})})
   })});
