@@ -1,4 +1,4 @@
-P.levels.push({"number":2,"name":"Ingranaggi","arena":{"start":{"x":432,"y":120}},"balls":10,"objective":{"clear":["target"]},"elements":[{"type":"normal","x":157,"y":210},
+P.levels.push({"number":2,"name":"Ingranaggi","arena":{"start":{"x":432,"y":120}},"balls":11,"objective":{"clear":["target"]},"elements":[{"type":"normal","x":157,"y":210},
 {"type":"normal","x":214,"y":210},
 {"type":"normal","x":272,"y":210},
 {"type":"normal","x":330,"y":210},

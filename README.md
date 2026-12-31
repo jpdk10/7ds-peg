@@ -21,7 +21,15 @@ Test: `node test.js` (livelli, poteri e partite simulate) e `node smoke.js`. I v
 Si gioca in orizzontale: si trascina per mirare e si lancia con il pulsante; le ali di Meliodas si spostano trascinando il cannone lungo il bordo. Per provarlo, dalla cartella del gioco: `python3 -m http.server 8000`, poi dal telefono sulla stessa rete Wi-Fi apri `http://INDIRIZZO-DEL-COMPUTER:8000`.
 
 ## Fasi e livelli
-60 livelli in 5 fasi (`P.phase`, `P.tag`). Oltre alle forme fisse ci sono `s.track` (sfere che scorrono su una curva chiusa), `move` con `phase` (onde), `spin` e `blink` (fantasmi). Le sfere `solid` non si distruggono e non servono per vincere.
+120 livelli in 10 fasi (`P.phase`, `P.tag`). Dalla fase 6 `number` parte da 201 (6-1 = 201, 10-12 = 260), perché 101-110 sono riservati ai boss: `P.nth` dà il numero progressivo. Ogni fase dalla 6 in poi ha una regola sua:
+- Fase 6: `type:'bumper'`, funghi che non si rompono e lanciano via la pallina (`bumpKick`, `bumpFade`).
+- Fase 7: `doors:[[x1,y1,x2,y2]]` nel livello, coppie di portali (`doorR`, `doorMax` passaggi per tiro).
+- Fase 8: `wells:[{x,y,r,f,period}]`, astri che attirano (`f` positivo) o respingono (negativo); con `period` si alternano. `f` deve restare sotto la gravità (600), così la pallina non resta mai ferma in aria.
+- Fase 9: `seal:'a'` sigilla un blocchetto finché non si rompe la chiave `{type:'key',key:'a'}`. Tre colori: a, b, c. Una chiave può essere a sua volta sigillata.
+- Fase 10: tutte insieme.
+
+Difficoltà: `node gauge.js partite fasi` fa giocare ogni livello a un giocatore simulato con 10 eroi, forti e deboli. Le medie volute per fase sono circa 50, 42, 35, 29, 24, 20, 17, 14, 11, 9 % di vittorie: si regolano con `balls` e `random.target`. Dopo ogni livello nuovo o modificato: `node test.js` (sovrapposizioni) e `node reach.js` (tutto raggiungibile).
+Oltre alle forme fisse ci sono `s.track` (sfere che scorrono su una curva chiusa), `move` con `phase` (onde), `spin` e `blink` (fantasmi). Le sfere `solid` non si distruggono e non servono per vincere.
 
 ## Boss
 Un livello con `boss` (vedi `levels/level-boss-1.js`, `-2`, `-3`) si vince solo con tutte le arancioni E la vita del boss a zero. La vita (`hp`) scende di un punto per ogni punto fatto, compresi festa del regno e palline avanzate (`judge` in `src/game.js`). `view` è altezza e posizione della figura nella mappa, `color` il bordo della miniatura. Miniatura e barra della vita: `foe` in `src/render.js`.

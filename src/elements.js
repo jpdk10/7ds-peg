@@ -12,12 +12,17 @@ P.types = {
     for(const o of g.elements)if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<70)g.damage(o,3);
   }},
   shard:{color:'#fff2b0',hp:1,score:25},
-  solid:{color:'#8395a7',hp:Infinity,score:0}
+  solid:{color:'#8395a7',hp:Infinity,score:0},
+  // Fungo: non si rompe e lancia via la pallina (physics.js). Chiave: apre tutti i blocchetti con lo stesso sigillo
+  bumper:{color:'#ff6fb5',hp:Infinity,score:0},
+  key:{color:'#ffe27a',hp:1,score:250,onDestroy(g,e){g.unseal(e)}}
 };
 P.createElement=(d,id)=>{
   const t=P.types[d.type]; if(!t)throw new Error('Tipo sconosciuto: '+d.type);
   const e={id,type:d.type,shape:d.shape||'circle',x:d.x,y:d.y,r:d.r||11.5,w:d.w||60,h:d.h||14,rot:d.rot||0,cx:d.cx,cy:d.cy,R:d.R,span:d.span,
-    color:d.color||t.color,hp:d.hp||t.hp,score:t.score,bounce:d.bounce||.8,move:d.move,spin:d.spin,track:d.track,blink:d.blink,pulse:d.pulse,live:!!(d.move||d.spin||d.track||d.blink||d.pulse),off:false,dead:false,gone:false,last:-1};
+    color:d.color||t.color,hp:d.hp||t.hp,score:t.score,bounce:d.bounce||.8,move:d.move,spin:d.spin,track:d.track,blink:d.blink,pulse:d.pulse,live:!!(d.move||d.spin||d.track||d.blink||d.pulse),off:false,dead:false,gone:false,last:-1,key:d.key};
+  // Sigillato: finché la sua chiave è intera è duro come il ferro; hold conserva la vita vera
+  if(d.seal){e.seal=d.seal;e.hold=e.hp;e.hp=Infinity}
   if(e.shape==='arc'){e.x=e.cx+Math.cos(e.rot)*e.R;e.y=e.cy+Math.sin(e.rot)*e.R}
   e.bound=e.shape==='arc'?2*e.R*Math.sin(e.span/2)+e.h/2:e.shape==='circle'?e.r:Math.hypot(e.w,e.h)/2+e.h/2; // raggio massimo, per scartare subito chi è lontano
   e.base={x:e.x,y:e.y,cx:e.cx,cy:e.cy,rot:e.rot};if(e.live)P.place(e,0);return e;

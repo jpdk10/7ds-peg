@@ -1,4 +1,4 @@
-P.levels.push({number:30,name:"Galassia",arena:{start:{x:432,y:120}},balls:10,objective:{clear:['target']},random:{target:25,tough:6,explosive:1},
+P.levels.push({number:30,name:"Galassia",arena:{start:{x:432,y:120}},balls:9,objective:{clear:['target']},random:{target:27,tough:6,explosive:1},
   elements:P.compose(s=>{
     // Tre bracci a spirale e un anello esterno di stelle
     for(let k=0;k<3;k++)for(let i=0;i<5;i++){const a=k*2*Math.PI/3+i*.42,r=34+i*19;s.ring(432+Math.cos(a)*r,322+Math.sin(a)*r,0,1,{spin:24,at:[432,322]})}

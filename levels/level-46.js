@@ -1,4 +1,4 @@
-P.levels.push({number:46,name:"Gli specchi",arena:{start:{x:432,y:120}},balls:8,objective:{clear:['target']},random:{target:26,tough:7},
+P.levels.push({number:46,name:"Gli specchi",arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:22,tough:7},
   elements:P.compose(s=>{
     // Lastre di ferro che girano dentro cerchi di sfere: ogni rimbalzo è una sorpresa
     for(const[x,y,p]of[[165,250,9],[432,250,-9],[699,250,9],[299,378,-11],[565,378,11]]){s.edge(x-36,y,x+36,y,7,{type:'solid',spin:p});s.ring(x,y,66,11)}

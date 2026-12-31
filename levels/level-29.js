@@ -1,4 +1,4 @@
-P.levels.push({number:29,name:"Le prigioni",arena:{start:{x:432,y:120}},balls:10,objective:{clear:['target']},random:{target:25,tough:5},
+P.levels.push({number:29,name:"Le prigioni",arena:{start:{x:432,y:120}},balls:15,objective:{clear:['target']},random:{target:18,tough:5},
   elements:P.compose(s=>{
     // Gabbie di ferro che girano: si entra solo dal varco
     for(const[x,y,p]of[[180,300,13],[432,340,-15],[684,300,13]]){s.arcs(x,y,82,0,360,8,{type:'solid',spin:p,skip:i=>i===0||i===1||i===4});s.ring(x,y,45,8,{spin:-p});s.peg(x,y)}

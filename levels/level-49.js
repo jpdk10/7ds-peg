@@ -1,4 +1,4 @@
-P.levels.push({number:49,name:"Le bandiere",arena:{start:{x:432,y:120}},balls:10,objective:{clear:['target']},random:{target:26,tough:7},wind:{force:150,period:9},
+P.levels.push({number:49,name:"Le bandiere",arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:15,tough:7},wind:{force:150,period:9},
   elements:P.compose(s=>{
     // Stendardi al vento
     const flag=(x,y,q)=>{s.bars(x,y-16,x,y+92,2,{type:'tough'});for(let j=0;j<3;j++)for(let k=0;k<5;k++)s.peg(x+32+k*36,y+j*34,{move:{dx:0,dy:3+k*2.4,period:3.2,phase:q-k*.13}})};

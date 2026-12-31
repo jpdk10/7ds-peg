@@ -1,4 +1,4 @@
-P.levels.push({number:18,name:"La farfalla",arena:{start:{x:432,y:120}},balls:11,objective:{clear:['target']},random:{target:20,tough:3},
+P.levels.push({number:18,name:"La farfalla",arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:16,tough:3},
   elements:P.compose(s=>{
     for(const d of[-1,1]){
       s.ring(432+d*150,255,82,16);s.ring(432+d*150,255,40,7,{spin:d*9});

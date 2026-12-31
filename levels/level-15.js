@@ -1,4 +1,4 @@
-P.levels.push({number:15,name:"La clessidra",arena:{start:{x:432,y:120}},balls:11,objective:{clear:['target']},random:{target:19,tough:3},
+P.levels.push({number:15,name:"La clessidra",arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:19,tough:3},
   elements:P.compose(s=>{
     s.bars(170,185,392,305,5);s.bars(694,185,472,305,5);s.bars(392,345,170,465,5);s.bars(472,345,694,465,5);
     // Sabbia sopra e sotto la strozzatura

@@ -1,4 +1,4 @@
-P.levels.push({number:33,name:"Occhio del ciclone",arena:{start:{x:432,y:120}},balls:10,objective:{clear:['target']},random:{target:25,tough:6},
+P.levels.push({number:33,name:"Occhio del ciclone",arena:{start:{x:432,y:120}},balls:15,objective:{clear:['target']},random:{target:19,tough:6},
   elements:P.compose(s=>{
     // Quattro anelli che girano a velocità diverse, ognuno con il suo varco
     s.ring(432,322,26,4,{spin:5});s.arcs(432,322,58,0,360,6,{spin:-10,skip:i=>i===0});s.arcs(432,322,90,0,360,10,{spin:15,skip:i=>i===0||i===5});

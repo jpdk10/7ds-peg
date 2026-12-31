@@ -1,4 +1,4 @@
-P.levels.push({number:19,name:"Montagne russe",arena:{start:{x:432,y:120}},balls:11,objective:{clear:['target']},random:{target:20,tough:3},
+P.levels.push({number:19,name:"Montagne russe",arena:{start:{x:432,y:120}},balls:9,objective:{clear:['target']},random:{target:22,tough:3},
   elements:P.compose(s=>{
     // Il trenino sale e scende, poi rientra da sotto
     s.track(t=>{const a=t*2*Math.PI,x=432-345*Math.cos(a);return[x,268+46*Math.sin((x-87)/690*Math.PI*4)-52*Math.sin(a)]},35,44);

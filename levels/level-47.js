@@ -1,4 +1,4 @@
-P.levels.push({number:47,name:"I pendoli",arena:{start:{x:432,y:120}},balls:11,objective:{clear:['target']},random:{target:24,tough:6},
+P.levels.push({number:47,name:"I pendoli",arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:21,tough:6},
   elements:P.compose(s=>{
     // Quattro pendoli sfasati: più in basso si va, più corrono
     for(let i=0;i<4;i++){const x=150+188*i,at=k=>({dx:k*13,dy:0,period:6,phase:i*.25});

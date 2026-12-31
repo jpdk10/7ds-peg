@@ -1,4 +1,4 @@
-P.levels.push({number:56,name:"Il setaccio",arena:{start:{x:432,y:120}},balls:9,objective:{clear:['target']},random:{target:29,tough:8},
+P.levels.push({number:56,name:"Il setaccio",arena:{start:{x:432,y:120}},balls:13,objective:{clear:['target']},random:{target:25,tough:8},
   elements:P.compose(s=>{
     // Maglie di ferro che scorrono fra le file
     const row=(y,n,o)=>s.line(n%2?84:112,y,n%2?780:752,y,n,o);

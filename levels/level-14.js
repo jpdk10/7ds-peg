@@ -1,4 +1,4 @@
-P.levels.push({number:14,name:"La cascata",arena:{start:{x:432,y:120}},balls:11,objective:{clear:['target']},random:{target:18,tough:3},
+P.levels.push({number:14,name:"La cascata",arena:{start:{x:432,y:120}},balls:13,objective:{clear:['target']},random:{target:20,tough:3},
   elements:P.compose(s=>{
     // Gradini inclinati: l'acqua scende da una sponda all'altra
     s.bars(80,185,300,225,4);s.bars(784,185,564,225,4);s.bars(250,285,432,318,3);s.bars(614,285,432,318,3,{skip:i=>i===2});

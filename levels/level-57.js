@@ -1,4 +1,4 @@
-P.levels.push({number:57,name:"Doppio vortice",arena:{start:{x:432,y:120}},balls:8,objective:{clear:['target']},random:{target:27,tough:8},
+P.levels.push({number:57,name:"Doppio vortice",arena:{start:{x:432,y:120}},balls:10,objective:{clear:['target']},random:{target:25,tough:8},
   elements:P.compose(s=>{
     for(const[x,p]of[[226,20],[638,-20]]){s.peg(x,326,{type:'explosive'});
       for(let k=0;k<4;k++)for(let i=0;i<5;i++){const a=k*Math.PI/2+i*.36*Math.sign(p),r=40+i*24;s.peg(x+Math.cos(a)*r,326+Math.sin(a)*r,{spin:p,at:[x,326],pulse:{amp:.05,period:5},type:i===4&&k%2?'solid':'normal'})}}

@@ -1,4 +1,4 @@
-P.levels.push({number:12,name:'Eclissi',arena:{start:{x:432,y:120}},balls:12,objective:{clear:['target']},random:{target:20,tough:4,explosive:1},
+P.levels.push({number:12,name:'Eclissi',arena:{start:{x:432,y:120}},balls:15,objective:{clear:['target']},random:{target:10,tough:4,explosive:1},
   elements:P.compose(s=>{
     s.ring(432,322,38,6,{spin:7});s.arcs(432,322,80,0,360,8,{spin:-11,skip:i=>i%4===3});s.arcs(432,322,122,0,360,12,{spin:17,skip:i=>i%4===1});
     // Raggi

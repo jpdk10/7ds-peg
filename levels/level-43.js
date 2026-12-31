@@ -1,4 +1,4 @@
-P.levels.push({number:43,name:"I mulini",arena:{start:{x:432,y:120}},balls:9,objective:{clear:['target']},random:{target:27,tough:8},
+P.levels.push({number:43,name:"I mulini",arena:{start:{x:432,y:120}},balls:11,objective:{clear:['target']},random:{target:24,tough:8},
   elements:P.compose(s=>{
     for(const[x,p]of[[218,18],[646,-18]]){s.peg(x,295,{type:'solid',r:13});
       for(let k=0;k<4;k++){const a=k*Math.PI/2,c=Math.cos(a),n=Math.sin(a);s.bars(x+c*26,295+n*26,x+c*110,295+n*110,2,{spin:p,at:[x,295]});s.peg(x+c*66-n*24,295+n*66+c*24,{spin:p,at:[x,295]});s.peg(x+c*98-n*24,295+n*98+c*24,{spin:p,at:[x,295]})}

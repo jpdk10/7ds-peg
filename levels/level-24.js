@@ -1,4 +1,4 @@
-P.levels.push({number:24,name:"La fortezza",arena:{start:{x:432,y:120}},balls:11,objective:{clear:['target']},random:{target:22,tough:6,explosive:1},
+P.levels.push({number:24,name:"La fortezza",arena:{start:{x:432,y:120}},balls:15,objective:{clear:['target']},random:{target:11,tough:6,explosive:1},
   elements:P.compose(s=>{
     // Due torri, le mura e il portone
     for(const d of[-1,1]){const x=432+d*250;s.line(x-60,185,x+60,185,4);s.bars(x-72,215,x+72,215,3);s.bars(x-66,235,x-66,460,4);s.bars(x+66,235,x+66,460,4);

@@ -22,7 +22,9 @@
     if(k)hero=P.characters.find(h=>h.id===k);index=i;game=new P.Game(i<0?P.chaos.level():P.levels[i],hero.skill);game.manual=true;backdrop(game.level);game.record=game.chaos?(v=>v?{score:v,hero:hero.id}:null)(P.records.chaos()[hero.id]):P.records.get(game.level.number);
     P.dirty=true;paused=ended=false;acc=0;fin=null;z=1;bannerT=0;look();P.fx.pool.forEach(p=>p.life=0);P.fx.rings.length=P.fx.burns.length=0;P.ui.hide();landscape();
     if(game.chaos){soon();say('Infinity Chaos<small>3 minuti per fare più punti che puoi<br>Il tempo parte al primo lancio</small>','two',3)}
-    if(game.level.wind)P.fx.text(C.W/2,175,'Attento al vento!',2.6);
+    // Dalla fase 6 il titolo del livello spiega anche le sue regole speciali (due al massimo)
+    {const l=game.level,E=l.elements,T=[[E.some(e=>e.key),'Rompi la chiave per aprire i sigilli dello stesso colore'],[l.wells&&l.wells.some(w=>w.f>0||w.period),'Le stelle viola attirano la pallina'],[l.wells&&l.wells.some(w=>w.f<0||w.period),'Le stelle dorate la respingono'],[l.doors,'Entri in un portale, esci dall\'altro'],[E.some(e=>e.type==='bumper'),'I funghi lanciano via la pallina'],[l.wind,'Attento al vento!']].filter(t=>t[0]);
+      if(!l.event&&!game.boss&&!game.chaos&&P.phase(l)>5)say(l.name+'<small>'+T.slice(0,2).map(t=>t[1]).join('<br>')+'</small>',T.length>1?'two':'mid',2.6);else if(l.wind)P.fx.text(C.W/2,175,'Attento al vento!',2.6)}
     if(game.level.event&&!game.boss)say(game.level.name+'<small>Stage '+game.level.stage+' · '+game.level.level+'</small>','mid',2);
     if(game.boss)say(game.boss.name+'<small>Prendi tutte le arancioni<br>e azzera la sua vita</small>','two',3.4);
     if(touch&&!hinted){hinted=true;try{localStorage.setItem('sds-peg-hint','1')}catch(e){}P.fx.text(C.W/2,330,'Trascina per mirare, poi tocca Lancia',5)}}
@@ -109,7 +111,7 @@
   // Sfondo e cornice, già ridotti alla misura dello schermo: si fondono con i livelli fermi,
   // così il browser deve sovrapporre solo tre immagini a ogni fotogramma
   const still={};
-  const SKY=['','background.jpg','background-2.webp','background-3.webp','background-4.webp','background-5.webp'];
+  const SKY=['','background.jpg','background-2.webp','background-3.webp','background-4.webp','background-5.webp','background-6.webp','background-7.webp','background-8.webp','background-9.webp','background-10.webp'];
   function load(n,f){const i=new Image();still[n]={i,c:null};i.onload=()=>{still[n].c=null;P.dirty=true};i.src='assets/ui/'+f}
   load('frame','frame.webp');
   // Il cielo di ogni fase si carica la prima volta che serve; se ne tiene pronto uno solo alla volta
@@ -122,18 +124,18 @@
   // Pochi punti di mira, dal cannone o dalla pallina bloccata in aria
   function trajectory(){
     const s=game.skill;if(game.power&&s.guide&&!game.frozen){P.theme.guide(c,game,game.foresee(s.guide[0],s.guide[1]==='bounces'?C.guideBounces:s.guide[1]));return}
-    if(game.frozen){const b=game.ball,a=game.turn();ghost.x=b.x;ghost.y=b.y;ghost.vx=Math.cos(a)*C.launchSpeed;ghost.vy=Math.sin(a)*C.launchSpeed}else game.reset(ghost);
-    for(let i=1;i<30;i++){P.physics.move(ghost,C.step);ghost.vx+=game.wind(game.time+i*C.step)*C.step;if(i%5===0){circle(ghost.x,ghost.y,3.4,'#0a1230');circle(ghost.x,ghost.y,2.4,'#fff')}}
+    if(game.frozen){const b=game.ball,a=game.turn();ghost.x=b.x;ghost.y=b.y;ghost.vx=Math.cos(a)*C.launchSpeed;ghost.vy=Math.sin(a)*C.launchSpeed}else game.reset(ghost);ghost.door=-1;ghost.hops=ghost.boing=0;game.ghost=true;
+    for(let i=1;i<30;i++){P.physics.move(ghost,C.step);game.push(ghost,game.time+i*C.step,C.step);game.hop(ghost);if(i%5===0){circle(ghost.x,ghost.y,3.4,'#0a1230');circle(ghost.x,ghost.y,2.4,'#fff')}}game.ghost=false;
   }
   const moving=e=>e.live;
   function draw(){
-    const g=game,dawn=g.skill.timed&&g.power&&!g.party;let k=(dawn?'sole':'')+g.rev;for(const e of g.elements)if(!moving(e))k+=e.gone?'-':e.dead?'x':e.type[0]+e.type[1]+(e.hp>1?e.hp:'')+(e.off?'o':'');
+    const g=game,dawn=g.skill.timed&&g.power&&!g.party;let k=(dawn?'sole':'')+g.rev;for(const e of g.elements)if(!moving(e))k+=e.gone?'-':e.dead?'x':e.type[0]+e.type[1]+(e.hp>1?e.hp:'')+(e.off?'o':'')+(e.seal||'');
     if(P.dirty||k!==pegKey){pegKey=k;clear(pc);paint(pc,sky);pc.save();field(pc);if(dawn)P.theme.dawn(pc);for(const e of g.elements)if(!e.gone&&!moving(e))P.theme.element(pc,e);pc.restore()}
     k=[g.score.total,g.score.multiplier(),g.balls,g.power,g.pending,g.shotScore(),g.progress(),g.level.number,hero.id,P.compact,P.skins.pick.ball,Math.ceil(g.clock),Math.ceil(g.left||0),Math.ceil((g.flash||0)*12)].join();
     if(P.dirty||k!==hudKey){hudKey=k;clear(hc);paint(hc,'frame');P.theme.overlay(hc,g,hero)}
     P.dirty=false;
     clear(c);c.save();field(c);const f=acc/C.step;
-    if(g.level.wind&&!g.party)P.theme.wind(c,g);if(g.chaos)P.theme.loop(c,g);
+    if(g.level.wind&&!g.party)P.theme.wind(c,g);if(!g.party){if(g.level.wells)P.theme.stars(c,g);if(g.level.doors)P.theme.doors(c,g);P.theme.keys(c,g)}if(g.chaos)P.theme.loop(c,g);
     for(const e of g.elements)if(!e.gone&&moving(e))P.theme.element(c,e);
     const cup=g.party?1:fin?Math.max(0,Math.min(1,(fin.t-2.7)/.8)):0,sink=g.party?1:fin?Math.min(1,fin.t/2):0;
     if(sink<1){c.save();c.translate(0,60*sink);P.theme.basket(c,pbx+(g.bx-pbx)*f);c.restore()}

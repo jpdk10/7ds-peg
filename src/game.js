@@ -10,7 +10,7 @@ P.Game=class{
     this.ball={x:0,y:0,vx:0,vy:0,r:P.cfg.ballR};this.flying=[];this.target={x:P.cfg.W/2,y:0};this.clearSkill();
     this.total=this.elements.filter(e=>this.isGoal(e)).length;
     this.power=0;this.pending=0;this.streak=0;this.finale=null;this.party=null;this.manual=false;this.coin=null;this.shotStart=0;this.extra=0;this.purple=null;this.bx=P.cfg.W/2;
-    if(this.chaos)this.startChaos();else for(let i=0;i<2;i++)this.paint(this.pick(),'green');this.movePurple();
+    if(this.chaos)this.startChaos();else for(let i=0;i<2;i++)this.paint(this.pick(true),'green');this.movePurple();
     this.boss=level.boss||null;this.verdict=null;
   }
   // Boss: per batterlo servono tutte le arancioni E la vita a zero. Ogni punto fatto gli toglie un punto di vita,
@@ -24,12 +24,15 @@ P.Game=class{
     else if(v.t>2.3){this.state=v.won?'won':'lost';P.emit(v.won?'win':'lose',this)}
   }
   // Dati della pallina all'inizio di ogni tiro
-  fresh(b){b.r=P.cfg.ballR;b.heavy=1;b.slow=b.t=b.hold=b.air=0;b.out=b.pierce=b.wall=b.free=b.copy=b.fire=b.blade=false;b.top=b.fast=b.mad=0;b.trail=null;b.wraps=b.zip=0;b.zapped=b.nap=b.jag=b.back=b.punch=b.winged=false;b.held=null;b.mode='';b.hx=b.x;b.hy=b.y;b.px=b.x;b.py=b.y;if(this.power&&this.skill.start)this.skill.start(this,b)}
+  fresh(b){b.r=P.cfg.ballR;b.heavy=1;b.slow=b.t=b.hold=b.air=0;b.out=b.pierce=b.wall=b.free=b.copy=b.fire=b.blade=false;b.top=b.fast=b.mad=0;b.trail=null;b.wraps=b.zip=0;b.zapped=b.nap=b.jag=b.back=b.punch=b.winged=false;b.held=null;b.mode='';b.boing=b.hops=0;b.door=-1;b.hx=b.x;b.hy=b.y;b.px=b.x;b.py=b.y;if(this.power&&this.skill.start)this.skill.start(this,b)}
   clearSkill(){this.hands=null;this.thrown=[];this.charges=[];this.bolt=null;this.pillow=null;this.caught=0;this.guard=0;this.guarding=false;this.used=false;this.lance=this.sun=null;this.frozen=0;this.wave=this.cell=this.dash=this.aura=this.reel=this.route=null;this.tail=[];this.motes=[];this.bursts=this.rest=0}
-  pick(){const l=this.elements.filter(e=>e.type==='normal'&&!e.dead);return l[Math.random()*l.length|0]}
-  paint(e,type){if(!e)return;const t=P.types[type];e.type=type;e.color=t.color;e.score=t.score;e.hp=t.hp}
+  // free: solo fra quelli senza sigillo
+  pick(free){const l=this.elements.filter(e=>e.type==='normal'&&!e.dead&&!(free&&e.seal));return l[Math.random()*l.length|0]}
+  paint(e,type){if(!e)return;const t=P.types[type];e.type=type;e.color=t.color;e.score=t.score;if(e.seal)e.hold=t.hp;else e.hp=t.hp}
+  // Chiave rotta: si aprono tutti i blocchetti con lo stesso sigillo
+  unseal(k){const l=this.elements.filter(e=>e.seal===k.key);for(const e of l){e.seal=null;e.hp=e.hold}P.dirty=true;P.emit('unseal',k,l)}
   // Una sola sfera viola: a ogni tiro si sposta su una sfera blu a caso
-  movePurple(){const old=this.purple,next=this.pick();if(!next)return;if(old&&!old.dead)this.paint(old,'normal');this.purple=next;this.paint(next,'purple')}
+  movePurple(){const old=this.purple,next=this.pick(true);if(!next)return;if(old&&!old.dead)this.paint(old,'normal');this.purple=next;this.paint(next,'purple')}
   progress(){return this.chaos?Math.round(this.heat*50)/50:1-this.remaining()/this.total}
   isGoal(e){return this.level.objective.clear.includes(e.type)}
   remaining(){let n=0;for(const e of this.elements)if(!e.dead&&this.isGoal(e))n++;return n}
@@ -50,6 +53,15 @@ P.Game=class{
   }
   // Vento del livello al tempo t: spinge la pallina di lato e cambia verso con calma
   wind(t){const w=this.level.wind;return w&&!this.party&&!this.calm?w.force*Math.sin(2*Math.PI*t/w.period):0}
+  // Spinte del livello: il vento e gli astri. Una stella con f positivo attira, con f negativo respinge; con period pulsa fra le due
+  push(b,t,dt){b.vx+=this.wind(t)*dt;const l=this.level.wells;if(!l||this.party||this.calm)return;
+    for(const w of l){const dx=w.x-b.x,dy=w.y-b.y,d=Math.hypot(dx,dy);if(d<w.r&&d>2){const a=this.pull(w,t)*(1-(d/w.r)**2)*dt/d;b.vx+=dx*a;b.vy+=dy*a}}}
+  // Sempre sotto la gravità (600), così nessuna stella può tenere ferma la pallina
+  pull(w,t){return w.period?w.f*Math.cos(2*Math.PI*(t/w.period+(w.phase||0))):w.f}
+  // Portali a coppie [x1,y1,x2,y2]: la pallina esce dall'altro con la stessa velocità. Per rientrare deve prima allontanarsi
+  hop(b){const l=this.level.doors;if(!l||this.party||b.hops>=P.cfg.doorMax)return;const R=P.cfg.doorR;
+    for(let i=0;i<l.length;i++)for(let k=0;k<2;k++){const id=i*2+k,x=l[i][k*2],y=l[i][k*2+1],d=Math.hypot(b.x-x,b.y-y);
+      if(b.door===id){if(d>R+b.r)b.door=-1}else if(d<R&&b.door<0){const X=l[i][2-k*2],Y=l[i][3-k*2],dx=X-b.x,dy=Y-b.y;if(!this.ghost)P.emit('hop',b.x,b.y,X,Y,i);b.x=X;b.y=Y;b.hx+=dx;b.hy+=dy;b.px=X;b.py=Y;b.door=id^1;b.hops++;return}}}
   // Tocco durante il volo: serve solo ad alcuni poteri
   tap(){if(this.state==='flying'&&this.power&&this.skill.tap)this.skill.tap(this)}
   // Preparazione visibile già mentre si mira (es. blocchetti congelati), una volta per tiro
@@ -106,7 +118,7 @@ P.Game=class{
     if(this.party)return;this.party={end:0,cups:[],total:0};this.lance=this.sun=this.bolt=this.pillow=this.hands=null;this.charges=[];this.cell=this.dash=this.aura=this.reel=this.route=null;this.tail=[];this.motes=[];this.dropShards();if(this.skill.over)this.skill.over(this);this.thrown=[];this.frozen=0;this.guard=0;this.flight=this.idle=0;
     if(this.flying.every(b=>b.out)){const b=this.ball,a=this.angle;this.angle=.5+Math.random()*2.14;this.reset(b);this.angle=a;b.out=false;b.copy=false;b.px=b.x;b.py=b.y;b.t=b.air=b.slow=0;this.flying=[b]}
     for(const b of this.flying){b.r=P.cfg.ballR;b.heavy=1;b.pierce=b.blade=b.nap=b.jag=b.winged=false;b.held=null;b.mode='';b.hold=b.top=b.fast=b.mad=b.wraps=b.zip=0}P.emit('party',this)}
-  allClear(){return this.elements.every(e=>e.dead||e.hp===Infinity)}
+  allClear(){return this.elements.every(e=>e.dead||e.hp===Infinity&&!e.seal)}
   // Arena svuotata del tutto: ogni calice vale quanto quello centrale
   cupValue(i){return(this.allClear()?Math.max(...P.cfg.cups):P.cfg.cups[i])*(this.chaos?P.cfg.chaosCups:1)}
   pour(b){const E=P.cfg.cupEdges;let i=0;while(i<6&&b.x>=E[i+1])i++;const v=this.cupValue(i),p=this.party;b.out=true;p.end=0;p.cups.push(i);p.total+=v;
@@ -115,12 +127,12 @@ P.Game=class{
   drag(e,dt){const p=e.pull;p.t+=dt;const k=Math.min(1,p.t/p.dur),q=1-(1-k)**3;e.x=p.x0+(p.x-p.x0)*q;e.y=p.y0+(p.y-p.y0)*q;if(k===1&&p.once){e.pull=null;e.live=false;P.dirty=true}}
   moveBall(b,dt,s,part){
     // Pallina fulminea: più passi piccoli, così non salta i blocchetti
-    if(b.fast>0&&!part){const x=b.x,y=b.y;for(let i=0;i<4;i++)this.moveBall(b,dt/4,s,true);b.px=x;b.py=y;return}
+    if(b.fast>0&&!part){const x=b.x,y=b.y;for(let i=0;i<4;i++)this.moveBall(b,dt/4,s,true);if(Math.hypot(b.x-x,b.y-y)<60){b.px=x;b.py=y}return}
     b.px=b.x;b.py=b.y;
     if(b.hold>0){this.idle=0;if((b.hold-=dt)<=0){b.hold=0;if(s&&s.free)s.free(this,b)}return}
-    b.t+=dt;b.air+=dt;P.physics.move(b,dt);b.vx+=this.wind(this.time)*dt;if(s&&s.fly)s.fly(this,b,dt);
+    b.t+=dt;b.air+=dt;P.physics.move(b,dt);this.push(b,this.time,dt);if(s&&s.fly)s.fly(this,b,dt);this.hop(b);
     for(const e of this.elements){
-      if(e.gone||e.off||this.time-e.born<.3||!(b.pierce&&!(b.blade&&(e.type==='shard'||e.type==='solid'))?P.physics.touch(b,e):P.physics.collide(b,e)))continue;
+      if(e.gone||e.off||this.time-e.born<.3||!(b.pierce&&!(b.blade&&(e.type==='shard'||e.hp===Infinity))?P.physics.touch(b,e):P.physics.collide(b,e)))continue;
       if(this.time-e.last>.15){const alive=!e.dead;P.emit('hit',e);if(alive&&e.hp!==Infinity){this.style(b,e);this.score.hit();this.damage(e,1)}
         b.hx=b.x;b.hy=b.y;b.wall=false;b.air=0;b.free=true;
         if(s&&s.hit)s.hit(this,b,e,alive)}
@@ -213,7 +225,7 @@ P.Game=class{
       const t=this.time+i*P.cfg.step,n=b.fast>0?4:1,dt=P.cfg.step/n;
       if(bounces&&!this.calm)for(const e of this.elements)if(e.live&&!e.gone)P.place(e,this.world+i*P.cfg.step);
       // Stessi passi del volo vero: 4 più piccoli quando la pallina è fulminea
-      for(let k=0;k<n;k++){b.t+=dt;P.physics.move(b,dt);b.vx+=this.wind(t)*dt;if(s.fly)s.fly(this,b,dt);
+      for(let k=0;k<n;k++){b.t+=dt;P.physics.move(b,dt);this.push(b,t,dt);if(s.fly)s.fly(this,b,dt);this.ghost=true;this.hop(b);this.ghost=false;
         if(bounces)for(const e of this.elements){if(e.gone||e.off)continue;
           if(b.pierce?P.physics.touch(b,e):P.physics.collide(b,e)){if(t-(last.has(e)?last.get(e):-1)>.15)hits.push(b.x,b.y);last.set(e,t);b.free=true}}}
       if(i%4===0)pts.push(b.x,b.y);if(b.y>P.cfg.H||bounces&&hits.length/2>=bounces)break}
@@ -226,12 +238,12 @@ P.Game=class{
     s.ball={...this.ball};s.flying=[];s.state='aim';s.seek=null;s.angle=angle;s.manual=false;s.target={...this.target};s.score=Object.assign(P.createScore(),k,{stats:{...k.stats}});s.endShot=()=>{s.state='done'};
     const pts=[],hits=[],left=new Set(s.elements.filter(e=>!e.dead));P.mute=true;
     try{s.launch();for(let i=0;i<4800&&s.state==='flying'&&!s.finale&&!s.party;i++){s.update(P.cfg.step);if(this.chaos)for(const e of s.elements)if(!e.dead)left.add(e);if(i%2===0&&!s.ball.out)pts.push(s.ball.x,s.ball.y);for(const e of left)if(e.dead){left.delete(e);hits.push({x:e.x,y:e.y,type:e.type,live:e.live,i:pts.length/2})}}}finally{P.mute=false}
-    return{t:0,no:false,angle,pts,hits,orange:hits.filter(h=>this.level.objective.clear.includes(h.type)).length,score:s.score.total-k.total,saved:s.saved,win:!!s.finale}}
+    return{t:0,no:false,angle,pts,hits,orange:hits.filter(h=>this.level.objective.clear.includes(h.type)).length,keys:hits.filter(h=>h.type==='key').length,score:s.score.total-k.total,saved:s.saved,win:!!s.finale}}
   // Quanto vale un tiro: prima le arancioni, poi i punti. In Infinity Chaos contano solo i punti.
   // Con un boss ancora forte si evita di finire le arancioni: chiuderebbe la partita persa
   worth(s){
     if(this.chaos)return s.score;if(this.boss&&s.win&&this.bossHp()-s.score-2500-(this.balls-1)*P.cfg.ballPrize>0)return s.score-1e6;
-    return(s.win?1e6:0)+s.orange*1000+s.score+(s.saved?400:0)}
+    return(s.win?1e6:0)+(s.orange+s.keys)*1000+s.score+(s.saved?400:0)}
   // Bartra: prova molti tiri, pochi per fotogramma, finché ne ha abbastanza o il tempo scade
   think(ms){
     const k=this.seek,C=P.cfg;if(this.state!=='seek')return;const end=Date.now()+ms;
@@ -240,7 +252,7 @@ P.Game=class{
   confirm(){if(this.state==='vision'){this.state='aim';this.launch()}}
   refuse(){if(this.state==='vision'){this.state='aim';this.seen.no=true;this.aim(this.target.x,this.target.y);P.emit('refuse',this)}}
   // Mind Control: blocchetto più vicino al punto indicato
-  under(x,y){let m=null,d=26;for(const e of this.elements)if(!e.dead&&!e.gone){const k=P.physics.distance(e,x,y);if(k<d){d=k;m=e}}return m}
+  under(x,y){let m=null,d=26;for(const e of this.elements)if(!e.dead&&!e.gone&&!e.seal&&e.type!=='key'){const k=P.physics.distance(e,x,y);if(k<d){d=k;m=e}}return m}
   // Il primo tocco sceglie, il secondo scambia. Si scambiano i tipi e non le posizioni: così anche chi si muove o ha un'altra forma resta al suo posto
   choose(x,y){
     if(!this.choosing)return;const e=this.under(x,y);if(!e)return;const a=this.picked;

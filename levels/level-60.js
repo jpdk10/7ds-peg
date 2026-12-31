@@ -1,4 +1,4 @@
-P.levels.push({number:60,name:"Il trono della tempesta",arena:{start:{x:432,y:120}},balls:8,objective:{clear:['target']},random:{target:28,tough:9},wind:{force:160,period:9},
+P.levels.push({number:60,name:"Il trono della tempesta",arena:{start:{x:432,y:120}},balls:9,objective:{clear:['target']},random:{target:26,tough:9},wind:{force:160,period:9},
   elements:P.compose(s=>{
     // Tutto insieme: vento, scudo, respiro, fantasmi e una scorta che gira intorno
     s.peg(432,328,{type:'explosive'});s.ring(432,328,38,6,{spin:5});s.arcs(432,328,70,0,360,8,{type:'solid',spin:-12,skip:i=>i===1||i===5});

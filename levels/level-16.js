@@ -1,4 +1,4 @@
-P.levels.push({number:16,name:"Infinito",arena:{start:{x:432,y:120}},balls:11,objective:{clear:['target']},random:{target:19,tough:2},
+P.levels.push({number:16,name:"Infinito",arena:{start:{x:432,y:120}},balls:12,objective:{clear:['target']},random:{target:21,tough:2},
   elements:P.compose(s=>{
     // Una sola fila percorre il segno dell'infinito
     s.track(t=>{const a=t*2*Math.PI,d=1+Math.sin(a)**2;return[432+345*Math.cos(a)/d,322+355*Math.sin(a)*Math.cos(a)/d]},27,38);

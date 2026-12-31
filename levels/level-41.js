@@ -1,4 +1,4 @@
-P.levels.push({number:41,name:"Il respiro",arena:{start:{x:432,y:120}},balls:8,objective:{clear:['target']},random:{target:25,tough:7},
+P.levels.push({number:41,name:"Il respiro",arena:{start:{x:432,y:120}},balls:13,objective:{clear:['target']},random:{target:21,tough:7},
   elements:P.compose(s=>{
     // Un'onda che parte dal centro e attraversa gli anelli
     s.peg(432,326,{type:'solid',r:15});

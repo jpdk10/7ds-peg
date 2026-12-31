@@ -1,4 +1,4 @@
-P.levels.push({number:23,name:"La fontana",arena:{start:{x:432,y:120}},balls:11,objective:{clear:['target']},random:{target:21,tough:5},
+P.levels.push({number:23,name:"La fontana",arena:{start:{x:432,y:120}},balls:13,objective:{clear:['target']},random:{target:20,tough:5},
   elements:P.compose(s=>{
     // Zampilli che ricadono nella vasca
     for(const d of[-1,1])for(const[o,w,h]of[[32,328,240],[78,216,165],[124,104,88]])s.path(t=>[432+d*(o+w*t),418-h*4*t*(1-t)],33);

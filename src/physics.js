@@ -40,7 +40,9 @@ P.physics = {
     }
     b.x+=nx*depth; b.y+=ny*depth;
     const vn=b.vx*nx+b.vy*ny;
-    if(vn<0){const k=(1+e.bounce)*vn*(b.heavy||1);b.vx=(b.vx-k*nx)*P.cfg.friction;b.vy=(b.vy-k*ny)*P.cfg.friction}
+    if(vn<0){const k=(1+e.bounce)*vn*(b.heavy||1);b.vx=(b.vx-k*nx)*P.cfg.friction;b.vy=(b.vy-k*ny)*P.cfg.friction;
+      // Fungo: spinta minima lungo la normale, più debole a ogni rimbalzo, così nessun tiro resta a saltare in eterno
+      if(e.type==='bumper'){const n=b.boing||0,up=b.vx*nx+b.vy*ny,want=P.cfg.bumpKick*Math.max(0,1-n*P.cfg.bumpFade);b.boing=n+1;if(up<want){b.vx+=nx*(want-up);b.vy+=ny*(want-up)}}}
     return true;
   }
 };

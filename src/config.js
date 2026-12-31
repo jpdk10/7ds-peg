@@ -22,6 +22,8 @@ const P = {
     spirits:5,spiritR:27,spiritHold:.36,pathMax:210,pathSpeed:560,pathWidth:12,snakeStart:3,snakeMax:12,snakeGap:15,snakeR:9.5,swarmMax:5,swarmSpeed:390,wingCut:9,wingLift:800,
     // Quanto il cannone può puntare sopra l'orizzontale (25°): sotto i 20° le sfere in alto ai lati diventano imprendibili, si controlla con reach.js
     aimUp:.44,
+    // Fasi 6-10. Funghi: spinta minima, che cala a ogni rimbalzo dello stesso tiro. Portali: raggio e passaggi per tiro
+    bumpKick:430,bumpFade:.1,doorR:21,doorMax:8,
     // Boss: secondi fra una pallina avanzata e l'altra nel colpo finale
     bossTick:.28,
     // Regole: punti di un singolo tiro per le palline extra, premi dei tiri speciali, durata della moneta
@@ -29,8 +31,9 @@ const P = {
     // Grande festa del regno: premi dei 7 calici, bordi delle 7 zone, premio per ogni pallina avanzata
     cups:[1000,2500,5000,10000,5000,2500,1000],cupEdges:[0,150,278,384,480,586,714,864],ballPrize:1000,floorY:505,wallBounce:.82,friction:.995,comboStep:5,sound:true,music:true,effects:true,fast:false},
   levels:[], handlers:{},
-  // Fasi da 12 livelli: il 13 è il primo della fase 2, quindi 2-1
-  phase:l=>l.event?l.event:l.boss?l.boss.phase:l.chaos?l.sky:Math.floor((l.number-1)/12)+1,stage:l=>l.boss?'Boss':l.event?l.stage:(l.number-1)%12+1,tag:l=>l.event?P.stage(l)+'':P.phase(l)+'-'+P.stage(l),
+  // Fasi da 12 livelli: il 13 è il primo della fase 2, quindi 2-1. Dalla fase 6 i numeri partono da 201 (6-1), perché 101-110 sono dei boss
+  nth:l=>l.number>200?l.number-140:l.number,
+  phase:l=>l.event?l.event:l.boss?l.boss.phase:l.chaos?l.sky:Math.floor((P.nth(l)-1)/12)+1,stage:l=>l.boss?'Boss':l.event?l.stage:(P.nth(l)-1)%12+1,tag:l=>l.event?P.stage(l)+'':P.phase(l)+'-'+P.stage(l),
   on(n,f){(this.handlers[n]||(this.handlers[n]=[])).push(f)},
   emit(n,a,b){if(this.mute)return;const l=this.handlers[n];if(l)for(let i=0;i<l.length;i++)l[i](a,b)}
 };

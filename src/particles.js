@@ -82,3 +82,6 @@ P.on('lash',s=>P.fx.burst(s.x,s.y,'#e07bd0',5));
 P.on('swarm',b=>{P.fx.ring(b.x,b.y,'#8a4fd0',54);P.fx.burst(b.x,b.y,'#5a1f90',12)});
 P.on('splat',m=>P.fx.burst(m.x,m.y,'#b77bff',7));
 P.on('sprout',b=>{P.fx.ring(b.x,b.y,'#c59bff',110);P.fx.burst(b.x,b.y,'#2a0d4a',30)});
+P.on('hit',e=>{if(e.type==='bumper')P.fx.ring(e.x,e.y,'#ff9ad0',e.r+26)});
+P.on('hop',(x,y,X,Y)=>{P.fx.ring(x,y,'#9fe8ff',40);P.fx.ring(X,Y,'#fff',52);P.fx.burst(X,Y,'#9fe8ff',12)});
+P.on('unseal',(k,l)=>{P.fx.ring(k.x,k.y,'#ffe27a',120);P.fx.text(P.cfg.W/2,410,'Sigilli aperti!',1.8);for(const e of l)P.fx.ring(e.x,e.y,'#fff3b0',26)});

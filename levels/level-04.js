@@ -1,4 +1,4 @@
-P.levels.push({number:4,name:'Arcobaleni',arena:{start:{x:432,y:120}},balls:10,objective:{clear:['target']},random:{target:14},
+P.levels.push({number:4,name:'Arcobaleni',arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:10},
   elements:P.compose(s=>{
     s.arcs(432,432,220,180,360,14);s.arcs(432,432,165,180,360,11);s.arcs(432,432,110,180,360,7);s.ring(432,432,55,6,{from:190,to:350});
     // Due mezzelune rovesciate ai lati

@@ -1,4 +1,4 @@
-P.levels.push({number:39,name:"La catena",arena:{start:{x:432,y:120}},balls:10,objective:{clear:['target']},random:{target:25,tough:6},
+P.levels.push({number:39,name:"La catena",arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:22,tough:6},
   elements:P.compose(s=>{
     // Sei anelli uniti da borchie
     for(let i=0;i<6;i++){const x=92+136*i;s.arcs(x,318,46,0,360,5,{spin:i%2?11:-11});s.peg(x,318,{type:i%3===1?'explosive':'normal'})}

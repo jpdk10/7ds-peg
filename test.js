@@ -46,6 +46,15 @@ for(const s of['spirits','snake','swarm','path','wings'])for(const l of[...P.lev
     if(end&&g.route&&g.route.done&&!done){done=true;if(Math.hypot(g.ball.x-end.x,g.ball.y-end.y)>12)throw new Error('percorso non completato')}
     if(g.tail.length>P.cfg.snakeMax||g.bursts>P.cfg.swarmMax||up>1)throw new Error(s+': limite superato');for(const b of[...g.flying,...g.tail,...g.motes])if(!Number.isFinite(b.x+b.y))throw new Error(s+': NaN')}
   if(!done&&!g.finale)throw new Error('percorso non completato');if(s==='spirits'&&g.state==='aim'&&!g.finale&&!g.party){const w=g.power>2?Math.min(10,n-took+5):n-took;if(!g.spirits||g.spirits.length!==w)throw new Error('fantasmini: '+(g.spirits&&g.spirits.length)+' invece di '+w+', tiri '+g.power)}}
+// Fasi 6-10. Portali liberi, sigilli con la loro chiave (senza giri chiusi), astri più deboli della gravità
+for(const l of P.levels){const es=l.elements.map(P.createElement);for(const w of l.wells||[])if(Math.abs(w.f)>=P.cfg.gravity)throw new Error('astro troppo forte, livello '+l.number);
+  for(let t=0;t<20;t+=1)for(const e of es){P.place(e,t);for(const d of l.doors||[])if(P.physics.distance(e,d[0],d[1])<P.cfg.doorR||P.physics.distance(e,d[2],d[3])<P.cfg.doorR)throw new Error('portale coperto, livello '+l.number)}
+  let shut=new Set(es.filter(e=>e.seal).map(e=>e.seal)),go=true;while(go){go=false;for(const k of [...shut])if(es.some(e=>e.key===k&&!shut.has(e.seal))){shut.delete(k);go=true}}if(shut.size)throw new Error('sigillo senza chiave raggiungibile, livello '+l.number)}
+// Un sigillo resiste a tutto finché la chiave è intera; poi il blocchetto ha di nuovo la sua vita e la partita si può vincere
+for(const l of P.levels)if(l.elements.some(e=>e.seal)){const g=new P.Game(l,'counter'),s=g.elements.filter(e=>e.seal);for(const e of s)g.damage(e,99);if(s.some(e=>e.dead))throw new Error('sigillo rotto senza chiave');
+  let n=0;while(g.elements.some(e=>e.type==='key'&&!e.dead)&&n++<9)for(const e of g.elements)if(e.type==='key'&&!e.dead)g.damage(e,99);for(const e of g.elements)if(!e.dead&&e.hp===Infinity&&e.type!=='solid'&&e.type!=='bumper')throw new Error('resta sigillato, livello '+l.number)}
+// Un portale porta dall'altra parte e non rimanda subito indietro
+for(const l of P.levels.filter(l=>l.doors)){const g=new P.Game(l,'counter'),[x,y,X,Y]=l.doors[0],b=g.ball;g.reset(b);g.fresh(b);b.x=x;b.y=y;g.hop(b);if(b.x!==X||b.y!==Y)throw new Error('portale rotto');g.hop(b);if(b.x!==X||b.hops!==1)throw new Error('il portale rimanda indietro')}
 // Infinity Chaos: mappe con abbastanza posti e partita che finisce da sola
 for(let i=0;i<60;i++)if(P.chaos.layout().length<60)throw new Error('mappa troppo vuota');
 {const g=new P.Game(P.chaos.level(),'counter');let c=0;while(g.state!=='won'){if(g.state==='aim'){g.angle=.3+Math.random()*2.5;g.launch()}g.update(P.cfg.step);if(++c>120*400)throw new Error('Infinity Chaos non finisce')}if(!g.party||g.party.cups.length<1)throw new Error('manca la festa finale')}

@@ -1,4 +1,4 @@
-P.levels.push({number:13,name:"Il carosello",arena:{start:{x:432,y:120}},balls:11,objective:{clear:['target']},random:{target:18,tough:2},
+P.levels.push({number:13,name:"Il carosello",arena:{start:{x:432,y:120}},balls:10,objective:{clear:['target']},random:{target:20,tough:2},
   elements:P.compose(s=>{
     // Due giostre che girano al contrario intorno al centro
     const oval=(rx,ry)=>t=>[432+Math.cos(t*2*Math.PI)*rx,325+Math.sin(t*2*Math.PI)*ry];

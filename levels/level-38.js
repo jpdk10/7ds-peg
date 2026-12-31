@@ -1,4 +1,4 @@
-P.levels.push({number:38,name:"Il cratere",arena:{start:{x:432,y:120}},balls:11,objective:{clear:['target']},random:{target:23,tough:4},
+P.levels.push({number:38,name:"Il cratere",arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:12,tough:4},
   elements:P.compose(s=>{
     for(const d of[-1,1]){s.bars(432+d*58,250,432+d*300,462,6);
       s.path(t=>[432+d*(92+262*t),200+150*t*t],36);s.path(t=>[432+d*(215+140*t),190+62*t*t],36,{blink:i=>({period:5,on:.62,phase:i/5})});

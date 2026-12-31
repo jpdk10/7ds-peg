@@ -1,4 +1,4 @@
-P.levels.push({number:20,name:"Gli orologiai",arena:{start:{x:432,y:120}},balls:13,objective:{clear:['target']},random:{target:18,tough:2},
+P.levels.push({number:20,name:"Gli orologiai",arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:14,tough:2},
   elements:P.compose(s=>{
     // Ruote dentate che si incastrano
     const gear=(x,y,R,n,p)=>{s.arcs(x,y,R,0,360,Math.round(R/11),{spin:p});s.ring(x,y,R+27,n,{spin:p})};

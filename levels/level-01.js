@@ -1,4 +1,4 @@
-P.levels.push({"number":1,"name":"Primo contatto","arena":{"start":{"x":432,"y":120}},"balls":10,"objective":{"clear":["target"]},"elements":[{"type":"normal","x":234,"y":195},
+P.levels.push({"number":1,"name":"Primo contatto","arena":{"start":{"x":432,"y":120}},"balls":11,"objective":{"clear":["target"]},"elements":[{"type":"normal","x":234,"y":195},
 {"type":"normal","x":370,"y":195},
 {"type":"target","x":414,"y":195},
 {"type":"normal","x":460,"y":195},

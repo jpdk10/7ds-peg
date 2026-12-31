@@ -1,4 +1,4 @@
-P.levels.push({number:35,name:"Torre dell'orologio",arena:{start:{x:432,y:120}},balls:10,objective:{clear:['target']},random:{target:26,tough:6},
+P.levels.push({number:35,name:"Torre dell'orologio",arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:23,tough:6},
   elements:P.compose(s=>{
     // Dodici ore, due lancette e due pendoli
     s.arcs(432,322,148,0,360,12,{type:i=>i%4===1?'solid':'normal',skip:i=>i===8||i===9||i===3});s.ring(432,322,118,12);

@@ -1,4 +1,4 @@
-P.levels.push({number:32,name:"Il serpente",arena:{start:{x:432,y:120}},balls:10,objective:{clear:['target']},random:{target:26,tough:6},
+P.levels.push({number:32,name:"Il serpente",arena:{start:{x:432,y:120}},balls:8,objective:{clear:['target']},random:{target:27,tough:6},
   elements:P.compose(s=>{
     // Un'unica fila lunghissima attraversa tutta l'arena e poi rientra dal fondo
     const q=[[70,190],[774,190],[774,248],[150,248],[150,306],[774,306],[774,364],[150,364],[150,422],[774,422],[774,480],[70,480]],L=[0];

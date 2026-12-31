@@ -77,3 +77,6 @@ P.on('lash',()=>P.audio.tone(1500,.04,0,'square'));
 P.on('swarm',()=>[220,165].forEach((f,i)=>P.audio.tone(f,.18,i*.05,'sawtooth')));
 P.on('splat',()=>P.audio.tone(420+Math.random()*160,.06,0,'square'));
 P.on('sprout',()=>{P.audio.tone(90,.4,0,'sawtooth');[300,450,680].forEach((f,i)=>P.audio.tone(f,.14,.05+i*.06,'triangle'))});
+P.on('hit',e=>{if(e.type==='bumper')[260,520].forEach((f,i)=>P.audio.tone(f,.16,i*.05,'triangle'))});
+P.on('hop',()=>[520,780,1170].forEach((f,i)=>P.audio.tone(f,.14,i*.05)));
+P.on('unseal',()=>[392,523,784,1047].forEach((f,i)=>P.audio.tone(f,.22,.06+i*.07,'triangle')));

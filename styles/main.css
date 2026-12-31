@@ -250,3 +250,7 @@ h2 small{display:block;margin-top:.3em;font:800 .4em/1.15 var(--body);color:#fff
 @media(max-aspect-ratio:1/1){.choose .lane{margin-inline:-.8em}.track .roster{padding-inline:.9em 1.25em}.bar{right:.3em}}
 @media(max-aspect-ratio:1/1) and (max-width:335px){.face b{font-size:.78em}}
 @media(max-aspect-ratio:1/1) and (max-height:700px){.choose .detail{min-height:16.5em}.chaos-head+.pickbox .detail{min-height:18.8em}.track .roster{padding-block:.8em 1.6em}}
+/* Fasi 6-10: cielo delle miniature. Con 10 fasi le schede vanno su due file da 5 dove lo spazio non basta */
+.sky6{--sky:#06302c,#1c6b54}.sky7{--sky:#150f3e,#33276f}.sky8{--sky:#0c0a30,#2f2470}.sky9{--sky:#2e1a1c,#7a4630}.sky10{--sky:#1c0510,#6b1620}
+@media(min-aspect-ratio:1/1){.tabs{flex-wrap:nowrap!important;gap:.85em!important}.tabs .tab{padding-inline:.72em!important}.tabs .tab[aria-pressed=true]{padding-inline:.95em!important}.tabs .tab .f{display:none}.tabs .tab[aria-pressed=true] .f{display:inline}}
+@media(max-aspect-ratio:1/1){.tabs{display:grid!important;grid-template-columns:repeat(5,auto);gap:.8em .7em!important;justify-content:center}.tabs .tab{padding-inline:.5em!important;font-size:1.02em}}

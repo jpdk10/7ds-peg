@@ -1,4 +1,4 @@
-P.levels.push({number:42,name:"Pioggia di brace",arena:{start:{x:432,y:120}},balls:9,objective:{clear:['target']},random:{target:26,tough:7},
+P.levels.push({number:42,name:"Pioggia di brace",arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:25,tough:7},
   elements:P.compose(s=>{
     // Teste di ferro con la coda di scintille
     for(const[x,y,q]of[[195,290,0],[360,440,.3],[468,290,.6],[637,440,.15],[755,320,.45]]){const move={dx:20,dy:15,period:5,phase:q};

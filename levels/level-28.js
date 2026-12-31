@@ -1,4 +1,4 @@
-P.levels.push({number:28,name:"Cuore",arena:{start:{x:432,y:120}},balls:10,objective:{clear:['target']},random:{target:24,tough:5},
+P.levels.push({number:28,name:"Cuore",arena:{start:{x:432,y:120}},balls:12,objective:{clear:['target']},random:{target:20,tough:5},
   elements:P.compose(s=>{
     const heart=(k,y0)=>t=>{const a=t*2*Math.PI;return[432+16*k*Math.sin(a)**3,y0-k*(13*Math.cos(a)-3.6*Math.cos(2*a)-1.4*Math.cos(3*a)-.4*Math.cos(4*a))]};
     s.track(heart(9.4,305),20,28);s.ring(432,325,54,10,{spin:-14});

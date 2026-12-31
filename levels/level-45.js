@@ -1,4 +1,4 @@
-P.levels.push({number:45,name:"La grande coda",arena:{start:{x:432,y:120}},balls:9,objective:{clear:['target']},random:{target:27,tough:8},
+P.levels.push({number:45,name:"La grande coda",arena:{start:{x:432,y:120}},balls:11,objective:{clear:['target']},random:{target:24,tough:8},
   elements:P.compose(s=>{
     // Un corpo sinuoso che ondeggia da un capo all'altro
     for(let i=0;i<20;i++){const x=90+36*i,y=325+72*Math.sin(i/19*Math.PI*3),move={dx:0,dy:13,period:5,phase:i/11};s.peg(x,y-20,{move});s.peg(x,y+20,{move,type:i%5===2?'tough':'normal'})}

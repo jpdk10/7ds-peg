@@ -4,7 +4,9 @@
   for(const[n,f]of[['lit','meter-lit.png'],['cushion','cushion.webp'],['hand','dark-hand.webp'],['ball','ball.png'],['spirit','fantasmino.webp']]){img[n]=new Image();img[n].onload=()=>P.dirty=true;img[n].src='assets/ui/'+f}
   // [chiaro, base, scuro]
   const PEG={normal:['#a9dcff','#2f8dff','#0a3fa8'],target:['#ffe0a8','#ff7a1a','#b83200'],purple:['#f0c8ff','#b63cff','#5a0fa0'],green:['#d2ffc0','#2fd648','#0b7a24'],
-    tough:['#ffc4c4','#ec2f45','#860c22'],bonus:['#d2ffc0','#2fd648','#0b7a24'],special:['#fff6c0','#ffc928','#a86a00'],explosive:['#fff6c0','#ffc928','#a86a00'],solid:['#fff','#9fb0c0','#44525f']};
+    tough:['#ffc4c4','#ec2f45','#860c22'],bonus:['#d2ffc0','#2fd648','#0b7a24'],special:['#fff6c0','#ffc928','#a86a00'],explosive:['#fff6c0','#ffc928','#a86a00'],solid:['#fff','#9fb0c0','#44525f'],bumper:['#ffd0ea','#ff4f9e','#9c1260'],key:['#fffbe0','#ffd23d','#a86a00']};
+  // Colore di ogni sigillo e della sua chiave
+  const SEAL={a:['#fff3b0','#ffc928','#6b4300'],b:['#d6fbff','#35d6ff','#064c6b'],c:['#ffd9f6','#ff6fd8','#6b0f57']};
   let c;
   // Scritta centrata sul punto (x,y) misurando l'ingombro reale dei caratteri
   // max: larghezza massima, oltre la quale il testo si rimpicciolisce
@@ -22,6 +24,9 @@
     const s=document.createElement('canvas');s.width=s.height=160;const x=s.getContext('2d'),p=PEG[type]||PEG.normal;
     const disc=(r,f)=>{x.beginPath();x.arc(80,80,r,0,7);x.fillStyle=f;x.fill()};
     x.shadowColor='#000c';x.shadowBlur=14;x.shadowOffsetY=5;disc(62,'#0a1230');x.shadowColor='transparent';
+    // Fungo visto dall'alto, con le macchie bianche; chiave: medaglione con la serratura
+    if(type==='bumper'){disc(57,'#fff');const g=x.createRadialGradient(62,54,4,80,80,54);g.addColorStop(0,p[0]);g.addColorStop(.4,p[1]);g.addColorStop(1,p[2]);disc(50,g);x.save();x.clip();x.fillStyle='#fff';for(const[a,b,r]of[[78,76,13],[48,62,9],[104,52,9],[112,92,10],[74,116,10],[44,96,7],[78,40,7]]){x.beginPath();x.arc(a,b,r,0,7);x.fill()}x.restore();return cache[type]=s}
+    if((type||'').slice(0,3)==='key'){const q=SEAL[type[3]]||SEAL.a;disc(57,'#fff');disc(50,q[2]);const g=x.createRadialGradient(62,54,4,80,80,50);g.addColorStop(0,q[0]);g.addColorStop(.5,q[1]);g.addColorStop(1,q[2]);disc(46,g);x.fillStyle=q[2];x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.arc(80,68,14,2.2,.94);x.lineTo(92,108);x.lineTo(68,108);x.closePath();x.stroke();x.fill();return cache[type]=s}
     disc(57,'#fff');disc(49,p[2]);
     const g=x.createRadialGradient(64,56,4,80,82,48);g.addColorStop(0,p[0]);g.addColorStop(.42,p[1]);g.addColorStop(1,p[2]);disc(47,g);
     x.beginPath();x.ellipse(65,55,17,10,-.6,0,7);x.fillStyle='#ffffffd9';x.fill();
@@ -113,7 +118,12 @@
     x.lineCap='round';if(e.dead)line(e.h+11,e.color+'88');
     line(e.h+4,'#0a1230');line(e.h+1.5,'#fff');line(e.h-2,p[2]);line(e.h-5,p[1]);
     if(e.dead)line(e.h-6,'#fff');else line(1.8,p[0],e.shape==='arc'&&e.y>e.cy?-2.6:2.6)
+    if(e.seal)lock(x,e);
     if(!e.dead&&e.hp>1&&e.hp<Infinity){c=x;text(e.hp,e.x,e.y,14,'#fff')}}
+  // Sigillo: anello e lucchetto del colore della chiave; sotto si vede ancora se la sfera è arancione o blu
+  function lock(x,e){const q=SEAL[e.seal]||SEAL.a,r=e.shape==='circle'?e.r:0;x.save();x.translate(e.x,e.y);
+    if(r){x.beginPath();x.arc(0,0,r+2.4,0,7);x.lineWidth=5;x.strokeStyle='#0a0f26';x.stroke();x.lineWidth=2.6;x.setLineDash([4.5,2.6]);x.strokeStyle=q[1];x.stroke();x.setLineDash([])}else{x.save();x.translate(-e.x,-e.y);x.lineCap='round';x.beginPath();if(e.shape==='arc')x.arc(e.cx,e.cy,e.R,e.rot-e.span,e.rot+e.span);else{const c=Math.cos(e.rot)*e.w/2,s=Math.sin(e.rot)*e.w/2;x.moveTo(e.x-c,e.y-s);x.lineTo(e.x+c,e.y+s)}x.lineWidth=2.6;x.setLineDash([4,5]);x.strokeStyle='#0a0f26';x.stroke();x.lineDashOffset=1;x.lineWidth=1.8;x.strokeStyle=q[1];x.stroke();x.restore()}
+    x.lineWidth=2.6;x.strokeStyle='#fff';x.beginPath();x.arc(0,-2.6,3.4,Math.PI,0);x.lineTo(3.4,0);x.moveTo(-3.4,-2.6);x.lineTo(-3.4,0);x.stroke();x.fillStyle=q[1];x.strokeStyle=q[2];x.lineWidth=1.4;x.beginPath();x.rect(-5.6,-1.2,11.2,8);x.fill();x.stroke();x.fillStyle=q[2];x.fillRect(-1,1,2,3.6);x.restore()}
   function element(x,e){
     // Fantasma: resta appena visibile finché non torna solido
     if(e.off){x.globalAlpha=.22;element(x,{...e,off:false});x.globalAlpha=1;return}
@@ -121,7 +131,7 @@
     if(e.shape==='arc'||e.shape==='bar')return e.live?turning(x,e):brick(x,e);
     if(e.shape==='rect'){x.fillStyle=e.color;x.fillRect(e.x-e.w/2,e.y-e.h/2,e.w,e.h);return}
     if(e.dead){x.beginPath();x.arc(e.x,e.y,e.r+6,0,7);x.fillStyle=e.color+'88';x.fill()}
-    const r=e.r*1.28;x.drawImage(fit(e.type,r*2,(q,n)=>q.drawImage(sprite(e.type),0,0,n,n)),e.x-r,e.y-r,r*2,r*2);
+    const r=e.r*1.28,T=e.type==='key'?'key'+e.key:e.type;x.drawImage(fit(T,r*2,(q,n)=>q.drawImage(sprite(T),0,0,n,n)),e.x-r,e.y-r,r*2,r*2);if(e.seal)lock(x,e);
     if(e.dead){x.beginPath();x.arc(e.x,e.y,e.r*.5,0,7);x.fillStyle='#fff';x.fill()}
     else if(e.hp>1&&e.hp<Infinity){c=x;text(e.hp,e.x,e.y,14,'#fff')}}
   // Copia già della misura esatta sullo schermo: molto più veloce che rimpicciolire ogni volta l'originale
@@ -132,8 +142,8 @@
   // Blocchetti curvi e barrette in movimento: disegnati una volta da fermi, poi solo ruotati
   function turning(x,e){
     const R=e.bound+e.h/2+9,key=[e.type,e.shape,e.dead?1:0,e.hp,e.R,e.span,e.w,e.h].join(),a=e.shape==='arc'?e.rot+Math.PI/2:e.rot;
-    const s=fit(key,R*2,(c2,n)=>{const k=n/(R*2);c2.setTransform(k,0,0,k,n/2,n/2);const q={...e,off:false,x:0,y:0,rot:e.shape==='arc'?-Math.PI/2:0,cx:0,cy:e.R};brick(c2,{...q,hp:1})});
-    x.save();x.translate(e.x,e.y);x.rotate(a);x.drawImage(s,-R,-R,R*2,R*2);x.restore();
+    const s=fit(key,R*2,(c2,n)=>{const k=n/(R*2);c2.setTransform(k,0,0,k,n/2,n/2);const q={...e,off:false,x:0,y:0,rot:e.shape==='arc'?-Math.PI/2:0,cx:0,cy:e.R};brick(c2,{...q,hp:1,seal:null})});
+    x.save();x.translate(e.x,e.y);x.rotate(a);x.drawImage(s,-R,-R,R*2,R*2);x.restore();if(e.seal)lock(x,e);
     if(!e.dead&&e.hp>1&&e.hp<Infinity){c=x;text(e.hp,e.x,e.y,14,'#fff')}}
   // Metà di una sfera tagliata dalla lama: il lato del taglio è un bordo di luce
   function half(x,e){const R=14.7,c=Math.cos(e.half),s=Math.sin(e.half),X=e.x-c*5,Y=e.y-s*5;
@@ -207,6 +217,18 @@
     for(let i=0;i<16;i++){const px=(((i*151+g.drift*(1+i%3*.35))%(W+120))+W+120)%(W+120)-60,py=165+(i*73)%325;x.moveTo(px,py);x.quadraticCurveTo(px-d*38*a,py+5,px-d*(50+i%4*16)*a,py)}x.stroke();x.globalAlpha=1;
     const cx=650,cy=148,l=44*w;label(x,'VENTO',cx,cy-17);x.lineWidth=9;x.strokeStyle='#0a1230';x.beginPath();x.moveTo(cx-44,cy+3);x.lineTo(cx+44,cy+3);x.stroke();x.lineWidth=5.5;x.strokeStyle='#42507f';x.stroke();
     x.strokeStyle='#9fe0ff';x.beginPath();x.moveTo(cx,cy+3);x.lineTo(cx+l,cy+3);x.stroke();if(a>.12){x.beginPath();x.moveTo(cx+l+d*15,cy+3);x.lineTo(cx+l,cy-7);x.lineTo(cx+l,cy+13);x.closePath();x.fillStyle='#fff';x.fill();x.lineWidth=2;x.strokeStyle='#0a1230';x.stroke()}x.restore()}
+  // Portali: due vortici dello stesso colore per ogni coppia
+  const DOOR=[['#7ce9ff','#1467d8'],['#ffb0f2','#a4189a'],['#c4ff9a','#1d8a3a']];
+  function doors(x,g){const t=performance.now()/1000,R=P.cfg.doorR;g.level.doors.forEach((d,i)=>{const[a,b]=DOOR[i%3];for(let k=0;k<2;k++){x.save();x.translate(d[k*2],d[k*2+1]);
+    glow(x,0,0,R*1.75,a+'90',b+'50',a);x.beginPath();x.arc(0,0,R,0,7);x.fillStyle='#060a20';x.fill();x.lineWidth=4;x.strokeStyle=a;x.stroke();x.lineWidth=1.5;x.strokeStyle='#fff';x.stroke();
+    x.rotate((k?-1:1)*t*2.2);x.lineCap='round';for(let j=0;j<3;j++){x.rotate(2*Math.PI/3);x.beginPath();for(let q=0;q<=12;q++){const u=q/12,r=2+u*(R-5),v=u*2.6*(k?-1:1);x.lineTo(Math.cos(v)*r,Math.sin(v)*r)}x.lineWidth=3;x.strokeStyle=j?a:b;x.stroke()}x.beginPath();x.arc(0,0,3,0,7);x.fillStyle='#fff';x.fill();x.restore()}})}
+  // Astri: quelli che attirano sono viola con gli anelli che si stringono, quelli che respingono sono dorati e gli anelli si allargano
+  function stars(x,g){const t=g.time;for(const w of g.level.wells){const v=g.pull(w,t)/Math.abs(w.f),k=Math.min(1,Math.abs(v)),pull=v>0,A=pull?'#c79bff':'#ffd56a',B=pull?'#5b22c8':'#e07a12';x.save();x.translate(w.x,w.y);
+    const q=x.createRadialGradient(0,0,4,0,0,w.r);q.addColorStop(0,B+'a0');q.addColorStop(.45,B+'3c');q.addColorStop(1,B+'00');x.globalAlpha=.35+.65*k;x.fillStyle=q;x.beginPath();x.arc(0,0,w.r,0,7);x.fill();
+    x.strokeStyle=A;x.lineWidth=2;for(let i=0;i<4;i++){const u=((t*.35+i/4)%1),r=(pull?1-u:u)*w.r;x.globalAlpha=k*.5*Math.sin(u*Math.PI);x.beginPath();x.arc(0,0,Math.max(1,r),0,7);x.stroke()}
+    x.globalAlpha=k*.6;x.setLineDash([3,9]);x.beginPath();x.arc(0,0,w.r,0,7);x.stroke();x.restore()}x.globalAlpha=1}
+  // Chiavi ancora da prendere: un alone che pulsa, più spento se la chiave è a sua volta sigillata
+  function keys(x,g){const k=.5+.5*Math.sin(performance.now()/260);for(const e of g.elements)if(e.type==='key'&&!e.dead){const q=SEAL[e.key]||SEAL.a;x.globalAlpha=e.seal?.25:.45+.45*k;x.beginPath();x.arc(e.x,e.y,e.r+6+k*4,0,7);x.lineWidth=2.6;x.strokeStyle=q[1];x.stroke()}x.globalAlpha=1}
   const poly=(x,p,w,col)=>{x.beginPath();for(let i=0;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);x.lineWidth=w;x.strokeStyle=col;x.stroke()};
   // Lama luminosa: punta in avanti e scia dorata
   function sword(x,b){x.save();x.translate(b.x,b.y);x.rotate(Math.atan2(b.vy,b.vx));x.lineCap='round';
@@ -369,6 +391,8 @@
   // Miniatura di un livello per la mappa
   function thumb(cv,level){
     const x=cv.getContext('2d'),k=cv.width/P.cfg.W;x.setTransform(k,0,0,k,0,-140*k);const n=Math.round(level.elements.length/((level.random||{}).target||1));
+    for(const w of level.wells||[]){x.globalAlpha=.5;x.beginPath();x.arc(w.x,w.y,w.r*.8,0,7);x.fillStyle=w.f>0?'#7a3cff':'#ffb02e';x.fill()}x.globalAlpha=1;
+    (level.doors||[]).forEach((d,i)=>{for(let j=0;j<2;j++){x.beginPath();x.arc(d[j*2],d[j*2+1],P.cfg.doorR,0,7);x.fillStyle='#060a20';x.fill();x.lineWidth=8;x.strokeStyle=DOOR[i%3][0];x.stroke()}});
     level.elements.forEach((d,i)=>{const e=P.createElement(d,i);if(level.random&&i%n===1&&e.type==='normal')e.type='target';e.r*=1.25;element(x,{...e,hp:1})})}
   // Scia di luce lungo il simbolo dell'infinito, su cui scorrono le sfere
   function loop(x,g){const l=g.level.elements;if(!l.loop){const d=l.find(e=>e.track);l.loop=d?Array.from({length:121},(_,i)=>d.track.at(i/120%1)).flat():[]}
@@ -389,7 +413,7 @@
     // Dopo la rotazione "su" è il verso del moto: le fiamme vanno dalla parte opposta
     x.scale(1,-1);for(const[i,col,z]of[[0,'#d9341ad9',1],[1,'#ff8a1ff0',.72],[2,'#ffe45c',.42]])for(const d of[-1,0,1]){const o=Math.sin(t*24+d*2.1+i);flame(x,d*8*z,3,7.5*z,(18+(d?16:34)*L+o*6)*z,o*5+d*3,col)}x.restore();
     for(let i=1;i<6;i++){const k=i*.022,o=Math.sin(t*31+i*1.9);x.globalAlpha=1-i*.16;flame(x,b.x-b.vx*k+o*5,b.y-b.vy*k+2,4.6-i*.6,12-i*1.3,o*3,i%2?'#ff8a1f':'#ffd23d')}x.globalAlpha=1}
-  P.theme={special,sign,loop,burns,text(x,...a){c=x;text(...a)},label,element,skill,wind,dawn(x){x.globalAlpha=.8;x.drawImage(sunrise(),P.cfg.W/2-360,-120,720,720);x.globalAlpha=1},extras,guide,coin,feast,thumb,
+  P.theme={doors,stars,keys,special,sign,loop,burns,text(x,...a){c=x;text(...a)},label,element,skill,wind,dawn(x){x.globalAlpha=.8;x.drawImage(sunrise(),P.cfg.W/2-360,-120,720,720);x.globalAlpha=1},extras,guide,coin,feast,thumb,
     ball(x,bx,by,r,col,fire,t){
       if(fire){const R=r*1.75;x.drawImage(ember(),bx-R,by-R,R*2,R*2);x.lineCap='round';for(let i=0;i<7;i++){const a=i*.9+t*5,l=r*(1.15+.28*Math.sin(t*17+i*2));x.beginPath();x.moveTo(bx+Math.cos(a)*r*.7,by+Math.sin(a)*r*.7);x.lineTo(bx+Math.cos(a+.28)*l,by+Math.sin(a+.28)*l);x.lineWidth=r*.3;x.strokeStyle=i%2?'#ffd23d':'#ff7a12';x.stroke()}return}
       const h=(r+1.5)*48/25;x.drawImage(halo(col||'#ffffff90'),bx-h,by-h,h*2,h*2);if(img.ball.width)x.drawImage(img.ball,bx-r,by-r,r*2,r*2)},

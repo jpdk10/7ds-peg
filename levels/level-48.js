@@ -1,4 +1,4 @@
-P.levels.push({number:48,name:"Il nucleo",arena:{start:{x:432,y:120}},balls:9,objective:{clear:['target']},random:{target:27,tough:8},
+P.levels.push({number:48,name:"Il nucleo",arena:{start:{x:432,y:120}},balls:13,objective:{clear:['target']},random:{target:23,tough:8},
   elements:P.compose(s=>{
     // Il cuore batte dietro uno scudo che gira
     s.peg(432,326,{type:'explosive'});s.ring(432,326,42,8,{pulse:{amp:.14,period:3}});

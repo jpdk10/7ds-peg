@@ -41,7 +41,7 @@ P.skills={
       else if(!g.used&&g.ball.vy>0&&g.ball.y>495)this.stop(g)}},
   // Hawk: la pallina è attirata dal blocchetto speciale vivo più vicino, purché sia nel raggio del fiuto. Dopo 2 prede il fiuto si stanca
   sniff:{
-    special:e=>!e.dead&&(e.type!=='normal'&&e.type!=='tough'&&e.type!=='solid'),
+    special:e=>!e.dead&&(e.type!=='normal'&&e.type!=='tough'&&e.hp!==Infinity),
     start(g,b){b.found=0;b.chase=0;b.prey=null},
     hit(g,b,e,alive){if(alive&&this.special(e)||alive&&e===b.prey){b.found++;b.chase=0}},
     fly(g,b,dt){b.prey=null;if(b.found>=P.cfg.sniffMax||b.chase>2.5)return;let m=null,d=P.cfg.sniffR;
@@ -184,7 +184,7 @@ P.skills={
   // A ogni lancio l'onda trasforma 2 arancioni in blu e ne dà subito i punti: le blu restano per altri punti e rimbalzi
   purge:{
     ready(g){if(g.calm)return;g.calm=true;g.ghosts=[];
-      for(const e of g.elements)if(!e.dead){if(e.type==='solid'){e.off=true;g.ghosts.push(e)}else if(e.blink)e.off=false;if(e.type==='tough'){e.hard=e.hp;e.hp=1}}P.dirty=true;P.emit('purge',g)},
+      for(const e of g.elements)if(!e.dead){if(e.type==='solid'||e.type==='bumper'){e.off=true;g.ghosts.push(e)}else if(e.blink)e.off=false;if(e.type==='tough'){e.hard=e.hp;e.hp=1}}P.dirty=true;P.emit('purge',g)},
     // L'ultima arancione non si trasforma mai: quella va colpita davvero
     launch(g){const l=g.elements.filter(e=>!e.dead&&!e.off&&g.isGoal(e)),n=Math.min(P.cfg.purgeTargets,l.length-1),hit=[];for(let i=0;i<n;i++)hit.push(l.splice(Math.random()*l.length|0,1)[0]);g.wave={x:g.start.x,y:g.start.y,R:0,hit}},
     busy:g=>!!g.wave,
@@ -207,7 +207,7 @@ P.skills={
   // Tanjiro: la lama di fuoco taglia ciò che colpisce, che brucia e svanisce in fumo; nello stesso istante brucia un altro blocchetto a caso.
   // Blu con blu, arancione con arancione, viola con blu o arancione, il resto con un blu. Verdi, viola e ferri non bruciano mai da soli, e nemmeno l'ultima arancione
   kagura:{
-    twin(g,type){const goal=t=>g.level.objective.clear.includes(t),l=t=>g.elements.filter(e=>!e.dead&&!e.gone&&!e.off&&e.type===t),T=g.remaining()>1?l('target'):[],N=l('normal');
+    twin(g,type){const goal=t=>g.level.objective.clear.includes(t),l=t=>g.elements.filter(e=>!e.dead&&!e.gone&&!e.off&&!e.seal&&e.type===t),T=g.remaining()>1?l('target'):[],N=l('normal');
       const p=goal(type)?T:type==='purple'&&T.length&&(Math.random()<.5||!N.length)?T:N;return p[Math.random()*p.length|0]},
     burn(g,e,a,far){e.gone=true;P.dirty=true;P.emit('burn',e,a,far)},
     hit(g,b,e,alive){if(!alive||!e.dead||e.gone||e.type==='shard')return;const t=this.twin(g,e.type);this.burn(g,e,Math.atan2(b.vy,b.vx)+.6,false);if(t){g.damage(t,9);this.burn(g,t,Math.random()*3,true)}}},

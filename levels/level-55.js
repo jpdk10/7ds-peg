@@ -1,4 +1,4 @@
-P.levels.push({number:55,name:"La tromba d'aria",arena:{start:{x:432,y:120}},balls:10,objective:{clear:['target']},random:{target:27,tough:7},wind:{force:140,period:8},
+P.levels.push({number:55,name:"La tromba d'aria",arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:23,tough:7},wind:{force:140,period:8},
   elements:P.compose(s=>{
     // Anelli sempre più stretti verso il basso
     [[212,226,21],[262,182,-17],[312,140,14],[362,102,-11],[412,68,9],[462,40,-7]].forEach(([y,w,p],i)=>{const h=13,L=2*w-2*h,A=Math.PI*h,T=2*L+2*A;

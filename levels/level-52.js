@@ -1,4 +1,4 @@
-P.levels.push({number:52,name:"Mare mosso",arena:{start:{x:432,y:120}},balls:8,objective:{clear:['target']},random:{target:27,tough:7},wind:{force:165,period:10},
+P.levels.push({number:52,name:"Mare mosso",arena:{start:{x:432,y:120}},balls:12,objective:{clear:['target']},random:{target:26,tough:7},wind:{force:165,period:10},
   elements:P.compose(s=>{
     // Onde che avanzano in senso opposto e una barca in mezzo
     for(let r=0;r<3;r++)for(let i=0;i<8;i++)s.arcs(98+95.5*i,362+r*56,37,205,335,2,{type:r===1&&i%4===1?'solid':'normal',move:{dx:r%2?-17:17,dy:0,period:5+r}});

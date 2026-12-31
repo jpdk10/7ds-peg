@@ -1,4 +1,4 @@
-P.levels.push({number:26,name:"Il flipper",arena:{start:{x:432,y:120}},balls:10,objective:{clear:['target']},random:{target:24,tough:5},
+P.levels.push({number:26,name:"Il flipper",arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:20,tough:5},
   elements:P.compose(s=>{
     // Respingenti di ferro circondati dalle sfere
     for(const[x,y,p]of[[250,245,11],[614,245,-11],[432,325,-9]]){s.peg(x,y,{type:'solid',r:22,bounce:1.15});s.ring(x,y,54,9,{spin:p})}
