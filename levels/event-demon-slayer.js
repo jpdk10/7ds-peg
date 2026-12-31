@@ -1,4 +1,4 @@
-// Evento Demon Slayer: 3 stage a difficoltà crescente e un boss segnaposto
+// Evento Demon Slayer: 3 fasi, ognuna con 3 stage a difficoltà crescente e un boss: Akaza, Douma e Muzan
 P.levels.push(
 {number:2001,event:'demon-slayer',act:1,stage:1,level:'Facile',sky:'demon-slayer-glicini',name:'Il bosco dei glicini',arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:11,tough:0},
   elements:P.compose(s=>{
@@ -62,8 +62,8 @@ P.levels.push(
     for(const[x,y,d]of[[108,226,1],[323,232,-1],[541,232,1],[756,226,-1]]){const m={dx:d*10,dy:0,period:5.5};for(const[a,b]of[[-34,6],[-14,-10],[14,-10],[34,6],[0,14]])s.peg(x+a,y+b,{move:m})}
     for(const x of[112,323,541,752]){s.line(x,296,x,392,4);const z=x<200?x-16:x>700?x+16:x;s.line(z-22,432,z+22,432,2)}s.line(216,484,648,484,11,{skip:i=>i%4===1})
   })},
-{number:2008,event:'demon-slayer',act:2,stage:4,sky:'demon-slayer-ragnatela',name:'Boss misterioso',arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:20,tough:4},
-  boss:{phase:'demon-slayer',name:'???',hp:28000,color:'#ffd23d',view:['250%','-46%'],img:'boss-ombra-gialla.webp',mini:'boss-ombra-gialla-mini.webp'},
+{number:2008,event:'demon-slayer',act:2,stage:4,sky:'demon-slayer-ragnatela',name:'Douma',arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:20,tough:4},
+  boss:{phase:'demon-slayer',name:'Douma',hp:28000,color:'#ffd23d',view:['270%','-46%'],img:'boss-douma.webp',mini:'boss-douma-mini.webp'},
   elements:P.compose(s=>{
     // Una tela tesa fra i pini, con quattro bozzoli che dondolano agli angoli
     const p=(k,r)=>[432+Math.cos(k*Math.PI/5)*r*2,318+Math.sin(k*Math.PI/5)*r];s.peg(432,318,{type:'explosive'});
@@ -96,8 +96,8 @@ P.levels.push(
     for(const d of[-1,1])for(let j=0;j<3;j++){const x=432+d*(214+j*62);s.path(t=>[x+16*Math.sin(t*4+j),470-(150+j*46)*t],34,{blink:i=>({period:6,on:.68,phase:j*.3+i*.06})})}
     for(const d of[-1,1]){s.line(432+d*190,186,432+d*260,186,3);s.line(432+d*300,212,432+d*300,212,1)}s.line(330,484,534,484,6)
   })},
-{number:2012,event:'demon-slayer',act:3,stage:4,sky:'demon-slayer-alba',name:'Boss misterioso',arena:{start:{x:432,y:120}},balls:16,objective:{clear:['target']},random:{target:16,tough:5},
-  boss:{phase:'demon-slayer',name:'???',hp:23000,color:'#ff5a4a',view:['250%','-46%'],img:'boss-ombra-rossa.webp',mini:'boss-ombra-rossa-mini.webp'},
+{number:2012,event:'demon-slayer',act:3,stage:4,sky:'demon-slayer-alba',name:'Muzan',arena:{start:{x:432,y:120}},balls:16,objective:{clear:['target']},random:{target:16,tough:5},
+  boss:{phase:'demon-slayer',name:'Muzan',hp:23000,color:'#ff5a4a',view:['250%','-27%'],img:'boss-muzan.webp',mini:'boss-muzan-mini.webp'},
   elements:P.compose(s=>{
     // Il sole che spunta fra due mani dagli artigli lunghi
     s.arcs(432,430,150,195,345,10);s.arcs(432,430,112,195,345,7,{type:i=>i%3===1?'tough':'normal'});s.ring(432,416,66,8,{from:185,to:355});s.peg(432,424,{type:'explosive'});

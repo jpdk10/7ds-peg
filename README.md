@@ -68,7 +68,6 @@ In fondo a `src/characters.js`: `P.info` ha stile (`P.kinds`: offensivo, strateg
 - `src/events.js`: elenco degli eventi. `phases` sono gli eroi delle fasi, in ordine; ogni fase ha 3 stage e un boss. Con più fasi l'eroe è fisso (`P.eventHero`), con una sola si sceglie chi si vuole.
 - `levels/event-*.js`: livelli in ordine di fase. Numeri da 2001 (Demon Slayer), 2101 (Hunter x Hunter) e 2201 (Bleach), con `event`, `act` (fase), `stage` (4 è il boss), `level` (difficoltà scritta) e `sky` (sfondo). `greens` cambia il numero di sfere verdi (di solito 2): Inosuke ne ha 4 negli stage più duri.
 - Fase nuova: un eroe in `phases` e i suoi 4 livelli in fondo al file dell'evento.
-- Boss segnaposto da sostituire (`???`, immagini `boss-ombra-*`): 2008 (Zenitsu), 2012 (Tanjiro), 2108 (Killua). Nel livello si cambiano `name`, `hp`, `color`, `img`, `mini` e `view` (altezza e posizione nella fascia).
 - La difficoltà è tarata sull'eroe della fase: circa 65, 50, 33 e 35% di vittorie simulate nella prima, un po' meno in quelle dopo.
 - Gli sfondi degli stage sono disegni originali; le immagini dei personaggi sono quelle fornite dall'autore del gioco.
 - Nella seconda pagina gli eroi restano nell'ordine di `src/characters.js`, evento per evento, non in ordine alfabetico.

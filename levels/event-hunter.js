@@ -1,4 +1,4 @@
-// Evento Hunter x Hunter: 3 stage a difficoltà crescente e il boss Hisoka
+// Evento Hunter x Hunter: 2 fasi, ognuna con 3 stage a difficoltà crescente e un boss: Hisoka e Illumi
 P.levels.push(
 {number:2101,event:'hunter',act:1,stage:1,level:'Facile',sky:'hunter-pescatori',name:'Il villaggio dei pescatori',arena:{start:{x:432,y:120}},balls:10,objective:{clear:['target']},random:{target:11,tough:0},
   elements:P.compose(s=>{
@@ -67,8 +67,8 @@ P.levels.push(
     s.ring(432,222,44,8,{spin:12,skip:i=>i===0});s.ring(432,452,40,5,{from:190,to:350});s.closed(t=>[432+58*Math.cos(t*2*Math.PI),340+40*Math.sin(t*2*Math.PI)],10);s.peg(432,340,{type:'explosive'});
     for(const d of[-1,1]){const x=432+d*300;for(const[a,b]of[[-24,-20],[24,-20],[0,0],[-24,20],[24,20]])s.peg(x+a,404+b,{type:a||b?'normal':'solid'});s.line(x-70,472,x+40,472,4);s.line(432+d*146,424,432+d*146,480,3);s.line(432+d*96,474,432+d*96,474,1);s.line(432+d*128,186,432+d*196,186,3)}
   })},
-{number:2108,event:'hunter',act:2,stage:4,sky:'hunter-palazzo',name:'Boss misterioso',arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:20,tough:4},
-  boss:{phase:'hunter',name:'???',hp:29000,color:'#5fc4ff',view:['250%','-46%'],img:'boss-ombra-blu.webp',mini:'boss-ombra-blu-mini.webp'},
+{number:2108,event:'hunter',act:2,stage:4,sky:'hunter-palazzo',name:'Illumi',arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:20,tough:4},
+  boss:{phase:'hunter',name:'Illumi',hp:29000,color:'#3fd8b8',view:['270%','-25%'],img:'boss-illumi.webp',mini:'boss-illumi-mini.webp'},
   elements:P.compose(s=>{
     // Due yo-yo che salgono e scendono sul filo, e le torri del palazzo in fila come pezzi degli scacchi
     for(const d of[-1,1]){const x=432+d*170,m={dx:0,dy:52,period:5,phase:d>0?.5:0};s.ring(x,300,46,9,{move:m});s.ring(x,300,19,4,{move:m,r:9});s.line(x-d*74,192,x-d*74,392,6)}
