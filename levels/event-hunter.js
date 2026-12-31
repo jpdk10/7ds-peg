@@ -1,6 +1,6 @@
 // Evento Hunter x Hunter: 3 stage a difficoltà crescente e il boss Hisoka
 P.levels.push(
-{number:2101,event:'hunter',stage:1,level:'Facile',sky:'hunter-pescatori',name:'Il villaggio dei pescatori',arena:{start:{x:432,y:120}},balls:12,objective:{clear:['target']},random:{target:13,tough:0},
+{number:2101,event:'hunter',act:1,stage:1,level:'Facile',sky:'hunter-pescatori',name:'Il villaggio dei pescatori',arena:{start:{x:432,y:120}},balls:10,objective:{clear:['target']},random:{target:11,tough:0},
   elements:P.compose(s=>{
     // Un pesce che salta fra i gabbiani, sopra tre file di onde
     s.closed(t=>{const a=2*Math.PI*t;return[420+Math.cos(a)*92,238+Math.sin(a)*46]},13);s.peg(376,228);s.peg(432,238,{type:'explosive'});
@@ -8,7 +8,7 @@ P.levels.push(
     for(const d of[-1,1]){const x=432+d*270;s.line(x-52,206,x,232,3);s.line(x+26,219,x+52,206,2)}
     for(let r=0;r<3;r++)s.path(t=>[140+584*t,350+r*50+13*Math.sin(t*Math.PI*6+r*1.6)],r===1?48:46)
   })},
-{number:2102,event:'hunter',stage:2,level:'Medio',sky:'hunter-citta',name:'La città delle luci',arena:{start:{x:432,y:120}},balls:12,objective:{clear:['target']},random:{target:17,tough:2},
+{number:2102,event:'hunter',act:1,stage:2,level:'Medio',sky:'hunter-citta',name:'La città delle luci',arena:{start:{x:432,y:120}},balls:12,objective:{clear:['target']},random:{target:18,tough:2},
   elements:P.compose(s=>{
     // La torre al centro, due palazzi per lato e gli ascensori che salgono e scendono
     for(let i=0;i<8;i++)for(const d of[-1,1])s.peg(432+d*(30+i*5.4),200+i*35);
@@ -20,7 +20,7 @@ P.levels.push(
       s.bars(z-40,212,z+40,212,2);for(let i=0;i<7;i++)for(const q of[-1,1])s.peg(z+q*36,246+i*34);
       s.line(z,276,z,416,4,{move:{dx:0,dy:-24,period:5,phase:d>0?.5:0}})}
   })},
-{number:2103,event:'hunter',stage:3,level:'Difficile',sky:'hunter-foresta',name:'La foresta nella nebbia',arena:{start:{x:432,y:120}},balls:11,objective:{clear:['target']},random:{target:21,tough:4},
+{number:2103,event:'hunter',act:1,stage:3,level:'Difficile',sky:'hunter-foresta',name:'La foresta nella nebbia',arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:18,tough:4},
   elements:P.compose(s=>{
     // Radure e tronchi: la nebbia nasconde a turno pezzi di bosco, i funghi stanno in basso
     s.ring(432,286,34,7,{spin:9});s.peg(432,286,{type:'special'});s.arcs(432,286,72,0,360,9,{spin:-13,skip:i=>i%3===0});
@@ -31,7 +31,7 @@ P.levels.push(
       for(const k of[0,1]){const X=432+d*(94+k*150);s.arcs(X,466,24,195,345,3);s.peg(X,480,{type:k?'solid':'normal'})}}
     s.line(408,430,456,430,2);s.line(396,484,468,484,3)
   })},
-{number:2104,event:'hunter',stage:4,sky:'hunter-circo',name:'Hisoka',arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:19,tough:3},
+{number:2104,event:'hunter',act:1,stage:4,sky:'hunter-circo',name:'Hisoka',arena:{start:{x:432,y:120}},balls:15,objective:{clear:['target']},random:{target:18,tough:3},
   boss:{phase:'hunter',name:'Hisoka',hp:29000,color:'#ff5fc8',view:['300%','-36%'],img:'boss-hisoka.webp',mini:'boss-hisoka-mini.webp'},
   elements:P.compose(s=>{
     // I quattro semi delle carte: quadri al centro, cuore e picche ai lati, due fiori in basso
@@ -42,4 +42,37 @@ P.levels.push(
     for(const d of[-1,1]){const x=432+d*164,y=420;for(const[i,j]of[[0,-31],[-31,17],[31,17]])s.ring(x+i,y+j,15,3,{spin:d*7});
       s.line(432+d*262,394,432+d*262,462,3,{move:{dx:d*22,dy:0,period:4}});s.line(432+d*314,398,432+d*314,454,2,{move:{dx:d*22,dy:0,period:4}});s.bars(432+d*150,192,432+d*92,172,2)}
     s.line(372,440,492,440,5,{blink:i=>({period:6,on:.7,phase:(i%2)*.5})});s.line(330,486,534,486,7)
+  })},
+// Fase 2, con Killua: la montagna di famiglia, la torre dei combattimenti e l'isola del gioco
+{number:2105,event:'hunter',act:2,stage:1,level:'Facile',sky:'hunter-montagna',name:'Il cancello della montagna',arena:{start:{x:432,y:120}},balls:13,objective:{clear:['target']},random:{target:15,tough:2},
+  elements:P.compose(s=>{
+    // Un portone dentro l'altro, sempre più pesanti, e i pini della foresta ai lati
+    for(const[w,y,n]of[[150,188,6],[108,232,4],[66,276,3]]){for(const d of[-1,1]){s.bars(432+d*w,y+12,432+d*w,452,w>100?5:4,{type:i=>w===66&&i%2?'tough':'normal'});}s.bars(432-w+12,y,432+w-12,y,n)}
+    s.line(432,306,432,452,5,{type:i=>i===2?'explosive':'normal'});
+    for(const d of[-1,1])for(const[x,y,h]of[[214,240,4],[326,206,5]])for(let r=0;r<h;r++)s.line(432+d*x-r*13,y+r*42,432+d*x+r*13,y+r*42,Math.min(r+1,3));
+    s.line(180,482,684,482,13,{skip:i=>i%4===2})
+  })},
+{number:2106,event:'hunter',act:2,stage:2,level:'Medio',sky:'hunter-torre',name:'La torre nel cielo',arena:{start:{x:432,y:120}},balls:12,objective:{clear:['target']},random:{target:19,tough:3},
+  elements:P.compose(s=>{
+    // I piani della torre si restringono verso l'alto; fuori, gli ascensori e due arene rotonde
+    for(let r=0;r<6;r++){const w=46+r*15,y=196+r*54;s.bars(432-w,y,432+w,y,2+(r>1?1:0)+(r>4?1:0));if(r<5)s.line(432-w+16,y+27,432+w-16,y+27,2+(r>0?1:0)+(r>3?1:0))}
+    for(const d of[-1,1]){const z=432+d*166;s.line(z,240,z,330,4,{move:{dx:0,dy:44,period:7,phase:d>0?.5:0}});s.line(z,430,z,470,2);
+      const x=432+d*286;s.ring(x,268,64,12,{spin:d*20});s.arcs(x,268,36,0,360,5,{spin:-d*9});s.peg(x,268,{type:d<0?'explosive':'special'});s.path(t=>[x-90+180*t,392+12*Math.sin(t*6)],36);s.line(x-70,440,x+70,440,4,{blink:i=>({period:6,on:.7,phase:i/4})});s.line(x-50,480,x+50,480,3)}
+  })},
+{number:2107,event:'hunter',act:2,stage:3,level:'Difficile',sky:'hunter-isola',name:'L\'isola del gioco',arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:17,tough:5},doors:[[432,222,432,452]],
+  elements:P.compose(s=>{
+    // Cinque carte che si girano, due dadi e un incantesimo che teletrasporta
+    const card=(x,y,q,b)=>{const o=b?{blink:{period:7,on:.7,phase:q}}:{};s.bars(x-34,y-54,x+34,y-54,2,o);s.bars(x-34,y+54,x+34,y+54,2,o);for(const d of[-1,1])s.bars(x+d*46,y-44,x+d*46,y+44,2,o);s.ring(x,y,18,4,{spin:q>.4?7:-7})};
+    card(140,250,0,true);card(724,250,.5,true);card(286,330,.3);card(578,330,.7);
+    s.ring(432,222,44,8,{spin:12,skip:i=>i===0});s.ring(432,452,40,5,{from:190,to:350});s.closed(t=>[432+58*Math.cos(t*2*Math.PI),340+40*Math.sin(t*2*Math.PI)],10);s.peg(432,340,{type:'explosive'});
+    for(const d of[-1,1]){const x=432+d*300;for(const[a,b]of[[-24,-20],[24,-20],[0,0],[-24,20],[24,20]])s.peg(x+a,404+b,{type:a||b?'normal':'solid'});s.line(x-70,472,x+40,472,4);s.line(432+d*146,424,432+d*146,480,3);s.line(432+d*96,474,432+d*96,474,1);s.line(432+d*128,186,432+d*196,186,3)}
+  })},
+{number:2108,event:'hunter',act:2,stage:4,sky:'hunter-palazzo',name:'Boss misterioso',arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:20,tough:4},
+  boss:{phase:'hunter',name:'???',hp:29000,color:'#5fc4ff',view:['250%','-46%'],img:'boss-ombra-blu.webp',mini:'boss-ombra-blu-mini.webp'},
+  elements:P.compose(s=>{
+    // Due yo-yo che salgono e scendono sul filo, e le torri del palazzo in fila come pezzi degli scacchi
+    for(const d of[-1,1]){const x=432+d*170,m={dx:0,dy:52,period:5,phase:d>0?.5:0};s.ring(x,300,46,9,{move:m});s.ring(x,300,19,4,{move:m,r:9});s.line(x-d*74,192,x-d*74,392,6)}
+    s.bars(382,226,482,226,3);for(const d of[-1,1])s.bars(432+d*58,240,432+d*58,340,3);s.line(410,262,454,262,2);s.peg(432,296,{type:'explosive'});s.line(410,330,454,330,2);s.bars(382,356,482,356,3,{type:'tough'});
+    for(const d of[-1,1])for(let j=0;j<2;j++){const x=432+d*(274+j*82);s.line(x-22,206+j*18,x+22,206+j*18,2);s.bars(x-28,238+j*18,x+28,238+j*18,1);for(const k of[-1,1])s.line(x+k*18,268+j*18,x+k*18,400,4-(j?0:0));s.bars(x-34,428,x+34,428,1)}
+    s.path(t=>[92+680*t,478+6*Math.sin(t*20)],42,{blink:i=>({period:6,on:.72,phase:(i%3)/3})});s.line(332,424,532,424,6,{type:i=>i%5===2?'solid':'normal'})
   })});

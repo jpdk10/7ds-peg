@@ -65,13 +65,14 @@ In fondo a `src/characters.js`: `P.info` ha stile (`P.kinds`: offensivo, strateg
 
 ## Eventi speciali
 
-- `src/events.js`: elenco degli eventi (`id`, nome, `banner` = immagine dell'eroe a sinistra della riga, eroe ospite, colore). Le righe sono una sotto l'altra e scorrono; il boss a destra e i pallini si prendono dai livelli. Un evento nuovo = una riga qui, un file di livelli e le immagini in `assets/eventi/`.
-- `levels/event-*.js`: stage e boss dell'evento. Numeri da 2001 in su, con `event`, `stage`, `level` (1 facile, 2 medio, 3 difficile) e `sky` (sfondo). L'ultimo ha `boss`.
-- Eroi evento: in `src/characters.js` con `event:'Nome evento'`. Finiscono nella seconda pagina della scelta eroe, con la cornice di fuoco.
-- Boss: Akaza (2004, 28.000 di vita) Hisoka (2104, 29.000) e Kenpachi (2204, 30.000), 14 palline ciascuno.
+- `src/events.js`: elenco degli eventi. `phases` sono gli eroi delle fasi, in ordine; ogni fase ha 3 stage e un boss. Con più fasi l'eroe è fisso (`P.eventHero`), con una sola si sceglie chi si vuole.
+- `levels/event-*.js`: livelli in ordine di fase. Numeri da 2001 (Demon Slayer), 2101 (Hunter x Hunter) e 2201 (Bleach), con `event`, `act` (fase), `stage` (4 è il boss), `level` (difficoltà scritta) e `sky` (sfondo). `greens` cambia il numero di sfere verdi (di solito 2): Inosuke ne ha 4 negli stage più duri.
+- Fase nuova: un eroe in `phases` e i suoi 4 livelli in fondo al file dell'evento.
+- Boss segnaposto da sostituire (`???`, immagini `boss-ombra-*`): 2008 (Zenitsu), 2012 (Tanjiro), 2108 (Killua). Nel livello si cambiano `name`, `hp`, `color`, `img`, `mini` e `view` (altezza e posizione nella fascia).
+- La difficoltà è tarata sull'eroe della fase: circa 65, 50, 33 e 35% di vittorie simulate nella prima, un po' meno in quelle dopo.
 - Gli sfondi degli stage sono disegni originali; le immagini dei personaggi sono quelle fornite dall'autore del gioco.
 - Nella seconda pagina gli eroi restano nell'ordine di `src/characters.js`, evento per evento, non in ordine alfabetico.
-- Per ora Tanjiro è già giocabile: lo sblocco finendo l'evento è da fare insieme ai lucchetti. "Azzera record" non tocca eventi e Infinity Chaos.
+- Eroi evento sempre giocabili: lo sblocco finendo l'evento è da fare insieme ai lucchetti. "Azzera record" non tocca eventi e Infinity Chaos.
 
 ## Skin
 

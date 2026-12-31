@@ -36,7 +36,7 @@ const P = {
   levels:[], handlers:{},
   // Fasi da 12 livelli: il 13 è il primo della fase 2, quindi 2-1. Dalla fase 6 i numeri partono da 201 (6-1), perché 101-110 sono dei boss
   nth:l=>l.number>200?l.number-140:l.number,
-  phase:l=>l.event?l.event:l.boss?l.boss.phase:l.chaos?l.sky:Math.floor((P.nth(l)-1)/12)+1,stage:l=>l.boss?'Boss':l.event?l.stage:(P.nth(l)-1)%12+1,tag:l=>l.event?P.stage(l)+'':P.phase(l)+'-'+P.stage(l),
+  phase:l=>l.event?l.event:l.boss?l.boss.phase:l.chaos?l.sky:Math.floor((P.nth(l)-1)/12)+1,stage:l=>l.boss?'Boss':l.event?l.stage:(P.nth(l)-1)%12+1,tag:l=>l.event?(!l.boss&&P.levels.some(q=>q.event===l.event&&q.act>1)?l.act+'-':'')+P.stage(l):P.phase(l)+'-'+P.stage(l),
   on(n,f){(this.handlers[n]||(this.handlers[n]=[])).push(f)},
   emit(n,a,b){if(this.mute)return;const l=this.handlers[n];if(l)for(let i=0;i<l.length;i++)l[i](a,b)}
 };

@@ -25,7 +25,7 @@
     // Dalla fase 6 il titolo del livello spiega anche le sue regole speciali (due al massimo)
     {const l=game.level,E=l.elements,T=[[E.some(e=>e.key),'Rompi la chiave per aprire i sigilli dello stesso colore'],[l.wells&&l.wells.some(w=>w.f>0||w.period),'Le stelle viola attirano la pallina'],[l.wells&&l.wells.some(w=>w.f<0||w.period),'Le stelle dorate la respingono'],[l.doors,'Entri in un portale, esci dall\'altro'],[E.some(e=>e.type==='bumper'),'I funghi lanciano via la pallina'],[l.wind,'Attento al vento!']].filter(t=>t[0]);
       if(!l.event&&!game.boss&&!game.chaos&&P.phase(l)>5)say(l.name+'<small>'+T.slice(0,2).map(t=>t[1]).join('<br>')+'</small>',T.length>1?'two':'mid',2.6);else if(l.wind)P.fx.text(C.W/2,175,'Attento al vento!',2.6)}
-    if(game.level.event&&!game.boss)say(game.level.name+'<small>Stage '+game.level.stage+' · '+game.level.level+'</small>','mid',2);
+    if(game.level.event&&!game.boss)say(game.level.name+'<small>Stage '+P.tag(game.level)+' · '+game.level.level+'</small>','mid',2);
     if(game.boss)say(game.boss.name+'<small>Prendi tutte le arancioni<br>e azzera la sua vita</small>','two',3.4);
     if(touch&&!hinted){hinted=true;try{localStorage.setItem('sds-peg-hint','1')}catch(e){}P.fx.text(C.W/2,330,'Trascina per mirare, poi tocca Lancia',5)}}
   let tune='menu';
@@ -33,9 +33,9 @@
   function act(a){
     P.audio.unlock();const[n,v,k]=a.split(':');
     if(n==='chars')tune=P.levels[+v]&&P.levels[+v].event?'eventi':'menu';else if(n==='events'||n==='event')tune='eventi';else if(/^(menu|levels|fav|setfav|skins)$/.test(n))tune='menu';
-    if(n==='play')play(+v,k);else if(n==='chars')P.ui.chars(+v,k||P.favorite.get().id);else if(n==='pick')P.ui.pick(v==='fav'?v:+v,k);else if(n==='retry')play(index);
+    if(n==='play')play(+v,k);else if(n==='chars'){const H=P.eventHero(P.levels[+v]);if(H)play(+v,H);else P.ui.chars(+v,k||P.favorite.get().id)}else if(n==='pick')P.ui.pick(v==='fav'?v:+v,k);else if(n==='retry')play(index);
     else if(n==='levels')P.ui.select(v===undefined?P.phase(P.levels[Math.max(0,P.records.next())]):+v);
-    else if(n==='events'){game=null;P.ui.events()}else if(n==='event'){game=null;P.ui.event(v)}else if(n==='page')P.ui.page(+v);
+    else if(n==='events'){game=null;P.ui.events()}else if(n==='event'){game=null;P.ui.event(v,k)}else if(n==='page')P.ui.page(+v);
     else if(n==='vol'){C.music=true;P.ui.toggle('music');P.music.softer();P.ui.volume();save()}
     else if(n==='skins'||n==='skintab')P.ui.skins(v);else if(n==='skin')P.ui.skins(P.ui.tab,v);
     else if(n==='fav')P.ui.chars('fav',P.favorite.get().id);

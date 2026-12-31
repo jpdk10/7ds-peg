@@ -254,3 +254,10 @@ h2 small{display:block;margin-top:.3em;font:800 .4em/1.15 var(--body);color:#fff
 .sky6{--sky:#06302c,#1c6b54}.sky7{--sky:#150f3e,#33276f}.sky8{--sky:#0c0a30,#2f2470}.sky9{--sky:#2e1a1c,#7a4630}.sky10{--sky:#1c0510,#6b1620}
 @media(min-aspect-ratio:1/1){.tabs{flex-wrap:nowrap!important;gap:.85em!important}.tabs .tab{padding-inline:.72em!important}.tabs .tab[aria-pressed=true]{padding-inline:.95em!important}.tabs .tab .f{display:none}.tabs .tab[aria-pressed=true] .f{display:inline}}
 @media(max-aspect-ratio:1/1){.tabs{display:grid!important;grid-template-columns:repeat(5,auto);gap:.8em .7em!important;justify-content:center}.tabs .tab{padding-inline:.5em!important;font-size:1.02em}}
+/* Eventi a fasi: linguette con il ritratto dell'eroe */
+.acts .act{display:flex;align-items:center;gap:.55em;padding:.22em 1.1em .22em .3em!important;border-radius:3em;text-align:left;line-height:1.1}.acts .act .medal{width:2.7em;height:2.7em;padding:.16em;box-shadow:0 0 0 .1em var(--ink)}.acts .act small{display:block;font-size:.76em;color:#bcd6ff}.acts .act[aria-pressed=true] small{color:#ffe0c0}.acts .tick{width:.95em;height:.95em;margin:0 0 0 .3em;stroke:#8dffa8}.acts .act:not([aria-pressed=true]) .medal{filter:saturate(.7) brightness(.85)}
+.pipz{display:inline-flex;gap:.6em}.event-page .node.foe img{-webkit-mask:linear-gradient(90deg,#0000,#000 18% 82%,#0000);mask:linear-gradient(90deg,#0000,#000 18% 82%,#0000)}
+@media(min-aspect-ratio:1/1){.tabs.acts{gap:1em!important}}
+@media(max-height:520px) and (min-aspect-ratio:1/1){.acts .act{font-size:.92em}.acts .act .medal{width:2.2em;height:2.2em}.acts .act small{display:inline;margin-right:.4em}}
+@media(max-aspect-ratio:1/1){.tabs.acts{display:flex!important;gap:.7em!important}.acts .act{padding-right:.75em!important;font-size:1em!important}.acts .act .medal{width:2.3em;height:2.3em}}
+@media(max-aspect-ratio:1/1){.strip em{white-space:nowrap}.pipz{gap:.4em}.pips{gap:.2em}.pips i{width:.6em;height:.6em}.event-page .tabs.acts{margin-block:-.15em}}

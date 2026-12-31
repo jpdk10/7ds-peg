@@ -1,6 +1,6 @@
 // Evento Bleach: 3 stage a difficoltà crescente e il boss Kenpachi
 P.levels.push(
-{number:2201,event:'bleach',stage:1,level:'Facile',sky:'bleach-tetti',name:'I tetti della città',arena:{start:{x:432,y:120}},balls:12,objective:{clear:['target']},random:{target:13,tough:0},
+{number:2201,event:'bleach',act:1,stage:1,level:'Facile',sky:'bleach-tetti',name:'I tetti della città',arena:{start:{x:432,y:120}},balls:12,objective:{clear:['target']},random:{target:13,tough:0},
   elements:P.compose(s=>{
     // Fili della luce che pendono, tre tetti a spiovente e le finestre accese sotto
     for(const d of[-1,1])s.path(t=>[432+d*(70+270*t),196+34*Math.sin(t*Math.PI)],40);s.peg(432,204,{type:'explosive'});
@@ -8,7 +8,7 @@ P.levels.push(
       s.line(x-32,y+44,x+32,y+44,3);s.line(x-64,y+80,x+64,y+80,5)}
     s.path(t=>[136+592*t,424+8*Math.sin(t*Math.PI*6)],46);s.path(t=>[160+544*t,470+8*Math.sin(t*Math.PI*6+2)],49)
   })},
-{number:2202,event:'bleach',stage:2,level:'Medio',sky:'bleach-mura',name:'La scalinata bianca',arena:{start:{x:432,y:120}},balls:12,objective:{clear:['target']},random:{target:17,tough:2},
+{number:2202,event:'bleach',act:1,stage:2,level:'Medio',sky:'bleach-mura',name:'La scalinata bianca',arena:{start:{x:432,y:120}},balls:12,objective:{clear:['target']},random:{target:17,tough:2},
   elements:P.compose(s=>{
     // Il portale in alto, due rampe di gradini e le guardie che vanno avanti e indietro
     s.bars(332,196,532,196,5);for(const d of[-1,1])s.line(432+d*82,226,432+d*82,316,4);s.ring(432,268,34,7,{spin:10});s.peg(432,268,{type:'special'});
@@ -17,7 +17,7 @@ P.levels.push(
       for(let i=0;i<3;i++)s.line(432+d*(100+i*30),344+i*42,432+d*(168+i*34),344+i*42,3,{move:{dx:d*13,dy:0,period:4+i*.6,phase:i*.3}})}
     for(let i=0;i<4;i++){const n=3+i;s.line(432-(n-1)*17,350+i*37,432+(n-1)*17,350+i*37,n)}s.line(180,474,250,474,2);s.line(614,474,684,474,2)
   })},
-{number:2203,event:'bleach',stage:3,level:'Difficile',sky:'bleach-ciliegi',name:'La collina dei ciliegi',arena:{start:{x:432,y:120}},balls:11,objective:{clear:['target']},random:{target:21,tough:4},
+{number:2203,event:'bleach',act:1,stage:3,level:'Difficile',sky:'bleach-ciliegi',name:'La collina dei ciliegi',arena:{start:{x:432,y:120}},balls:11,objective:{clear:['target']},random:{target:21,tough:4},
   elements:P.compose(s=>{
     // Tre chiome in fiore che girano, i tronchi e i petali che appaiono e spariscono nel vento
     for(const[x,y,q]of[[196,236,1],[432,262,-1],[668,236,1]]){s.ring(x,y,30,6,{spin:q*9});s.peg(x,y,{type:x===432?'explosive':'normal'});s.closed(t=>{const a=2*Math.PI*t;return[x+Math.cos(a)*66,y+Math.sin(a)*62]},12,{blink:i=>({period:6,on:.66,phase:(i%3)/3})});
@@ -25,7 +25,7 @@ P.levels.push(
     for(const d of[-1,1]){s.line(432+d*118,186,432+d*118,346,5,{move:{dx:d*10,dy:14,period:5}});s.peg(432+d*330,360,{type:'solid'});s.peg(432+d*96,404,{type:'solid'})}
     s.path(t=>[116+632*t,436+20*Math.sin(t*Math.PI*3)],45,{blink:i=>({period:7,on:.68,phase:(i%4)/4})});s.line(222,486,642,486,9)
   })},
-{number:2204,event:'bleach',stage:4,sky:'bleach-lame',name:'Kenpachi',arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:19,tough:4},
+{number:2204,event:'bleach',act:1,stage:4,sky:'bleach-lame',name:'Kenpachi',arena:{start:{x:432,y:120}},balls:14,objective:{clear:['target']},random:{target:19,tough:4},
   boss:{phase:'bleach',name:'Kenpachi',hp:30000,color:'#ffd84a',view:['440%','-24%'],img:'boss-kenpachi.webp',mini:'boss-kenpachi-mini.webp'},
   elements:P.compose(s=>{
     // Una raggiera di punte che gira al centro e due grandi fendenti incrociati ai lati

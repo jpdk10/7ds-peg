@@ -10,7 +10,7 @@ P.Game=class{
     this.ball={x:0,y:0,vx:0,vy:0,r:P.cfg.ballR};this.flying=[];this.target={x:P.cfg.W/2,y:0};this.clearSkill();
     this.total=this.elements.filter(e=>this.isGoal(e)).length;
     this.power=0;this.pending=0;this.streak=0;this.finale=null;this.party=null;this.manual=false;this.coin=null;this.shotStart=0;this.extra=0;this.purple=null;this.bx=P.cfg.W/2;
-    if(this.chaos)this.startChaos();else for(let i=0;i<2;i++)this.paint(this.pick(true),'green');this.movePurple();
+    if(this.chaos)this.startChaos();else for(let i=0;i<(level.greens||2);i++)this.paint(this.pick(true),'green');this.movePurple();
     this.boss=level.boss||null;this.verdict=null;
   }
   // Boss: per batterlo servono tutte le arancioni E la vita a zero. Ogni punto fatto gli toglie un punto di vita,

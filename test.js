@@ -54,6 +54,9 @@ for(const s of['hammer','abyss','angels'])for(const l of[...P.levels,P.chaos.lev
     if(rocks>1)throw new Error('troppi massi');if(!chaos&&g.remaining()>left)throw new Error(s+': arancioni riapparse');let q=0;while(g.state==='coin'&&++q<900)g.update(P.cfg.step);if(g.finale)break;if(s==='abyss'&&!chaos&&k===2)g.pending=0;if(g.power>2-k&&!chaos)g.power=2-k;if(!g.power&&g.skill.over)g.skill.over(g)}
   if(g.power&&!g.finale){g.power=0;if(g.skill.over)g.skill.over(g)}
   if(!g.finale&&!g.party){if(g.elements.some(e=>e.lost||e.orb||e.type==='angel'&&!e.gone))throw new Error(s+': campo non ripristinato, livello '+l.number);if(s==='abyss'&&(g.calm||blue.some(e=>e.dead||e.type!=='solid'&&e.off&&!e.blink)))throw new Error('abisso: blocchetti persi, livello '+l.number)}}
+// Eventi: ogni fase ha 3 stage e un boss, in ordine, con numeri mai ripetuti e un eroe vero
+{const seen=new Set();for(const l of P.levels){if(seen.has(l.number))throw new Error('numero ripetuto: '+l.number);seen.add(l.number)}
+ for(const v of P.events){const l=P.eventLevels(v.id).map(q=>q[0]);if(l.length!==v.phases.length*4)throw new Error('evento incompleto: '+v.id);l.forEach((e,i)=>{if(e.act!==(i>>2)+1||e.stage!==i%4+1||!!e.boss!==(i%4===3))throw new Error('evento in disordine: '+e.number);const h=P.eventHero(e);if((v.phases.length>1)!==!!h||h&&h!==v.phases[e.act-1])throw new Error('eroe sbagliato: '+e.number)})}}
 // Fasi 6-10. Portali liberi, sigilli con la loro chiave (senza giri chiusi), astri più deboli della gravità
 for(const l of P.levels){const es=l.elements.map(P.createElement);for(const w of l.wells||[])if(Math.abs(w.f)>=P.cfg.gravity)throw new Error('astro troppo forte, livello '+l.number);
   for(let t=0;t<20;t+=1)for(const e of es){P.place(e,t);for(const d of l.doors||[])if(P.physics.distance(e,d[0],d[1])<P.cfg.doorR||P.physics.distance(e,d[2],d[3])<P.cfg.doorR)throw new Error('portale coperto, livello '+l.number)}
