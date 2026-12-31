@@ -20,7 +20,7 @@
       Promise.resolve(f).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}}
   function play(i,k){
     if(k)hero=P.characters.find(h=>h.id===k);index=i;game=new P.Game(i<0?P.chaos.level():P.levels[i],hero.skill);game.manual=true;backdrop(game.level);game.record=game.chaos?(v=>v?{score:v,hero:hero.id}:null)(P.records.chaos()[hero.id]):P.records.get(game.level.number);
-    P.dirty=true;paused=ended=false;acc=0;fin=null;z=1;bannerT=0;look();P.fx.pool.forEach(p=>p.life=0);P.fx.rings.length=P.fx.burns.length=0;P.ui.hide();landscape();
+    P.mascotGame(game);P.dirty=true;paused=ended=false;acc=0;fin=null;z=1;bannerT=0;look();P.fx.pool.forEach(p=>p.life=0);P.fx.rings.length=P.fx.burns.length=0;P.ui.hide();landscape();
     if(game.chaos){soon();say('Infinity Chaos<small>3 minuti per fare più punti che puoi<br>Il tempo parte al primo lancio</small>','two',3)}
     // Dalla fase 6 il titolo del livello spiega anche le sue regole speciali (due al massimo)
     {const l=game.level,E=l.elements,T=[[E.some(e=>e.key),'Rompi la chiave per aprire i sigilli dello stesso colore'],[l.wells&&l.wells.some(w=>w.f>0||w.period),'Le stelle viola attirano la pallina'],[l.wells&&l.wells.some(w=>w.f<0||w.period),'Le stelle dorate la respingono'],[l.doors,'Entri in un portale, esci dall\'altro'],[E.some(e=>e.type==='bumper'),'I funghi lanciano via la pallina'],[l.wind,'Attento al vento!']].filter(t=>t[0]);
@@ -37,7 +37,7 @@
     else if(n==='levels')P.ui.select(v===undefined?P.phase(P.levels[Math.max(0,P.records.next())]):+v);
     else if(n==='events'){game=null;P.ui.events()}else if(n==='event'){game=null;P.ui.event(v,k)}else if(n==='page')P.ui.page(+v);
     else if(n==='vol'){C.music=true;P.ui.toggle('music');P.music.softer();P.ui.volume();save()}
-    else if(n==='skins'||n==='skintab')P.ui.skins(v);else if(n==='skin')P.ui.skins(P.ui.tab,v);
+    else if(n==='skins')P.ui.room==='zefiro'?P.ui.closet():P.ui.skins(v);else if(n==='room'){P.ui.room=v;v==='zefiro'?P.ui.closet():P.ui.skins()}else if(n==='closet')P.ui.closet(v);else if(n==='wear')P.ui.dress(v,k);else if(n==='skintab')P.ui.skins(v);else if(n==='skin')P.ui.skins(P.ui.tab,v);
     else if(n==='fav')P.ui.chars('fav',P.favorite.get().id);
     else if(n==='setfav'){P.favorite.set(v);P.ui.menu()}
     else if(n==='wipe')P.ui.wipe();

@@ -79,6 +79,16 @@ In fondo a `src/characters.js`: `P.info` ha stile (`P.kinds`: offensivo, strateg
 - Il terzo valore in `list` è l'evento: quelle skin vanno nella seconda pagina.
 - Sono solo estetiche: misure uguali per tutte. Con un potere attivo la pallina torna quella del potere.
 
+## Zefiro
+
+Gattino mago, personaggio originale del gioco. È un modellino 3D disegnato dal vivo (WebGL2) in stile anime; senza WebGL2 semplicemente non compare.
+
+- `src/zefiro.js`: disegno, movimenti e guardaroba. `FACE` sono gli umori del mezzo busto in partita, `BODY` quelli della figura intera; ogni voce è `[durata, funzione del tempo]`. `items` e `sets` sono i pezzi e i costumi pronti; la scelta è salvata in `sds-peg-zefiro`. Le quattro nuvolette sono in `cloud`.
+- `src/zefiro-data.js`: forme già pronte, create con uno strumento a parte (non si modifica a mano). Si carica dopo il menu.
+- `src/mascot.js`: dove sta e come reagisce. `RANK` è la precedenza degli umori, `feel(umore, secondi)` ne fa partire uno. Nelle schermate `P.puppet('menu')` crea il riquadro, la posizione è in fondo a `main.css`.
+- Con gli Effetti spenti resta fermo a respirare: niente saluti, magie e sonnellini.
+- Pagina Skin: `P.ui.skins` è la parte Strumenti, `P.ui.closet` quella di Zefiro.
+
 ## Musica
 
 - `src/music.js`: quattro brani originali in `assets/musica` (menu, livelli, chaos, eventi). `vol` è il volume di ogni brano, `len` la durata esatta del ciclo in secondi. `step` (1-4) è il volume scelto dal giocatore con il pulsante a barre.

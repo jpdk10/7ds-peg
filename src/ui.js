@@ -26,6 +26,9 @@
   const PAGER='<div class="pager"><button data-act="page:1" aria-label="Pagina precedente">‹</button><span></span><button data-act="page:2" aria-label="Pagina successiva">›</button></div>';
   const back=l=>l.event?'event:'+l.event+':'+l.act:'levels:'+P.phase(l);
   const sparks='<div class="sparks" aria-hidden="true">'+Array.from({length:14},(_,i)=>`<i style="left:${(i*37+9)%100}%;animation-delay:-${(i*1.7)%9}s;animation-duration:${7+i%5}s"></i>`).join('')+'</div>';
+  const rooms=r=>`<div class="sk-tabs sk-rooms">${[['tools','Strumenti'],['zefiro','Zefiro']].map(([k,n])=>`<button class="sk-tab" data-act="room:${k}" aria-pressed="${k===r}">${n}</button>`).join('')}</div>`;
+  // Guardaroba di Zefiro: nome e icona di ogni scheda
+  const PARTS={set:['Costumi','<path d="M8 3l4 2.5L16 3l5 4-3 3.5-1-.8V21H7V9.700l-1 .8L3 7z"/>'],cappello:['Cappello','<path d="M3 18c4 2.400 14 2.400 18 0M6.500 17.500L11 5c.6-1.700 4.500-2 5.500-.5l-2 1.500 3 11.500M7.800 14c3 1.200 6 1.200 8.700 0"/>'],ciuffo:['Ciuffo','<path d="M4 17c-1-8 4-12 9-12 5 0 8 4 7 10-2-1-3-2.500-3.500-4-1 3-3 4-6 5 .8-1.200 1-2.200 1-3.200C9 15 6.500 16 4 17z"/>'],occhiali:['Occhiali','<circle cx="6.500" cy="13.500" r="4"/><circle cx="17.500" cy="13.500" r="4"/><path d="M10.500 12.500c1-.8 2-.8 3 0M2.500 12L4 7M21.500 12L20 7"/>'],mantello:['Mantello','<path d="M8 4c2.500 2 5.500 2 8 0M8 4C6.500 10 4 15 3 20c3-1.500 4.500-1.500 6 0 2-1.500 4-1.500 6 0 1.500-1.500 3-1.500 6 0-1-5-3.500-10-5-16"/>'],bacchetta:['Bacchetta','<path d="M4 20l9-9M16 3l1.300 3.200L20.500 7.500l-3.200 1.300L16 12l-1.300-3.200L11.500 7.500l3.200-1.300z"/>'],nuvola:['Nuvola','<path d="M7 18.500a4.300 4.300 0 0 1-.6-8.550A5.600 5.600 0 0 1 17.100 9a4.800 4.800 0 0 1-.4 9.500z"/>']};
   P.ui={
     $:id=>document.getElementById(id),
     show(kind,html){const s=this.$('screen');s.hidden=false;s.className=kind;s.innerHTML=html;const f=s.querySelector('.main')||s.querySelector('button');if(f)f.focus({preventScroll:true})},
@@ -34,7 +37,7 @@
     volume(){const b=this.$('screen').querySelector('.vol');if(b)b.outerHTML=vol()},
     menu(){const all=P.records.chaosTotal(),f=P.favorite.get();this.show('home scene',`${sparks}<img class="hero" src="assets/ui/menu-hero.webp" alt="">
       <div class="lead"><h1><img src="assets/ui/logo.webp" alt="Seven Deadly Sins" width="1440" height="644"><em>Peg</em></h1>
-      <nav>${btn('Gioca','levels','main')}${btn('Infinity Chaos'+(all.n?`<small>Totale ${num(all.sum)}</small>`:''),'chars:-1','chaos')}${btn('Eventi speciali','events','event')}
+      <nav><div class="mains">${P.puppet('menu')}${btn('Gioca','levels','main')}${btn('Infinity Chaos'+(all.n?`<small>Totale ${num(all.sum)}</small>`:''),'chars:-1','chaos')}${btn('Eventi speciali','events','event')}</div>
       <div class="duo"><button class="fav" data-act="fav" style="--c:${f.color}">${medal(f)}<span><small>${HEART}Eroe preferito</small><b>${f.full}</b></span></button><button class="skinbtn" data-act="skins">Skin</button></div><div class="row">${tog('music')}${vol()}${tog('sound')}${tog('effects')}</div></nav></div>`)},
     // Skin: a sinistra si sceglie (tutto insieme o un pezzo alla volta), a destra i tre pezzi si muovono
     tab:'set',sheet:0,live:false,
@@ -42,7 +45,7 @@
       // Si apre sulla pagina della skin in uso, poi resta quella che si sta guardando
       const ev=i=>!!K.list.find(l=>l[0]===i)[2],pg=old.length?this.sheet:ev(K.pick.cannon)&&ev(K.pick.ball)&&ev(K.pick.basket)?2:1;
       const on=i=>tab==='set'?Object.values(K.pick).every(v=>v===i):K.pick[tab]===i;
-      this.show('skins scene',`<h2>Skin</h2><div class="sk-box"><div class="sk-left pages" data-page="1" data-name="Skin"><div class="sk-tabs">${T.map(([k,n])=>`<button class="sk-tab" data-act="skintab:${k}" aria-pressed="${k===tab}">${n}</button>`).join('')}</div><div class="track">
+      this.show('skins scene',`<h2>Skin</h2>${rooms('tools')}<div class="sk-box"><div class="sk-left pages" data-page="1" data-name="Skin"><div class="sk-tabs">${T.map(([k,n])=>`<button class="sk-tab" data-act="skintab:${k}" aria-pressed="${k===tab}">${n}</button>`).join('')}</div><div class="track">
         ${[false,true].map(e=>{const card=([i,n,v])=>`<button class="sk-card" data-act="skin:${i}" data-skin="${i}" aria-pressed="${on(i)}"><canvas></canvas><span class="sk-ok">${TICK}</span><b>${n}${v?`<small>Evento ${v}</small>`:''}</b></button>`;
           return`<div class="sk-grid ${e?'sk-ev':''}">${K.list.filter(q=>!!q[2]===e).map(card).join('')+'<div class="sk-card sk-soon"><i>?</i><b>In arrivo</b></div>'.repeat(e?5:3)}</div>`}).join('')}</div></div>
         <div class="sk-show">${T.slice(1).map(([k,n])=>`<button class="sk-pv" data-act="skintab:${k}" data-part="${k}" aria-pressed="${k===tab}"><canvas></canvas><span><small>${n}</small><b>${K.name(K.pick[k])}</b></span></button>`).join('')}</div><div class="sk-foot">${btn('Indietro','menu','small')}${PAGER}</div></div>`);
@@ -62,6 +65,17 @@
         else if(k==='basket'){const q=tall?w/118:Math.min(h/78,w/118);at(x,w/2+Math.sin(t*1.1)*(w/2-54*q),h*.6-10*q,q,()=>K.basket(x,t))}
         else{const r=tall?w*.13:h*.13,H=tall?h*.86:h,path=u=>{const a=u*.42%2,m=a<1?a:2-a;return[w*.16+w*.68*m,H-r*1.7-Math.abs(Math.sin(u*2.6))*H*.52]},l=[];for(let i=22;i>0;i--)l.push(path(Math.max(0,t-i*.016)));const[a,e]=path(t);K.ball(x,t,a,e,r,l)}}
       requestAnimationFrame(q=>this.preview(q,n+1))},
+    // Zefiro: le schede in alto scelgono la parte, sotto i pezzi, accanto lui che li indossa
+    room:'tools',part:'set',
+    closet(part=this.part){const Z=P.zefiro;this.room='zefiro';this.part=part;
+      const l=part==='set'?Z.sets.map((s,i)=>[i,s[0]]):Object.entries(Z.items[part]),open=this.$('screen').querySelector('.zpage'),grid=`<div class="sk-grid zgrid">${l.map(([i,n])=>`<button class="sk-card" data-act="wear:${part}:${i}" data-it="${i}">${i===''?'<span class="zno"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M6 6l12 12"/></svg></span>':'<canvas></canvas>'}<span class="sk-ok">${TICK}</span><b>${n}</b></button>`).join('')}</div>`;
+      if(open)open.querySelector('.zgrid').outerHTML=grid;
+      else this.show('skins scene',`<h2>Skin</h2>${rooms('zefiro')}<div class="sk-box zpage"><div class="sk-left pages"><div class="ztabs">${Object.entries(PARTS).map(([k,[n,s]])=>`<button class="ztab" data-act="closet:${k}" aria-label="${n}"><svg viewBox="0 0 24 24">${s}</svg><span>${n}</span></button>`).join('')}</div>${grid}</div><div class="zstage"><i></i>${P.puppet('stage')}</div><div class="sk-foot">${btn('Indietro','menu','small')}${btn('A caso!','wear:any','small')}</div></div>`);
+      this.worn();const todo=[...this.$('screen').querySelectorAll('.zgrid canvas')],step=()=>{while(todo.length&&todo[0].isConnected){const c=todo[0],r=P.zefThumb(c,part,c.parentNode.dataset.it);if(r===false&&!Z.failed)break;todo.shift();if(r==='new')break}if(todo.length&&todo[0].isConnected)requestAnimationFrame(step)};step()},
+    // Segna i pezzi indossati
+    worn(){const Z=P.zefiro,s=this.$('screen'),on=i=>this.part==='set'?Object.entries(Z.sets[i][1]).every(([k,v])=>Z.wear[k]===v):Z.wear[this.part]===i;for(const b of s.querySelectorAll('.ztab'))b.setAttribute('aria-pressed',b.dataset.act==='closet:'+this.part);for(const b of s.querySelectorAll('[data-it]'))b.setAttribute('aria-pressed',on(b.dataset.it))},
+    dress(part,id){const Z=P.zefiro,any=o=>{const k=Object.keys(o);return k[Math.random()*k.length|0]};
+      if(part==='any'){const o={};for(const k in Z.items)o[k]=k==='occhiali'&&Math.random()<.5?'':any(Z.items[k]);Z.dress(o)}else Z.dress(part==='set'?Z.sets[id][1]:{[part]:id||''});this.worn();P.mascotPop()},
     // i: livello scelto, -1 per Infinity Chaos, 'fav' per cambiare l'eroe preferito
     chars(i,id){
       const fav=P.favorite.get().id,all=P.records.chaosTotal(),head=i==='fav'?'Eroe preferito<small>Sarà già selezionato prima di ogni partita</small>':(i<0?'Infinity Chaos':title(P.levels[i]))+'<small>Scegli il tuo eroe</small>';
@@ -94,9 +108,9 @@
           :`<button class="node ${i===next?'next':''}" data-act="chars:${i}"><canvas width="384" height="180" style="background:url(assets/eventi/${e.sky}.webp) center/cover"></canvas>${w&&F<2?`<img class="who" src="${w.img}" alt="${w.full}">`:''}<span><b>${e.stage}</b>${e.name}</span><i class="rec"><u class="d${e.stage}">${e.level}</u>${rec}</i></button>`}).join('');
       const tabs=F<2?'':`<div class="tabs acts">${v.phases.map((p,k)=>{const o=P.characters.find(x=>x.id===p),done=all.filter(([e])=>e.act===k+1).every(([e])=>(P.records.get(e.number)||{}).won);return`<button class="tab act" data-act="event:${id}:${k+1}" aria-pressed="${k+1===A}">${medal(o)}<span><small>Fase ${k+1}${done?TICK:''}</small>${o.name}</span></button>`}).join('')}</div>`;
       this.show('levels scene event-page',`<div class="head"><h2>${v.name}</h2>${q?btn(`${all.some(([e])=>P.records.get(e.number))?'Continua':'Inizia'}: ${F>1?'Fase '+q.act+', ':''}${q.boss?'Boss':(F>1?'stage ':'Stage ')+q.stage}`,'chars:'+next,'main'):`<p class="done">${TICK}Evento completato!</p>`}</div>${tabs}
-      <div class="map trio">${cards}</div><p class="guest">${medal(h)}<span><small>${F>1?'Questa fase si gioca con':'Eroe dell’evento'}</small><b>${h.full}</b>${h.power}</span></p><div class="row">${btn('Indietro','events','small')}</div>`);
+      <div class="map trio">${cards}${P.puppet('map')}</div><p class="guest">${medal(h)}<span><small>${F>1?'Questa fase si gioca con':'Eroe dell’evento'}</small><b>${h.full}</b>${h.power}</span></p><div class="row">${btn('Indietro','events','small')}</div>`);
       this.$('screen').style.setProperty('--art',`url(../assets/eventi/${l[0][0].sky}.webp)`);
-      const c=l.filter(([e])=>!e.boss);this.$('screen').querySelectorAll('canvas').forEach((k,n)=>P.theme.thumb(k,c[n][0]))},
+      const c=l.filter(([e])=>!e.boss);this.$('screen').querySelectorAll('.node canvas').forEach((k,n)=>P.theme.thumb(k,c[n][0]))},
     pick(i,id){const s=this.$('screen'),h=P.characters.find(x=>x.id===id),d=s.querySelector('.detail');
       for(const b of s.querySelectorAll('button.face'))b.setAttribute('aria-pressed',b.dataset.act.endsWith(':'+id));
       d.style.setProperty('--c',h.color);d.innerHTML=`${medal(h,'lit')}<span class="info"><b>${h.name}</b><i>${h.form?h.form+', ':''}${h.sin}</i><span class="force">${stars(h.stars[0],'Forza')}${kind(h)}</span><strong>${h.power}</strong><span>${h.desc}</span><span class="modes">${['Livelli','Boss','Chaos'].map((t,k)=>`<span aria-label="${t}: ${h.stars[k+1]} stelle su 5"><small>${t}</small>${STAR}${h.stars[k+1]}</span>`).join('')}</span>${i<0?`<span class="pt">${smoke('Infinity Chaos','lab')} <span class="num"><small>PT:</small>${smoke(P.records.chaos()[id]?num(P.records.chaos()[id]):'– – –','val')}</span></span>`:''}</span>`;
@@ -105,9 +119,9 @@
       this.show('levels scene sky'+phase,`<div class="head"><h2>Scegli il livello</h2>${nl?btn(`${P.records.any()?'Continua':'Inizia'}: ${nl.boss?nl.boss.name:P.tag(nl)}`,'chars:'+next,'main'):''}</div><div class="tabs">${[...new Set(P.levels.filter(l=>!l.event).map(l=>P.phase(l)))].map(p=>`<button class="tab" data-act="levels:${p}" aria-pressed="${p===phase}" aria-label="Fase ${p}"><span class="f">Fase </span>${p}</button>`).join('')}</div>
       <div class="map">${list.map(([l,i])=>{const r=P.records.get(l.number),h=r&&P.characters.find(x=>x.id===r.hero);
       return`<button class="node ${i===next?'next':''}" data-act="chars:${i}"><canvas width="384" height="180"></canvas>${h?`<img class="who" src="${h.img}" alt="${h.full}">`:''}<span><b>${P.stage(l)}</b>${l.name}</span><i class="rec">${record(l)}</i></button>`}).join('')}
-      ${foe<0?'':`<button class="node foe ${foe===next?'next':''}" data-act="chars:${foe}"><img src="assets/ui/${P.levels[foe].boss.img}" alt="" style="--h:${P.levels[foe].boss.view[0]};--y:${P.levels[foe].boss.view[1]}"><span><b>Boss</b>${P.levels[foe].boss.name}</span><i class="rec">${record(P.levels[foe])}</i></button>`}</div>
+      ${foe<0?'':`<button class="node foe ${foe===next?'next':''}" data-act="chars:${foe}"><img src="assets/ui/${P.levels[foe].boss.img}" alt="" style="--h:${P.levels[foe].boss.view[0]};--y:${P.levels[foe].boss.view[1]}"><span><b>Boss</b>${P.levels[foe].boss.name}</span><i class="rec">${record(P.levels[foe])}</i></button>`}${P.puppet('map')}${P.puppet('map stand')}</div>
       <div class="row">${btn('Indietro','menu','small')}${P.records.any()?btn('Azzera record','wipe','small wipe'):''}</div>`);
-      this.$('screen').querySelectorAll('canvas').forEach((c,k)=>P.theme.thumb(c,list[k][0]))},
+      this.$('screen').querySelectorAll('.node canvas').forEach((c,k)=>P.theme.thumb(c,list[k][0]))},
     // Il primo tocco chiede conferma, il secondo cancella
     wipe(){const b=this.$('screen').querySelector('.wipe');if(!b)return;if(b.dataset.sure){P.records.wipe();this.select(this.phase)}else{b.dataset.sure='1';b.querySelector('span').textContent='Sicuro? Tocca ancora'}},
     pause(){this.show('over',`<div class="panel"><h2>Pausa</h2>${btn('Riprendi','resume','main')}${btn('Ricomincia','retry')}${btn('Menu','menu')}<div class="row">${tog('music')}${vol()}${tog('sound')}${tog('effects')}</div></div>`)},
@@ -116,7 +130,7 @@
         ...(w||g.verdict?[['Festa del regno','+'+num(s.party)],[s.left+(s.left===1?' pallina avanzata':' palline avanzate'),'+'+num(s.bonus)]]:[['Palline extra',s.extra],['Arancioni rimaste',g.remaining()]]),
         ...(g.boss&&!w?[['Vita del boss',num(g.bossHp())],...(g.verdict?[['Arancioni','tutte']]:[['Obiettivo',num(g.boss.hp)]])]:[])];
       if(inf)rows.splice(0,rows.length,['Tiri',s.shots],['Sfere distrutte',s.destroyed],['Arancioni prese',g.oranges],['Combo massima',s.maxCombo],['Tiri speciali',s.styles],['Festa del regno','+'+num(s.party)]);
-      this.show('over '+(w?'won':'lost'),`<div class="panel">${medal(h,w?'lit':'')}<h2>${inf?'Infinity Chaos':w?(g.boss?(l.event&&P.eventNext(l.event)<0?'Evento completato!':'Boss sconfitto!'):'Vittoria!'):g.verdict?'Il boss resiste!':'Sconfitta'}</h2><p class="score">${num(g.score.total)}</p>
+      this.show('over '+(w?'won':'lost'),`<div class="panel">${P.puppet('end '+(w?'won':'lost'))}${medal(h,w?'lit':'')}<h2>${inf?'Infinity Chaos':w?(g.boss?(l.event&&P.eventNext(l.event)<0?'Evento completato!':'Boss sconfitto!'):'Vittoria!'):g.verdict?'Il boss resiste!':'Sconfitta'}</h2><p class="score">${num(g.score.total)}</p>
         ${rec&&rec.isNew?`<p class="record new">Nuovo record${inf?' con '+h.full:''}!${inf?'':o?' Prima: '+num(o.score):''}</p>`:o?`<p class="record">Record: ${num(o.score)}${who?' con '+who.full:''}</p>`:''}
         ${inf?`<p class="record">${rec&&rec.isNew&&o?'Prima: '+num(o.score)+' · ':''}Totale: ${num(all.sum)} · ${all.n}/${all.all} eroi</p>`:''}
         <dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
