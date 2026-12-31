@@ -2,11 +2,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b1636">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/simbolo-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/ui/simbolo-192.png"><link rel="apple-touch-icon" href="assets/ui/simbolo-iphone.png">
 <script>
-// iPhone, gioco aperto dall'icona: la pagina si crede più bassa dello schermo di quanto è alta la notch e in fondo resta una striscia vuota.
-// Se manca solo quel pezzo, si usa l'altezza vera (--H in main.css). Negli altri casi non si tocca niente
-(()=>{const fix=()=>{const s=screen,up=innerHeight>innerWidth,H=up?Math.max(s.width,s.height):Math.min(s.width,s.height),W=up?Math.min(s.width,s.height):Math.max(s.width,s.height),d=H-innerHeight,r=document.documentElement.style;
-if(navigator.standalone&&Math.abs(W-innerWidth)<2&&d>0&&d<90)r.setProperty('--H',H+'px');else r.removeProperty('--H')};
-fix();for(const e of['resize','orientationchange','pageshow'])addEventListener(e,()=>{fix();setTimeout(fix,350)})})();
+// iPhone, gioco aperto dall'icona: è sempre a schermo intero, ma all'avvio la pagina si crede più bassa e cambia misura dopo un attimo.
+// Per non dipendere da quel momento l'altezza si prende dallo schermo (--HV in verticale, --HO in orizzontale: main.css sceglie).
+// Anche la zona della notch può arrivare tardi: si ricorda quella dell'ultima volta (--N)
+if(navigator.standalone&&/iPhone|iPod/.test(navigator.userAgent)){
+  const r=document.documentElement,a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height),K='sds-peg-notch';
+  r.classList.add('icona');r.style.setProperty('--HV',a+'px');r.style.setProperty('--HO',b+'px');
+  try{r.style.setProperty('--N',(+localStorage.getItem(K)||{852:59,932:59,874:62,956:62,912:68}[a]||(a/b>2?47:20))+'px')}catch(e){}
+  const top0=()=>{if(scrollY)scrollTo(0,0)},read=()=>{top0();if(innerWidth>innerHeight||!document.body)return;const p=document.createElement('i');p.style.cssText='position:absolute;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';document.body.append(p);const n=parseFloat(getComputedStyle(p).paddingTop)||0;p.remove();
+    if(n)try{localStorage.setItem(K,n)}catch(e){}};
+  addEventListener('load',()=>setTimeout(read,1200));addEventListener('resize',top0);addEventListener('pageshow',top0)}
 </script>
 <title>Seven Deadly Sins Peg</title><link rel="stylesheet" href="styles/main.css"></head><body>
 <div id="table"><main><div id="stage"><canvas id="pegs"></canvas><canvas id="cv"></canvas></div><canvas id="hud"></canvas><div id="banner" hidden></div><div id="choice" hidden></div><button id="speed" type="button" data-act="fast" aria-label="Velocità doppia" title="Velocità doppia (tasto X)">x1</button></main><button id="fire" type="button">Lancia</button></div>

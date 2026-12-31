@@ -1,7 +1,9 @@
 @font-face{font-family:"Fira Sans Condensed";font-weight:800;src:url(../assets/fonts/fira-sans-condensed-800.woff2) format("woff2")}
 @font-face{font-family:"Grenze Gotisch";font-weight:800;src:url(../assets/fonts/grenze-gotisch-800.woff2) format("woff2")}
-/* --H: altezza vera dello schermo, la mette lo script in index.html quando iPhone la dà sbagliata. --st, --sb, --sx: zone della notch, della barra in basso e dei lati */
+/* --H: altezza vera dello schermo, solo su iPhone col gioco aperto dall'icona (vedi lo script in index.html). --st, --sb, --sx: zone della notch, della barra in basso e dei lati */
 :root{--tw:100vw;--th:100vh;--th:var(--H,100dvh);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sx:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+@media(orientation:portrait){.icona{--H:var(--HV);--st:max(env(safe-area-inset-top,0px),var(--N,0px))}}
+@media(orientation:landscape){.icona{--H:var(--HO)}}
 :root{--night:#0b1636;--navy:#142f6b;--wine:#8a1c2b;--cream:#ffe9b0;--ink:#2a1408;--gold:linear-gradient(#fff3b8,#f2b93b 38%,#a8661a 78%,#e0a83c);
   --title:"Grenze Gotisch",Georgia,serif;--body:"Fira Sans Condensed","Arial Narrow",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:var(--H,100%);overflow:hidden}
