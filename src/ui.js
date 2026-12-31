@@ -12,7 +12,8 @@
   const vol=()=>`<button class="round vol" data-act="vol" aria-label="Volume musica: ${P.music.step} su 4" title="Volume musica"><svg viewBox="0 0 24 24">${[0,1,2,3].map(i=>`<path class="bar ${i<P.music.step?'':'dim'}" d="M${5+i*4.7} 19V${15-i*3.4}"/>`).join('')}</svg></button>`;
   // Ordine alfabetico; le versioni dello stesso eroe restano vicine, quella normale per prima
   // Gli eroi evento restano invece nell'ordine di characters.js, evento per evento
-  const roster=ev=>P.characters.filter(h=>!!h.event===ev).sort((a,b)=>ev?0:a.name.localeCompare(b.name,'it')||P.characters.indexOf(a)-P.characters.indexOf(b));
+  // Il preferito è sempre il primo della sua pagina, poi l'ordine normale
+  const roster=ev=>P.characters.filter(h=>!!h.event===ev).sort((a,b)=>{const f=P.favorite.get().id;return(b.id===f)-(a.id===f)||(ev?0:a.name.localeCompare(b.name,'it')||P.characters.indexOf(a)-P.characters.indexOf(b))});
   const medal=(h,k='')=>`<span class="medal ${k} ${h.event?'ev':''} ${h.id}"><span><img src="${h.img}" alt=""><img class="pw" src="${h.powerImg}" alt=""></span></span>`;
   const STAR='<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.6 7.1L12 17.6l-6.4 3.7 1.6-7.1L1.8 9.4 9 8.6z"/></svg>',HEART='<svg class="heart" viewBox="0 0 24 24" role="img" aria-label="Preferito"><path d="M12 21C5 15.5 2 12 2 8.3A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 10 2.3C22 12 19 15.5 12 21z"/></svg>',TICK='<svg class="tick" viewBox="0 0 24 24" role="img" aria-label="Vinto"><path d="M4 13l5 5L20 6"/></svg>';
   // Stelle: n su 5, con quelle mancanti spente
@@ -62,18 +63,21 @@
     chars(i,id){
       const fav=P.favorite.get().id,all=P.records.chaosTotal(),head=i==='fav'?'Eroe preferito<small>Sarà già selezionato prima di ogni partita</small>':(i<0?'Infinity Chaos':title(P.levels[i]))+'<small>Scegli il tuo eroe</small>';
       const face=h=>`<button class="face" style="--c:${h.color}" data-act="pick:${i}:${h.id}">${h.id===fav?HEART:''}${i<0&&P.records.chaos()[h.id]?USED:''}${medal(h)}<b>${h.name}</b>${h.form?`<small>${h.form}</small>`:''}</button>`;
-      this.show('choose scene',`${i<0?`<div class="head chaos-head"><h2>${head}</h2><p class="sum"><small>Totale</small><b>${num(all.sum)}</b><i>${all.n}/${all.all} eroi</i></p></div>`:`<h2>${head}</h2>`}<div class="pickbox"><div class="pages" data-page="1" data-name="Eroi">${PAGER}<div class="track">
+      this.show('choose scene',`${i<0?`<div class="head chaos-head"><h2>${head}</h2><p class="sum"><small>Totale</small><b>${num(all.sum)}</b><i>${all.n}/${all.all} eroi</i></p></div>`:`<h2>${head}</h2>`}<div class="pickbox"><div class="pages" data-page="1" data-name="Eroi">${PAGER}<div class="lane"><div class="track">
         <div class="roster">${roster(false).map(face).join('')}</div>
-        <div class="roster guests">${roster(true).map(face).join('')}${'<span class="face soon"><span class="medal ev"><span>?</span></span><b>In arrivo</b></span>'.repeat(2)}</div></div></div><div class="detail"></div></div>
+        <div class="roster guests">${roster(true).map(face).join('')}${'<span class="face soon"><span class="medal ev"><span>?</span></span><b>In arrivo</b></span>'.repeat(2)}</div></div><div class="bar" aria-hidden="true"><i></i></div></div></div><div class="detail"></div></div>
         <div class="row">${btn('Indietro',i>=0?back(P.levels[i]):'menu','small')}${btn('','','main go')}</div>`);
       this.pick(i,id);this.page(P.characters.find(h=>h.id===id).event?2:1,true);
       const f=this.$('screen').querySelector('.face[aria-pressed=true]'),l=f&&f.parentElement;// Mai proprio in fondo: il mezzo pixel che avanza bloccherebbe il primo scorrimento laterale
-      if(l)l.scrollTop=Math.min(f.offsetTop-(l.clientHeight-f.offsetHeight)/2,l.scrollHeight-l.clientHeight-2)},
+      if(l)l.scrollTop=Math.min(f.offsetTop-(l.clientHeight-f.offsetHeight)/2,l.scrollHeight-l.clientHeight-2);this.bar()},
+    // Barra di scorrimento sempre visibile (sui telefoni quella del browser sparisce)
+    bar(y){const b=this.$('screen').querySelector('.bar'),l=b&&this.$('screen').querySelector('.roster:not([inert])');if(!l)return;const v=l.clientHeight,h=l.scrollHeight,k=v/h;b.classList.toggle('off',k>.98);if(y!==undefined)l.scrollTop=Math.min(y*h-v/2,h-v-2);
+      const i=b.firstChild;i.style.height=k*100+'%';i.style.top=Math.max(0,Math.min(1-k,l.scrollTop/h))*100+'%'},
     // Pagina 1: eroi del gioco. Pagina 2: eventi speciali
     // Le due pagine sono affiancate in .track: le frecce la fanno scorrere, il dito la trascina e turn() aggiorna il titolo
     page(n,now){const t=this.$('screen').querySelector('.track');if(!t)return;t.scrollTo({left:(n-1)*t.clientWidth,behavior:now?'instant':'smooth'});if(now)this.turn(n)},
     turn(n){const p=this.$('screen').querySelector('.pages');if(!p)return;p.dataset.page=n;p.querySelector('.pager span').innerHTML=`${n===2?'Eventi speciali':p.dataset.name} <b>${n}/2</b>`;if(p.classList.contains('sk-left'))this.sheet=n;
-      const[a,b]=p.querySelectorAll('.pager button');a.disabled=n===1;b.disabled=n===2;p.querySelectorAll('.roster,.sk-grid').forEach((r,k)=>r.inert=k!==n-1)},
+      const[a,b]=p.querySelectorAll('.pager button');a.disabled=n===1;b.disabled=n===2;p.querySelectorAll('.roster,.sk-grid').forEach((r,k)=>r.inert=k!==n-1);this.bar()},
     // Eventi: una riga per ognuno, una sotto l'altra. A sinistra l'eroe ospite, a destra il boss
     events(){this.show('events scene',`<h2>Eventi speciali<small>Eroi ospiti, stage a tema e un boss finale</small></h2><div class="strips">${P.events.map(v=>{const l=P.eventLevels(v.id),won=l.map(([q])=>!!(P.records.get(q.number)||{}).won),n=won.filter(Boolean).length,b=l[l.length-1][0];
         return`<button class="strip live" data-act="event:${v.id}" style="--art:url(../assets/eventi/${b.sky}.webp)"><img class="pic" src="assets/eventi/${v.banner}" alt=""><span class="txt"><b>${v.name}</b><span><i>${l.length-1} stage e un boss</i><em>${n===l.length?TICK+'Completato':n+'/'+l.length+' completati'}<u class="pips">${won.map(w=>`<i class="${w?'on':''}"></i>`).join('')}</u></em></span></span><img class="rival" src="assets/ui/${b.boss.img}" alt=""><span class="go"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="#fff"/></svg></span></button>`}).join('')}

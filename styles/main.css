@@ -231,18 +231,22 @@ h2 small{display:block;margin-top:.3em;font:800 .4em/1.15 var(--body);color:#fff
 @media(max-height:520px) and (min-aspect-ratio:1/1){.sk-ev{grid-auto-rows:minmax(8em,1fr)!important}.home .row{gap:.6em}}
 @media(max-aspect-ratio:1/1){.sk-top{flex-direction:column;gap:.35em}.sk-top .pager{align-self:flex-end}.sk-ev{grid-auto-rows:10em!important}}
 @media(max-height:520px) and (min-aspect-ratio:1/1) and (min-width:781px){.choose .pickbox{gap:.8em}.choose .detail{width:16.7em}}
-/* Scelta dell'eroe: 4 colonne che scorrono in verticale, la scheda dell'eroe resta sempre visibile */
+/* Scelta dell'eroe: 5 colonne che scorrono in verticale, la scheda dell'eroe resta sempre visibile */
 #screen.choose{justify-content:center}
 .pickbox{display:flex;justify-content:center;align-items:stretch;gap:1.8em;flex:0 1 46em;min-height:0;max-width:100%}
-.pages{display:flex;flex-direction:column;min-height:0;min-width:0}.choose .pages{width:44em;max-width:100%}.choose .pager{flex:none;margin-bottom:.3em}
-.roster{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;align-items:start;gap:1em .4em;padding:1.1em .5em 2.6em;overflow:hidden auto;scrollbar-width:none;-webkit-mask:linear-gradient(#0000,#000 1em calc(100% - 2.4em),#0000);mask:linear-gradient(#0000,#000 1em calc(100% - 2.4em),#0000)}
-.face .medal{width:7.4em;height:7.4em;padding:.36em}.face b{font-size:1.25em;line-height:1.15;color:#fff;text-shadow:0 .1em .2em #000}.face small{margin-top:-.35em;font-size:.92em;color:#bcd6ff}
+.pages{display:flex;flex-direction:column;min-height:0;min-width:0}.choose .pages{width:47em;max-width:100%}.choose .pager{flex:none;margin-bottom:.3em}
+.roster{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-content:start;align-items:start;gap:1em .4em;padding:1.1em .5em 2.6em;overflow:hidden auto;scrollbar-width:none;-webkit-mask:linear-gradient(#0000,#000 1em calc(100% - 2.4em),#0000);mask:linear-gradient(#0000,#000 1em calc(100% - 2.4em),#0000)}
+.face .medal{width:6.7em;height:6.7em;padding:.34em}.face b{font-size:1.2em;line-height:1.15;color:#fff;text-shadow:0 .1em .2em #000}.face small{margin-top:-.35em;font-size:.92em;color:#bcd6ff}
+.lane{position:relative;flex:1;min-height:0;display:flex}.track .roster{padding-right:1.5em}
+.bar{position:absolute;right:.1em;top:.9em;bottom:1.1em;width:.5em;border-radius:1em;background:#08122fcc;box-shadow:0 0 0 .1em #5f7fc4;cursor:pointer;touch-action:none;transition:opacity .2s}.bar.off{opacity:0;pointer-events:none}
+.bar::before{content:'';position:absolute;inset:0 -.6em}.bar i{position:absolute;left:0;right:0;border-radius:1em;background:linear-gradient(90deg,#ffe59a,#e0a02f);box-shadow:0 0 .5em #ffb13d99}
 /* Due pagine affiancate: scorrono insieme al dito */
 .track{flex:1;min-width:0;min-height:0;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .track>*{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;overscroll-behavior-y:contain}.track::-webkit-scrollbar,.roster::-webkit-scrollbar,.sk-grid::-webkit-scrollbar{display:none}
-@media(max-aspect-ratio:7/5) and (min-aspect-ratio:1/1){.pickbox{gap:1.2em}.face .medal{width:6.4em;height:6.4em}}
-@media(max-height:520px) and (min-aspect-ratio:1/1){.pickbox{gap:1em;flex:1 1 0}.choose .pages{width:36em}.roster{gap:.5em .3em;padding:.8em .4em 1.8em}.face{gap:.15em}.face .medal{width:5em;height:5em;padding:.28em}.face b{font-size:1.02em}.face small{font-size:.8em;margin-top:-.2em}}
-@media(max-aspect-ratio:1/1){.pickbox{flex-direction:column;align-items:center;gap:.5em;flex:1 1 0;width:100%}.choose .pages{flex:1;width:min(100%,44em)}.choose .detail{flex:none;width:min(92vw,34em);min-height:19em}.roster{gap:.8em .2em}.face{gap:.25em}.face .medal{width:min(17.5vw,8em);height:min(17.5vw,8em)}.face b{font-size:1.08em}}
-@media(max-aspect-ratio:1/1) and (max-width:340px){.face b{font-size:.92em}}
-@media(max-aspect-ratio:1/1){.choose .track{margin-inline:-.8em}.track .roster{padding-inline:1em}}
+@media(max-aspect-ratio:7/5) and (min-aspect-ratio:1/1){.pickbox{gap:1.2em}.face .medal{width:5.5em;height:5.5em}.face b{font-size:1.05em}}
+@media(max-height:520px) and (min-aspect-ratio:1/1){.pickbox{gap:1em;flex:1 1 0}.choose .pages{width:38em}.roster{gap:.5em .3em;padding:.8em .4em 1.8em}.face{gap:.15em}.face .medal{width:4.7em;height:4.7em;padding:.26em}.face b{font-size:1.02em}.face small{font-size:.8em;margin-top:-.2em}}
+@media(max-aspect-ratio:1/1){.pickbox{flex-direction:column;align-items:center;gap:.5em;flex:1 1 0;width:100%}.choose .pages{flex:1;width:min(100%,44em)}.choose .detail{flex:none;width:min(92vw,34em);min-height:19em}.roster{gap:.8em .2em}.face{gap:.25em}.face .medal{width:min(14.6vw,7.4em);height:min(14.6vw,7.4em);padding:.27em}.face b{font-size:.98em}.face small{font-size:.8em}}
+@media(max-aspect-ratio:1/1) and (max-width:365px){.face b{font-size:.86em}.face small{font-size:.74em}}
+@media(max-aspect-ratio:1/1){.choose .lane{margin-inline:-.8em}.track .roster{padding-inline:.9em 1.25em}.bar{right:.3em}}
+@media(max-aspect-ratio:1/1) and (max-width:335px){.face b{font-size:.78em}}
 @media(max-aspect-ratio:1/1) and (max-height:700px){.choose .detail{min-height:16.5em}.chaos-head+.pickbox .detail{min-height:18.8em}.track .roster{padding-block:.8em 1.6em}}
