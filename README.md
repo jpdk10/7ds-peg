@@ -46,6 +46,9 @@ In fondo a `src/characters.js`: `P.info` ha stile (`P.kinds`: offensivo, strateg
 - Derieri (`swarm`): 3 palline oscure a colpo, per i primi `swarmMax` colpi del tiro.
 - Meliodas assalto (`wings`): attraversa tutto e taglia anche di lato (`wingCut`); una sola risalita dal fondo con le ali.
 
+## Scelta dell'eroe
+4 colonne che scorrono in verticale (`.roster`), con la scheda dell'eroe sempre visibile. Eroi ed eventi sono due pagine affiancate dentro `.track`, che scorre in orizzontale seguendo il dito; `P.ui.page` la sposta con le frecce, `P.ui.turn` aggiorna il titolo. La schermata Skin usa lo stesso sistema.
+
 ## Blocchetti sempre raggiungibili
 `node reach.js` prova, livello per livello e su mappe di Infinity Chaos, che ogni blocchetto si possa colpire anche se è rimasto da solo; dà errore se qualcuno è imprendibile. Va lanciato dopo ogni modifica a livelli, mappe, gravità o cannone.
 

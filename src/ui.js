@@ -41,14 +41,14 @@
       // Si apre sulla pagina della skin in uso, poi resta quella che si sta guardando
       const ev=i=>!!K.list.find(l=>l[0]===i)[2],pg=old.length?this.sheet:ev(K.pick.cannon)&&ev(K.pick.ball)&&ev(K.pick.basket)?2:1;
       const on=i=>tab==='set'?Object.values(K.pick).every(v=>v===i):K.pick[tab]===i;
-      this.show('skins scene',`<h2>Skin<small>Cambiano solo l'aspetto, mai la forza</small></h2><div class="sk-box"><div class="sk-left pages" data-page="1" data-name="Skin"><div class="sk-top"><div class="sk-tabs">${T.map(([k,n])=>`<button class="sk-tab" data-act="skintab:${k}" aria-pressed="${k===tab}">${n}</button>`).join('')}</div>${PAGER}</div>
-        ${[false,true].map(e=>{const l=K.list.filter(q=>!!q[2]===e);return`<div class="sk-grid ${e?'sk-ev':''}">${l.map(([i,n,v])=>`<button class="sk-card" data-act="skin:${i}" data-skin="${i}" aria-pressed="${on(i)}"><canvas></canvas><span class="sk-ok">${TICK}</span><b>${n}${v?`<small>Evento ${v}</small>`:''}</b></button>`).join('')}${'<div class="sk-card sk-soon"><i>?</i><b>In arrivo</b></div>'.repeat(e?5:3)}</div>`}).join('')}</div>
+      this.show('skins scene',`<h2>Skin<small>Cambiano solo l'aspetto, mai la forza</small></h2><div class="sk-box"><div class="sk-left pages" data-page="1" data-name="Skin"><div class="sk-top"><div class="sk-tabs">${T.map(([k,n])=>`<button class="sk-tab" data-act="skintab:${k}" aria-pressed="${k===tab}">${n}</button>`).join('')}</div>${PAGER}</div><div class="track">
+        ${[false,true].map(e=>{const l=K.list.filter(q=>!!q[2]===e);return`<div class="sk-grid ${e?'sk-ev':''}">${l.map(([i,n,v])=>`<button class="sk-card" data-act="skin:${i}" data-skin="${i}" aria-pressed="${on(i)}"><canvas></canvas><span class="sk-ok">${TICK}</span><b>${n}${v?`<small>Evento ${v}</small>`:''}</b></button>`).join('')}${'<div class="sk-card sk-soon"><i>?</i><b>In arrivo</b></div>'.repeat(e?5:3)}</div>`}).join('')}</div></div>
         <div class="sk-show">${T.slice(1).map(([k,n])=>`<button class="sk-pv" data-act="skintab:${k}" data-part="${k}" aria-pressed="${k===tab}"><canvas></canvas><span><small>${n}</small><b>${K.name(K.pick[k])}</b></span></button>`).join('')}</div></div><div class="row">${btn('Indietro','menu','small')}</div>`);
-      this.page(pg);this.$('screen').querySelectorAll('.sk-grid').forEach((g,k)=>g.scrollTop=y[k]||0);if(!this.live){this.live=true;requestAnimationFrame(t=>this.preview(t))}},
+      this.page(pg,true);this.$('screen').querySelectorAll('.sk-grid').forEach((g,k)=>g.scrollTop=y[k]||0);if(!this.live){this.live=true;requestAnimationFrame(t=>this.preview(t))}},
     preview(ms,n=0){const s=this.$('screen'),K=P.skins,t=ms/1000,tab=this.tab;if(s.hidden||!s.classList.contains('skins')){this.live=false;return}
       const fit=v=>{const d=Math.min(2,window.devicePixelRatio||1),w=v.clientWidth,h=v.clientHeight,W=Math.round(w*d),H=Math.round(h*d);if(v.width!==W||v.height!==H){v.width=W;v.height=H}const x=v.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return[x,w,h]},at=(x,X,Y,k,f)=>{x.save();x.translate(X,Y);x.scale(k,k);f();x.restore()};
       // Le tessere si ridisegnano una volta ogni tre fotogrammi, le anteprime sempre
-      for(const b of s.querySelectorAll('.sk-grid:not([inert]) [data-skin]')){const v=b.querySelector('canvas');if(n%3&&v.dataset.ok===tab)continue;v.dataset.ok=tab;const[x,w,h]=fit(v),id=b.dataset.skin;
+      for(const b of s.querySelectorAll('.sk-grid [data-skin]')){const v=b.querySelector('canvas');if((n%3||b.closest('[inert]'))&&v.dataset.ok===tab)continue;v.dataset.ok=tab;const[x,w,h]=fit(v),id=b.dataset.skin;
         if(tab==='set'){const q=Math.min(w/172,h/90);at(x,w/2-52*q,h/2-36*q,q,()=>K.cannon(x,t,id));at(x,w/2+34*q,h/2+8*q,q*.86,()=>K.basket(x,t,id));K.ball(x,t,w/2+34*q,h/2-16*q,12*q,[],id)}
         else if(tab==='cannon'){const q=Math.min(w/90,h/94);at(x,w/2,h/2-36*q,q,()=>K.cannon(x,t,id))}
         else if(tab==='basket'){const q=Math.min(w/120,h/56);at(x,w/2,h/2-16*q,q,()=>K.basket(x,t,id))}
@@ -62,13 +62,17 @@
     chars(i,id){
       const fav=P.favorite.get().id,all=P.records.chaosTotal(),head=i==='fav'?'Eroe preferito<small>Sarà già selezionato prima di ogni partita</small>':(i<0?'Infinity Chaos':title(P.levels[i]))+'<small>Scegli il tuo eroe</small>';
       const face=h=>`<button class="face" style="--c:${h.color}" data-act="pick:${i}:${h.id}">${h.id===fav?HEART:''}${i<0&&P.records.chaos()[h.id]?USED:''}${medal(h)}<b>${h.name}</b>${h.form?`<small>${h.form}</small>`:''}</button>`;
-      this.show('choose scene',`${i<0?`<div class="head chaos-head"><h2>${head}</h2><p class="sum"><small>Totale</small><b>${num(all.sum)}</b><i>${all.n}/${all.all} eroi</i></p></div>`:`<h2>${head}</h2>`}<div class="pickbox"><div class="pages" data-page="1" data-name="Eroi">${PAGER}
+      this.show('choose scene',`${i<0?`<div class="head chaos-head"><h2>${head}</h2><p class="sum"><small>Totale</small><b>${num(all.sum)}</b><i>${all.n}/${all.all} eroi</i></p></div>`:`<h2>${head}</h2>`}<div class="pickbox"><div class="pages" data-page="1" data-name="Eroi">${PAGER}<div class="track">
         <div class="roster">${roster(false).map(face).join('')}</div>
-        <div class="roster guests">${roster(true).map(face).join('')}${'<span class="face soon"><span class="medal ev"><span>?</span></span><b>In arrivo</b></span>'.repeat(2)}</div></div><div class="detail"></div></div>
+        <div class="roster guests">${roster(true).map(face).join('')}${'<span class="face soon"><span class="medal ev"><span>?</span></span><b>In arrivo</b></span>'.repeat(2)}</div></div></div><div class="detail"></div></div>
         <div class="row">${btn('Indietro',i>=0?back(P.levels[i]):'menu','small')}${btn('','','main go')}</div>`);
-      this.pick(i,id);this.page(P.characters.find(h=>h.id===id).event?2:1)},
+      this.pick(i,id);this.page(P.characters.find(h=>h.id===id).event?2:1,true);
+      const f=this.$('screen').querySelector('.face[aria-pressed=true]'),l=f&&f.parentElement;// Mai proprio in fondo: il mezzo pixel che avanza bloccherebbe il primo scorrimento laterale
+      if(l)l.scrollTop=Math.min(f.offsetTop-(l.clientHeight-f.offsetHeight)/2,l.scrollHeight-l.clientHeight-2)},
     // Pagina 1: eroi del gioco. Pagina 2: eventi speciali
-    page(n){const p=this.$('screen').querySelector('.pages');if(!p)return;p.dataset.page=n;p.querySelector('.pager span').innerHTML=`${n===2?'Eventi speciali':p.dataset.name} <b>${n}/2</b>`;if(p.classList.contains('sk-left'))this.sheet=n;
+    // Le due pagine sono affiancate in .track: le frecce la fanno scorrere, il dito la trascina e turn() aggiorna il titolo
+    page(n,now){const t=this.$('screen').querySelector('.track');if(!t)return;t.scrollTo({left:(n-1)*t.clientWidth,behavior:now?'instant':'smooth'});if(now)this.turn(n)},
+    turn(n){const p=this.$('screen').querySelector('.pages');if(!p)return;p.dataset.page=n;p.querySelector('.pager span').innerHTML=`${n===2?'Eventi speciali':p.dataset.name} <b>${n}/2</b>`;if(p.classList.contains('sk-left'))this.sheet=n;
       const[a,b]=p.querySelectorAll('.pager button');a.disabled=n===1;b.disabled=n===2;p.querySelectorAll('.roster,.sk-grid').forEach((r,k)=>r.inert=k!==n-1)},
     // Eventi: una riga per ognuno, una sotto l'altra. A sinistra l'eroe ospite, a destra il boss
     events(){this.show('events scene',`<h2>Eventi speciali<small>Eroi ospiti, stage a tema e un boss finale</small></h2><div class="strips">${P.events.map(v=>{const l=P.eventLevels(v.id),won=l.map(([q])=>!!(P.records.get(q.number)||{}).won),n=won.filter(Boolean).length,b=l[l.length-1][0];

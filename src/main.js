@@ -68,10 +68,9 @@
   document.addEventListener('keydown',e=>{if(e.key==='Tab'||e.key.startsWith('Arrow'))body.classList.add('keys')});
   document.addEventListener('pointerdown',()=>body.classList.remove('keys'),true);
   // Scelta dell'eroe: si cambia pagina scorrendo col dito o con le frecce
-  const pages=()=>{const p=document.querySelector('#screen:not([hidden]) .pages');return p&&+p.dataset.page};let sx=0,sy=0;
-  document.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-  document.addEventListener('touchend',e=>{const p=pages(),q=e.changedTouches[0],dx=q.clientX-sx;if(p&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(q.clientY-sy)*1.5)P.ui.page(dx<0?2:1)},{passive:true});
-  document.addEventListener('keydown',e=>{if(pages()&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))P.ui.page(e.key==='ArrowRight'?2:1)});
+  const pages=()=>{const p=document.querySelector('#screen:not([hidden]) .pages');return p&&+p.dataset.page};
+  document.addEventListener('scroll',e=>{const t=e.target;if(!t.classList||!t.classList.contains('track'))return;const n=Math.round(t.scrollLeft/t.clientWidth)+1;if(n!==pages())P.ui.turn(n)},{capture:true,passive:true});
+  document.addEventListener('keydown',e=>{if(pages()&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();P.ui.page(e.key==='ArrowRight'?2:1)}});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)act('pause')});
   function point(e){const r=hud.getBoundingClientRect();
     if(turned())return[(e.clientY-r.top)*1672/r.height,(r.right-e.clientX)*941/r.width];
