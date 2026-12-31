@@ -310,6 +310,40 @@ P.skills={
     hit(g,b,e,alive){if(!alive||g.bursts>=P.cfg.swarmMax)return;g.bursts++;const a=Math.random()*6.3;for(let i=0;i<3;i++){const k=a+(i+Math.random()*.5)*2*Math.PI/3,v=P.cfg.swarmSpeed*(.85+Math.random()*.3);g.motes.push({x:b.x,y:b.y,vx:Math.cos(k)*v,vy:Math.sin(k)*v-60,t:0,src:e})}P.emit('swarm',b)},
     step(g,dt){const C=P.cfg;if(!g.motes.length)return;g.idle=0;g.motes=g.motes.filter(m=>{m.t+=dt;m.vy+=C.gravity*dt;m.x+=m.vx*dt;m.y+=m.vy*dt;if(m.x<6&&m.vx<0||m.x>C.W-6&&m.vx>0)m.vx*=-1;if(m.y>C.H+10||m.t>6)return false;
       for(const e of g.elements)if(!e.dead&&!e.gone&&!e.off&&(e!==m.src||m.t>.3)&&P.physics.distance(e,m.x,m.y)<6){P.emit('hit',e);if(e.hp!==Infinity){g.score.hit();g.damage(e,1)}P.emit('splat',m);return false}return true})}},
+  // Diane (gigantessa): il primo blocchetto che si può rompere riceve una martellata dal cannone e vola via come un masso; l'urto rompe chi gli sta vicino.
+  // Il masso rimbalza come una pallina, rompe le rosse in un colpo, schiaccia chi gli sta attaccato e non vale per il cestino. La pallina intanto continua
+  hammer:{busy:g=>!!g.smash&&!g.smash.done,
+    hit(g,b,e,alive){if(b.rock){if(alive&&!e.dead&&e.hp!==Infinity)g.damage(e,9);if(alive)g.blast(b.x,b.y,b.r+P.cfg.rockBlast,1,e);P.emit('crash',b);return}
+      if(g.smash||!alive||e.hp===Infinity||e.type==='shard')return;if(!e.dead)g.damage(e,9);if(g.finale)return;
+      const s=g.start,a=Math.atan2(e.y-s.y,e.x-s.x),c=Math.cos(a),n=Math.sin(a);let side=0;
+      // Il colpo spinge verso il lato dove restano più arancioni
+      for(const o of g.elements)if(!o.dead&&!o.gone&&!o.off)side+=Math.sign((o.y-e.y)*c-(o.x-e.x)*n)*(g.isGoal(o)?3:.5);
+      g.smash={x:e.x,y:e.y,a,d:Math.hypot(e.x-s.x,e.y-s.y),side:side<0?-1:1,t:0,e,hit:false,done:false};P.emit('swing',g.smash)},
+    step(g,dt){const s=g.smash,C=P.cfg;if(!s||s.done)return;s.t+=dt;g.idle=0;
+      if(!s.hit&&s.t>=C.smashTime){s.hit=true;const e=s.e;s.x=e.x;s.y=e.y;if(!e.gone)g.remove(e);g.blast(s.x,s.y,C.smashR,2,e);const c=Math.cos(s.a),n=Math.sin(s.a),v=C.rockThrow,b={...g.ball,x:s.x,y:s.y,px:s.x,py:s.y};
+        g.fresh(b);b.x=b.px=b.hx=s.x;b.y=b.py=b.hy=s.y;b.r=C.rockSize;b.copy=true;b.out=false;b.rock=e.type;b.free=true;b.vx=-n*s.side*v+c*90;b.vy=c*s.side*v+n*90-60;g.flying.push(b);P.emit('smash',s)}
+      if(s.t>C.smashTime+.62)s.done=true}},
+  // Zeldris: il campo diventa un abisso. Restano solo le arancioni, che girano piano attorno al buco nero; il resto torna dopo i 3 tiri
+  abyss:{
+    ready(g){if(g.abyss)return;const C=P.cfg,X=C.W/2,l=g.elements.filter(e=>!e.dead&&!e.gone&&g.isGoal(e)).sort((a,b)=>Math.hypot(a.x-X,a.y-318)-Math.hypot(b.x-X,b.y-318));if(!l.length)return;
+      g.abyss={t:g.time,warm:g.calm};g.calm=true;for(const e of g.elements)if(!l.includes(e)&&!e.gone){e.lost=true;e.was=e.off;e.off=true}
+      let i=0;C.abyssRings.forEach((r,k)=>{const n=Math.min(C.abyssSpots[k]+(k===2?99:0),l.length-i);for(let j=0;j<n;j++){const e=l[i++],{shape,r:R,bound,live,rot,off,seal,hp}=e;
+        e.keep={shape,r:R,bound,live,rot,off,seal,hp};e.shape='circle';e.r=e.bound=11.5;e.live=true;e.off=false;if(seal){e.seal=null;e.hp=e.hold}
+        e.orb={x:e.x,y:e.y,t0:g.time,r,a:j/n*2*Math.PI+k*.5,w:(k%2?-1:1)*2*Math.PI*C.abyssTurn*(1.3-k*.25)}}});P.dirty=true;P.emit('abyss',g)},
+    // Il buco nero piega appena il volo, sempre meno della gravità
+    fly(g,b,dt){if(!g.abyss)return;const dx=P.cfg.W/2-b.x,dy=318-b.y,d=Math.hypot(dx,dy);if(d<200&&d>6){const a=P.cfg.abyssPull*(1-d/200)*dt/d;b.vx+=dx*a;b.vy+=dy*a}},
+    // Una volta per tiro la pallina che sta per cadere viene risucchiata e risputata dal centro verso un'arancione
+    step(g){const b=g.ball,C=P.cfg;if(!g.abyss||g.used||g.finale||b.out||b.hold>0||b.vy<=0||b.y<C.floorY||Math.abs(b.x-g.bx)<g.cupSize()+6)return;g.used=true;P.emit('gulp',b.x,b.y);b.x=b.px=b.hx=C.W/2;b.y=b.py=b.hy=318;b.vx=b.vy=0;b.hold=C.abyssHold;b.gulp=true},
+    free(g,b){if(!b.gulp)return;b.gulp=false;const l=g.elements.filter(e=>!e.dead&&e.orb),m=l[Math.random()*l.length|0],a=m?Math.atan2(m.y-318,m.x-P.cfg.W/2):-1.57;b.vx=Math.cos(a)*540;b.vy=Math.sin(a)*540-60;P.emit('spit',b)},
+    over(g){if(!g.abyss)return;g.abyss=null;g.calm=false;for(const e of g.elements){if(e.lost){e.lost=false;e.off=e.was}if(e.orb){const s=e.keep.seal;Object.assign(e,e.keep);e.orb=e.keep=null;e.x=e.base.x;e.y=e.base.y;
+          if(s&&(e.dead||!g.elements.some(o=>o.key===s&&!o.dead))){e.seal=null;e.hp=e.hold}if(!e.dead&&!e.gone)P.emit('back',e)}}
+      for(const e of g.elements)if(e.live&&!e.gone)P.place(e,g.world);P.dirty=true;P.emit('abyssEnd',g)}},
+  // Elizabeth (dea): ciò che la pallina colpisce diventa un angioletto e resta in campo. Dal tiro dopo, ricolpito, vola via, dà tanti punti e con le ali spinge la pallina in su
+  angels:{
+    hit(g,b,e,alive){if(!alive||!e.dead||e.gone)return;if(e.type==='angel'){g.remove(e);b.vy=Math.min(b.vy,-P.cfg.angelLift);P.emit('ascend',e);return}if(e.type==='shard'||g.finale)return;
+      if(g.purple===e)g.purple=null;g.paint(e,'angel');e.dead=false;e.hp=Infinity;P.dirty=true;P.emit('angel',e)},
+    end(g){for(const e of g.elements)if(e.type==='angel'&&!e.dead)e.hp=1;P.dirty=true},
+    over(g){let n=0;for(const e of g.elements)if(e.type==='angel'&&!e.dead){e.dead=true;g.remove(e);n++;P.emit('ascend',e)}if(n){g.score.total+=n*P.cfg.angelGift;g.shotStart=g.score.total;P.emit('choir',n*P.cfg.angelGift)}P.dirty=true}},
   // Gowther (armatura): prima di ogni tiro si possono fare 2 scambi di posto (swapCount). La logica è in choose di game.js
   swap:{ready(g){if(g.manual)g.choosing=P.cfg.swapCount}}
 };

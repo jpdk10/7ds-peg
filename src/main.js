@@ -135,10 +135,10 @@
     if(P.dirty||k!==hudKey){hudKey=k;clear(hc);paint(hc,'frame');P.theme.overlay(hc,g,hero)}
     P.dirty=false;
     clear(c);c.save();field(c);const f=acc/C.step;
-    if(g.level.wind&&!g.party)P.theme.wind(c,g);if(!g.party){if(g.level.wells)P.theme.stars(c,g);if(g.level.doors)P.theme.doors(c,g);P.theme.keys(c,g)}if(g.chaos)P.theme.loop(c,g);
+    P.theme.abyss(c,g);if(g.level.wind&&!g.party&&!g.abyss)P.theme.wind(c,g);if(!g.party&&!g.abyss){if(g.level.wells)P.theme.stars(c,g);if(g.level.doors)P.theme.doors(c,g);P.theme.keys(c,g)}if(g.chaos)P.theme.loop(c,g);
     for(const e of g.elements)if(!e.gone&&moving(e))P.theme.element(c,e);
     const cup=g.party?1:fin?Math.max(0,Math.min(1,(fin.t-2.7)/.8)):0,sink=g.party?1:fin?Math.min(1,fin.t/2):0;
-    if(sink<1){c.save();c.translate(0,60*sink);P.theme.basket(c,pbx+(g.bx-pbx)*f);c.restore()}
+    if(sink<1){c.save();c.translate(0,60*sink);P.theme.basket(c,pbx+(g.bx-pbx)*f,g);c.restore()}
     if(cup)P.theme.feast(c,g,cup);P.theme.skill(c,g);P.theme.extras(c,g);
     if(g.state==='aim'&&!g.choosing||g.frozen)trajectory();
     for(const b of g.flying)if(!b.out&&!b.fast&&!b.blade){if(b.copy)c.globalAlpha=.75;const X=b.px+(b.x-b.px)*f,Y=b.py+(b.y-b.py)*f;if(!g.power&&!b.fire||g.party)P.theme.skin(c,b,X,Y,b.r);else if(!P.theme.special(c,g,b,X,Y))P.theme.ball(c,X,Y,b.r,g.power?hero.color:'',b.fire,g.time);c.globalAlpha=1}

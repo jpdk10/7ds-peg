@@ -15,6 +15,8 @@ P.types = {
   solid:{color:'#8395a7',hp:Infinity,score:0},
   // Fungo: non si rompe e lancia via la pallina (physics.js). Chiave: apre tutti i blocchetti con lo stesso sigillo
   bumper:{color:'#ff6fb5',hp:Infinity,score:0},
+  // Angioletto di Elizabeth (dea): nasce da un blocchetto colpito, si può prendere dal tiro dopo
+  angel:{color:'#fff3c4',hp:1,score:900},
   key:{color:'#ffe27a',hp:1,score:250,onDestroy(g,e){g.unseal(e)}}
 };
 P.createElement=(d,id)=>{

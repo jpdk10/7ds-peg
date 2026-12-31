@@ -10,7 +10,7 @@ const rnd=Math.random,PIERCE={wings:14,blade:5,spear:3};
 function draw(g){const G=g.elements.filter(e=>!e.dead&&!e.off&&(g.isGoal(e)||e.type==='green'));let best=null;for(let k=0;k<6&&G.length;k++){const l=[G[rnd()*G.length|0]],left=new Set(G);left.delete(l[0]);let d=0;for(;;){const p=l[l.length-1];let m=null,q=1e9;for(const e of left){const w=Math.hypot(e.x-p.x,e.y-p.y);if(w<q){q=w;m=e}}if(!m||d+q>P.cfg.pathMax)break;d+=q;l.push(m);left.delete(m)}if(!best||l.length>best.length)best=l}
   if(!best)return;g.path=[];const p=best.map(e=>({x:e.x+(rnd()-.5)*8,y:e.y+(rnd()-.5)*8}));if(p.length<2)p.push({x:p[0].x+20,y:p[0].y+40});for(const q of p)P.skills.path.slide(g,q.x,q.y)}
 // Quanto promette un punto: arancioni vicine, un verde se il potere è spento, un po' tutto il resto
-function near(g,x,y,R){let v=0;for(const e of g.elements)if(!e.dead&&!e.gone&&!e.off){const d=Math.hypot(e.x-x,e.y-y);if(d<R)v+=(1-d/R*.6)*(e.seal?.3:e.type==='key'?3:g.isGoal(e)?2:e.type==='green'?(g.power?1:3):e.type==='purple'||e.type==='special'?1:.3)}return v}
+function near(g,x,y,R){let v=0;for(const e of g.elements)if(!e.dead&&!e.gone&&!e.off){const d=Math.hypot(e.x-x,e.y-y);if(d<R)v+=(1-d/R*.6)*(e.seal?.3:e.type==='key'?3:e.type==='angel'?(e.hp<9?1:.1):g.isGoal(e)?2:e.type==='green'?(g.power?1:3):e.type==='purple'||e.type==='special'?1:.3)}return v}
 function aim(g){
   const id=g.power?g.skillId:'',see=id==='roots',n=see?24:10;let best=null;
   for(let i=0;i<n;i++){

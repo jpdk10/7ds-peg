@@ -52,6 +52,9 @@ In fondo a `src/characters.js`: `P.info` ha stile (`P.kinds`: offensivo, strateg
 - Lancelot (`path`): percorso disegnato prima del lancio, lungo al massimo `pathMax`.
 - Melascula (`snake`): il corpo parte da `snakeStart` pezzi e arriva a `snakeMax`; la coda colpisce, ogni tiro riparte corto.
 - Derieri (`swarm`): 3 palline oscure a colpo, per i primi `swarmMax` colpi del tiro.
+- Diane gigantessa (`hammer`): il primo blocchetto che si può rompere diventa un masso (`b.rock`, una pallina in più che non vale per il cestino).
+- Zeldris (`abyss`): `e.lost` nasconde tutto tranne le arancioni, `e.orb` le fa girare; `over` rimette a posto. Un rilancio per tiro.
+- Elizabeth dea (`angels`): tipo `angel`, duro nel tiro in cui nasce, si prende dal tiro dopo. `cupSize` allarga il cestino.
 - Meliodas assalto (`wings`): attraversa tutto e taglia anche di lato (`wingCut`); una sola risalita dal fondo con le ali.
 
 ## Scelta dell'eroe

@@ -22,6 +22,9 @@ const P = {
     spirits:5,spiritR:27,spiritHold:.36,pathMax:210,pathSpeed:560,pathWidth:12,snakeStart:3,snakeMax:12,snakeGap:15,snakeR:9.5,swarmMax:5,swarmSpeed:390,wingCut:9,wingLift:800,
     // Quanto il cannone può puntare sopra l'orizzontale (25°): sotto i 20° le sfere in alto ai lati diventano imprendibili, si controlla con reach.js
     aimUp:.44,
+    // Diane (gigantessa): durata della martellata, raggio e velocità del masso. Zeldris: raggi e posti degli anelli, giri al secondo, attrazione del buco nero.
+    // Elizabeth (dea): mezza larghezza del cestino con le ali
+    smashTime:.42,rockSize:17,rockBlast:22,smashR:66,rockThrow:480,abyssRings:[58,99,141],abyssSpots:[7,12,17],abyssTurn:.028,abyssPull:360,abyssHold:.4,angelBasket:92,angelLift:600,angelGift:300,
     // Fasi 6-10. Funghi: spinta minima, che cala a ogni rimbalzo dello stesso tiro. Portali: raggio e passaggi per tiro
     bumpKick:430,bumpFade:.1,doorR:21,doorMax:8,
     // Boss: secondi fra una pallina avanzata e l'altra nel colpo finale

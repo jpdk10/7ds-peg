@@ -80,3 +80,12 @@ P.on('sprout',()=>{P.audio.tone(90,.4,0,'sawtooth');[300,450,680].forEach((f,i)=
 P.on('hit',e=>{if(e.type==='bumper')[260,520].forEach((f,i)=>P.audio.tone(f,.16,i*.05,'triangle'))});
 P.on('hop',()=>[520,780,1170].forEach((f,i)=>P.audio.tone(f,.14,i*.05)));
 P.on('unseal',()=>[392,523,784,1047].forEach((f,i)=>P.audio.tone(f,.22,.06+i*.07,'triangle')));
+P.on('swing',()=>P.audio.tone(170,.3,0,'triangle'));
+P.on('smash',()=>{P.audio.tone(62,.5,0,'sawtooth');P.audio.tone(1250,.12,0,'square');P.audio.tone(95,.35,.05,'square')});
+P.on('crash',()=>P.audio.tone(90+Math.random()*30,.12,0,'square'));
+P.on('abyss',()=>[330,220,147,98].forEach((f,i)=>P.audio.tone(f,.45,i*.11,'sawtooth')));
+P.on('abyssEnd',()=>[98,147,220,330].forEach((f,i)=>P.audio.tone(f,.3,i*.08,'triangle')));
+P.on('angel',()=>P.audio.tone(1568,.18));
+P.on('ascend',()=>[1046,1318,1568].forEach((f,i)=>P.audio.tone(f,.2,i*.05)));
+P.on('gulp',()=>[400,240,120].forEach((f,i)=>P.audio.tone(f,.16,i*.06,'triangle')));
+P.on('spit',()=>P.audio.tone(520,.22,0,'square'));

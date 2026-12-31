@@ -85,3 +85,12 @@ P.on('sprout',b=>{P.fx.ring(b.x,b.y,'#c59bff',110);P.fx.burst(b.x,b.y,'#2a0d4a',
 P.on('hit',e=>{if(e.type==='bumper')P.fx.ring(e.x,e.y,'#ff9ad0',e.r+26)});
 P.on('hop',(x,y,X,Y)=>{P.fx.ring(x,y,'#9fe8ff',40);P.fx.ring(X,Y,'#fff',52);P.fx.burst(X,Y,'#9fe8ff',12)});
 P.on('unseal',(k,l)=>{P.fx.ring(k.x,k.y,'#ffe27a',120);P.fx.text(P.cfg.W/2,410,'Sigilli aperti!',1.8);for(const e of l)P.fx.ring(e.x,e.y,'#fff3b0',26)});
+P.on('smash',s=>{P.fx.ring(s.x,s.y,'#fff3c0',95);P.fx.ring(s.x,s.y,'#ffa64a',P.cfg.smashR);P.fx.burst(s.x,s.y,'#d9b27a',34)});
+P.on('crash',b=>P.fx.burst(b.x,b.y,'#c9a472',7));
+P.on('abyss',()=>{for(let i=0;i<3;i++)P.fx.ring(P.cfg.W/2,318,['#ff7ac8','#a03aff','#fff'][i],180+i*150)});
+P.on('abyssEnd',()=>{P.fx.ring(P.cfg.W/2,318,'#ff7ac8',420);P.fx.burst(P.cfg.W/2,318,'#c05bff',40)});
+P.on('angel',e=>P.fx.ring(e.x,e.y,'#fff6d2',26));
+P.on('ascend',e=>{P.fx.ring(e.x,e.y,'#ffe27a',44);for(let i=0;i<5;i++){const p=P.fx.pool[P.fx.next++%240];p.x=e.x+(Math.random()-.5)*22;p.y=e.y;p.vx=(Math.random()-.5)*30;p.vy=-70-Math.random()*80;p.life=1.1;p.color=i%2?'#fff':'#ffe9a0';p.text=''}});
+P.on('choir',v=>P.fx.text(P.cfg.W/2,420,'Gli angioletti volano via: +'+v.toLocaleString('it-IT',{useGrouping:'always'}),2));
+P.on('gulp',(x,y)=>{P.fx.ring(x,y,'#ff7ac8',60);P.fx.ring(P.cfg.W/2,318,'#c05bff',90)});
+P.on('spit',b=>{P.fx.ring(b.x,b.y,'#fff',80);P.fx.burst(b.x,b.y,'#ff7ac8',22)});
