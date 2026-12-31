@@ -262,8 +262,8 @@ h2 small{display:block;margin-top:.3em;font:800 .4em/1.15 var(--body);color:#fff
 @media(max-aspect-ratio:1/1){.tabs.acts{display:flex!important;gap:.7em!important}.acts .act{padding-right:.75em!important;font-size:1em!important}.acts .act .medal{width:2.3em;height:2.3em}}
 @media(max-aspect-ratio:1/1){.strip em{white-space:nowrap}.pipz{gap:.4em}.pips{gap:.2em}.pips i{width:.6em;height:.6em}.event-page .tabs.acts{margin-block:-.15em}}
 
-/* Skin divise per gruppo, con la stessa barra dorata degli eroi */
-.sk-grid{position:relative;padding-right:1.7em;gap:1.25em}.sk-grid h3{grid-column:1/-1;margin:.15em 0 -.25em;display:flex;align-items:center;gap:.6em;font:800 1.7em/1 var(--title);color:#ffd668;text-shadow:0 .08em .12em #0009}.sk-grid h3::after{content:'';flex:1;height:.09em;border-radius:1em;background:linear-gradient(90deg,#e0a83c,#e0a83c00)}.sk-grid:not(.sk-ev){grid-auto-rows:auto}.sk-grid:not(.sk-ev) .sk-card{height:10em}
+/* Griglia delle skin con la stessa barra dorata degli eroi */
+.sk-grid{position:relative;padding-right:1.7em;gap:1.25em}.sk-grid:not(.sk-ev){grid-auto-rows:auto}.sk-grid:not(.sk-ev) .sk-card{height:10em}
 .sk-left.pages{position:relative}.sk-left>.bar{position:relative;grid-area:2/1;justify-self:end;right:.1em;top:0;bottom:0;margin:.5em 0}
-@media(max-height:520px) and (min-aspect-ratio:1/1){.sk-grid{gap:1.15em}.sk-grid:not(.sk-ev) .sk-card{height:7.4em}.sk-grid h3{font-size:1.4em}}
+@media(max-height:520px) and (min-aspect-ratio:1/1){.sk-grid{gap:1.15em}.sk-grid:not(.sk-ev) .sk-card{height:7.4em}}
 @media(max-aspect-ratio:1/1){.sk-grid{padding-right:1.5em}.sk-grid:not(.sk-ev) .sk-card{height:8.6em}}

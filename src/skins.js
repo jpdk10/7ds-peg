@@ -233,19 +233,16 @@ P.skins=(()=>{
    arcobaleno:[()=>{rr(-17,0,34,62,7);fs(lg(0,0,0,50,'#ff5a5a','#ffb03a','#ffe95a','#5fd86a','#4ab0ff','#a46aff'),INK,4);inB(()=>{c.fillStyle='#ffffff48';c.fillRect(-12,2,5,50)});rr(-22,49,44,18,6);fs(lg(0,49,0,67,'#fff','#f0f0fa','#b8b8d0'),INK,4)},()=>{trap(43,36,7,32);fs(lg(-43,0,43,0,'#ff5a5a','#ffb03a','#ffe95a','#5fd86a','#4ab0ff','#a46aff'),INK,2);inK(()=>{c.fillStyle='#00000018';c.fillRect(-46,22,92,12)});rim('#fff','#f0f0fa','#b8b8d0')},(x,y,r,tr)=>{tail(tr,(a,b,k,i)=>disc(a,b,r*.8*k,`hsla(${i*15+T*80},95%,64%,${.55*k})`));ring(x,y,r);inO(x,y,r,()=>{for(let i=0;i<24;i++){c.beginPath();c.moveTo(0,0);c.arc(0,0,1.05,i*TAU/24,(i+1.2)*TAU/24);c.closePath();c.fillStyle=`hsl(${i*15},95%,62%)`;c.fill()}disc(0,0,1.05,rg(-.3,-.4,0,1.4,'#ffffffd0','#ffffff20','#00000030'))},T*1.5);shine(x,y,r)}]});
   for(const k in more)[cannon[k],basket[k],ball[k]]=more[k];
 
-  // [id, nome, evento, gruppo]: quelle con un evento stanno nella seconda pagina, le altre nella prima divise per gruppo
-  const groups=[
-    ['Classiche',{classic:'Classico',fire:'Fuoco',ice:'Ghiaccio',gold:'Oro',wind:'Vento',bolt:'Fulmine',dark:'Oscurità'}],
-    ['Speciali',{drago:'Drago',galassia:'Galassia',samurai:'Samurai',neon:'Neon',pirati:'Pirati',steampunk:'Vapore',vetrata:'Vetrata'}],
-    ['Festività',{natale:'Natale',capodanno:'Capodanno',befana:'Befana',carnevale:'Carnevale',valentino:'San Valentino',patrizio:'San Patrizio',pasqua:'Pasqua',halloween:'Halloween'}],
-    ['Simpatiche',{pizza:'Pizza',gatto:'Gattino',gelato:'Gelato',papera:'Paperella',ballgame:'Basket',tennis:'Tennis'}],
-    ['Colori',{rosso:'Rosso',rosa:'Rosa',blu:'Blu notte',nero:'Nero e oro',arcobaleno:'Arcobaleno'}]];
-  const list=[...groups.flatMap(([g,o])=>Object.entries(o).map(([i,n])=>[i,n,'',g])),['wisteria','Glicini','Demon Slayer','']],KEY='sds-peg-skin',parts={cannon,ball,basket};
+  // Le skin con un evento stanno nella seconda pagina: [id, nome, evento]
+  const list=[...Object.entries({classic:'Classico',fire:'Fuoco',ice:'Ghiaccio',gold:'Oro',wind:'Vento',bolt:'Fulmine',dark:'Oscurità',
+    drago:'Drago',galassia:'Galassia',samurai:'Samurai',neon:'Neon',pirati:'Pirati',steampunk:'Vapore',vetrata:'Vetrata',
+    natale:'Natale',capodanno:'Capodanno',befana:'Befana',carnevale:'Carnevale',valentino:'San Valentino',patrizio:'San Patrizio',pasqua:'Pasqua',halloween:'Halloween',
+    pizza:'Pizza',gatto:'Gattino',gelato:'Gelato',papera:'Paperella',ballgame:'Basket',tennis:'Tennis',rosso:'Rosso',rosa:'Rosa',blu:'Blu notte',nero:'Nero e oro',arcobaleno:'Arcobaleno'}),['wisteria','Glicini','Demon Slayer']],KEY='sds-peg-skin',parts={cannon,ball,basket};
   std=new Image();std.onload=()=>P.dirty=true;std.src='assets/ui/ball.png';
   const pick={cannon:'classic',ball:'classic',basket:'classic'};
   try{const o=JSON.parse(localStorage.getItem(KEY))||{};for(const k in pick)if(parts[k][o[k]])pick[k]=o[k]}catch(e){}
   const go=(x,f)=>{c=x;c.save();c.lineJoin='round';f();c.restore()};
-  return{list,groups:groups.map(g=>g[0]),pick,name:id=>list.find(l=>l[0]===id)[1],
+  return{list,pick,name:id=>list.find(l=>l[0]===id)[1],
     // part: cannon, ball, basket oppure set per tutti e tre
     set(part,id){for(const k in pick)if(part==='set'||part===k)pick[k]=id;P.dirty=true;try{localStorage.setItem(KEY,JSON.stringify(pick))}catch(e){}},
     cannon(x,t,id=pick.cannon){T=t;go(x,cannon[id])},basket(x,t,id=pick.basket){T=t;go(x,basket[id])},
