@@ -43,19 +43,22 @@
       const ev=i=>!!K.list.find(l=>l[0]===i)[2],pg=old.length?this.sheet:ev(K.pick.cannon)&&ev(K.pick.ball)&&ev(K.pick.basket)?2:1;
       const on=i=>tab==='set'?Object.values(K.pick).every(v=>v===i):K.pick[tab]===i;
       this.show('skins scene',`<h2>Skin<small>Cambiano solo l'aspetto, mai la forza</small></h2><div class="sk-box"><div class="sk-left pages" data-page="1" data-name="Skin"><div class="sk-top"><div class="sk-tabs">${T.map(([k,n])=>`<button class="sk-tab" data-act="skintab:${k}" aria-pressed="${k===tab}">${n}</button>`).join('')}</div>${PAGER}</div><div class="track">
-        ${[false,true].map(e=>{const l=K.list.filter(q=>!!q[2]===e);return`<div class="sk-grid ${e?'sk-ev':''}">${l.map(([i,n,v])=>`<button class="sk-card" data-act="skin:${i}" data-skin="${i}" aria-pressed="${on(i)}"><canvas></canvas><span class="sk-ok">${TICK}</span><b>${n}${v?`<small>Evento ${v}</small>`:''}</b></button>`).join('')}${'<div class="sk-card sk-soon"><i>?</i><b>In arrivo</b></div>'.repeat(e?5:3)}</div>`}).join('')}</div></div>
+        ${[false,true].map(e=>{const card=([i,n,v])=>`<button class="sk-card" data-act="skin:${i}" data-skin="${i}" aria-pressed="${on(i)}"><canvas></canvas><span class="sk-ok">${TICK}</span><b>${n}${v?`<small>Evento ${v}</small>`:''}</b></button>`;
+          return`<div class="sk-grid ${e?'sk-ev':''}">${e?K.list.filter(q=>q[2]).map(card).join('')+'<div class="sk-card sk-soon"><i>?</i><b>In arrivo</b></div>'.repeat(5):K.groups.map(p=>`<h3>${p}</h3>`+K.list.filter(q=>q[3]===p).map(card).join('')).join('')}</div>`}).join('')}</div><div class="bar" aria-hidden="true"><i></i></div></div>
         <div class="sk-show">${T.slice(1).map(([k,n])=>`<button class="sk-pv" data-act="skintab:${k}" data-part="${k}" aria-pressed="${k===tab}"><canvas></canvas><span><small>${n}</small><b>${K.name(K.pick[k])}</b></span></button>`).join('')}</div></div><div class="row">${btn('Indietro','menu','small')}</div>`);
-      this.page(pg,true);this.$('screen').querySelectorAll('.sk-grid').forEach((g,k)=>g.scrollTop=y[k]||0);if(!this.live){this.live=true;requestAnimationFrame(t=>this.preview(t))}},
+      this.page(pg,true);const G=this.$('screen').querySelectorAll('.sk-grid');G.forEach((g,k)=>g.scrollTop=y[k]||0);
+      // La prima volta scorre fino alla skin in uso
+      const sel=!old.length&&G[pg-1].querySelector('[aria-pressed=true]');if(sel)G[pg-1].scrollTop=sel.offsetTop-(G[pg-1].clientHeight-sel.offsetHeight)/2;this.bar();if(!this.live){this.live=true;requestAnimationFrame(t=>this.preview(t))}},
     preview(ms,n=0){const s=this.$('screen'),K=P.skins,t=ms/1000,tab=this.tab;if(s.hidden||!s.classList.contains('skins')){this.live=false;return}
       const fit=v=>{const d=Math.min(2,window.devicePixelRatio||1),w=v.clientWidth,h=v.clientHeight,W=Math.round(w*d),H=Math.round(h*d);if(v.width!==W||v.height!==H){v.width=W;v.height=H}const x=v.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return[x,w,h]},at=(x,X,Y,k,f)=>{x.save();x.translate(X,Y);x.scale(k,k);f();x.restore()};
-      // Le tessere si ridisegnano una volta ogni tre fotogrammi, le anteprime sempre
-      for(const b of s.querySelectorAll('.sk-grid [data-skin]')){const v=b.querySelector('canvas');if((n%3||b.closest('[inert]'))&&v.dataset.ok===tab)continue;v.dataset.ok=tab;const[x,w,h]=fit(v),id=b.dataset.skin;
-        if(tab==='set'){const q=Math.min(w/172,h/90);at(x,w/2-52*q,h/2-36*q,q,()=>K.cannon(x,t,id));at(x,w/2+34*q,h/2+8*q,q*.86,()=>K.basket(x,t,id));K.ball(x,t,w/2+34*q,h/2-16*q,12*q,[],id)}
+      // Le tessere in vista si ridisegnano una volta ogni tre fotogrammi, le anteprime sempre
+      for(const G of s.querySelectorAll('.sk-grid')){const y0=G.scrollTop-40,y1=G.scrollTop+G.clientHeight+40;for(const b of G.querySelectorAll('[data-skin]')){const v=b.querySelector('canvas');if((n%3||G.inert)&&v.dataset.ok===tab||b.offsetTop>y1||b.offsetTop+b.offsetHeight<y0)continue;v.dataset.ok=tab;const[x,w,h]=fit(v),id=b.dataset.skin;
+        if(tab==='set'){const q=Math.min(w/186,h/90);at(x,w/2-52*q,h/2-36*q,q,()=>K.cannon(x,t,id));at(x,w/2+34*q,h/2+8*q,q*.86,()=>K.basket(x,t,id));K.ball(x,t,w/2+34*q,h/2-16*q,12*q,[],id)}
         else if(tab==='cannon'){const q=Math.min(w/90,h/94);at(x,w/2,h/2-36*q,q,()=>K.cannon(x,t,id))}
         else if(tab==='basket'){const q=Math.min(w/120,h/56);at(x,w/2,h/2-16*q,q,()=>K.basket(x,t,id))}
-        else K.ball(x,t,w/2,h/2,Math.min(w,h)*.27,[],id)}
+        else K.ball(x,t,w/2,h/2,Math.min(w,h)*.27,[],id)}}
       for(const b of s.querySelectorAll('[data-part]')){const[x,w,h]=fit(b.querySelector('canvas')),k=b.dataset.part,tall=h>w;
-        if(k==='cannon'){const q=tall?w/150:h/106;x.save();x.translate(w/2,tall?h*.42:h*.17);x.scale(q,q);x.save();x.rotate(Math.sin(t*1.3)*.95);K.cannon(x,t);x.restore();x.beginPath();x.arc(0,0,15,0,7);const g=x.createLinearGradient(0,-15,0,15);g.addColorStop(0,'#fff0a8');g.addColorStop(.5,'#f2b93b');g.addColorStop(1,'#9a5b12');x.fillStyle=g;x.fill();x.lineWidth=3;x.strokeStyle='#2a1408';x.stroke();x.restore()}
+        if(k==='cannon'){const q=tall?w/150:h/122;x.save();x.translate(w/2,tall?h*.42:h*.27);x.scale(q,q);x.save();x.rotate(Math.sin(t*1.3)*.95);K.cannon(x,t);x.restore();x.beginPath();x.arc(0,0,15,0,7);const g=x.createLinearGradient(0,-15,0,15);g.addColorStop(0,'#fff0a8');g.addColorStop(.5,'#f2b93b');g.addColorStop(1,'#9a5b12');x.fillStyle=g;x.fill();x.lineWidth=3;x.strokeStyle='#2a1408';x.stroke();x.restore()}
         else if(k==='basket'){const q=tall?w/118:h/78;at(x,w/2+Math.sin(t*1.1)*(w/2-54*q),h*.6-10*q,q,()=>K.basket(x,t))}
         else{const r=tall?w*.13:h*.13,H=tall?h*.86:h,path=u=>{const a=u*.42%2,m=a<1?a:2-a;return[w*.16+w*.68*m,H-r*1.7-Math.abs(Math.sin(u*2.6))*H*.52]},l=[];for(let i=22;i>0;i--)l.push(path(Math.max(0,t-i*.016)));const[a,e]=path(t);K.ball(x,t,a,e,r,l)}}
       requestAnimationFrame(q=>this.preview(q,n+1))},
@@ -71,7 +74,7 @@
       const f=this.$('screen').querySelector('.face[aria-pressed=true]'),l=f&&f.parentElement;// Mai proprio in fondo: il mezzo pixel che avanza bloccherebbe il primo scorrimento laterale
       if(l)l.scrollTop=Math.min(f.offsetTop-(l.clientHeight-f.offsetHeight)/2,l.scrollHeight-l.clientHeight-2);this.bar()},
     // Barra di scorrimento sempre visibile (sui telefoni quella del browser sparisce)
-    bar(y){const b=this.$('screen').querySelector('.bar'),l=b&&this.$('screen').querySelector('.roster:not([inert])');if(!l)return;const v=l.clientHeight,h=l.scrollHeight,k=v/h;b.classList.toggle('off',k>.98);if(y!==undefined)l.scrollTop=Math.min(y*h-v/2,h-v-2);
+    bar(y){const b=this.$('screen').querySelector('.bar'),l=b&&this.$('screen').querySelector('.roster:not([inert]),.sk-grid:not([inert])');if(!l)return;const v=l.clientHeight,h=l.scrollHeight,k=v/h;b.classList.toggle('off',k>.98);if(y!==undefined)l.scrollTop=Math.min(y*h-v/2,h-v-2);
       const i=b.firstChild;i.style.height=k*100+'%';i.style.top=Math.max(0,Math.min(1-k,l.scrollTop/h))*100+'%'},
     // Pagina 1: eroi del gioco. Pagina 2: eventi speciali
     // Le due pagine sono affiancate in .track: le frecce la fanno scorrere, il dito la trascina e turn() aggiorna il titolo

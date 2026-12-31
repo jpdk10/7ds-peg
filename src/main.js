@@ -71,7 +71,7 @@
   document.addEventListener('pointerdown',()=>body.classList.remove('keys'),true);
   // Scelta dell'eroe: si cambia pagina scorrendo col dito o con le frecce
   const pages=()=>{const p=document.querySelector('#screen:not([hidden]) .pages');return p&&+p.dataset.page};
-  document.addEventListener('scroll',e=>{const t=e.target;if(!t.classList)return;if(t.classList.contains('roster'))P.ui.bar();if(!t.classList.contains('track'))return;const n=Math.round(t.scrollLeft/t.clientWidth)+1;if(n!==pages())P.ui.turn(n)},{capture:true,passive:true});
+  document.addEventListener('scroll',e=>{const t=e.target;if(!t.classList)return;if(t.classList.contains('roster')||t.classList.contains('sk-grid'))P.ui.bar();if(!t.classList.contains('track'))return;const n=Math.round(t.scrollLeft/t.clientWidth)+1;if(n!==pages())P.ui.turn(n)},{capture:true,passive:true});
   document.addEventListener('keydown',e=>{if(pages()&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();P.ui.page(e.key==='ArrowRight'?2:1)}});
   // La barra si può anche trascinare
   let bar=null;const drag=e=>{const r=bar.getBoundingClientRect();P.ui.bar((e.clientY-r.top)/r.height)};
